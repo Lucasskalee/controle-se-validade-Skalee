@@ -4,6 +4,18 @@ Sistema para controle de validade e prevenção de perdas de mercadorias em supe
 
 O aplicativo consulta o catálogo de produtos no Supabase, registra produtos e validades no Supabase e oferece relatórios por loja, seleção de produtos e perfis de acesso.
 
+![Controle de Validade Skalee](docs/imagens/capa.webp)
+
+## Apresentação
+
+**O aplicativo** — produtos e validades na palma da mão, com selos de status por cor: verde para ok, amarelo para atenção e vermelho para vencendo:
+
+![Aplicativo Controle de Validade](docs/imagens/app.webp)
+
+**Alertas de vencimento** — o sistema avisa antes de o produto vencer, para a equipe agir a tempo e evitar a perda:
+
+![Alerta de vencimento](docs/imagens/alerta.webp)
+
 ## Como executar
 
 Inicie um servidor HTTP na pasta do projeto:
