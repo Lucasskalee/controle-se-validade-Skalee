@@ -38,19 +38,51 @@ const signOutButton = document.querySelector("#signOut");
 const authRing = document.querySelector(".auth-ring");
 const VALIDITY_PRODUCT_BASE_SELECT = "id,user_id,barcode,product_code,name,store,quantity,expiry_date,offer,supplier_code,supplier_name,photo_path,created_at,updated_at,completed_at,updated_by_email,catalog_product_id,brand_id,retail_location_id,brands(name),catalog_products(name,supplier_code,supplier_name,photo_path,image_source,image_url,image_provider,image_origin),retail_locations(name)";
 const VALIDITY_PRODUCT_VERIFIED_SELECT = `${VALIDITY_PRODUCT_BASE_SELECT},verified_at,verified_by_email`;
+const VALIDITY_PRODUCT_FULL_VERIFIED_SELECT = `${VALIDITY_PRODUCT_VERIFIED_SELECT},is_verified`;
 const VALIDITY_PRODUCT_MANAGEMENT_SELECT = "id,user_id,barcode,product_code,name,store,quantity,expiry_date,offer,supplier_code,supplier_name,catalog_product_id,brand_id,retail_location_id,catalog_products(name,category,supplier_code,supplier_name,photo_path,image_source,image_url,image_provider,image_origin),retail_locations(name)";
 const LOCAL_PRODUCT_VERIFICATIONS_KEY = "skalee.product.verifications.v1";
-let validityVerificationColumnsSupported = null;
+let validityVerificationSchemaTier = "full"; // "full" (is_verified + verified_at) | "legacy" (verified_at) | "none"
 const stockMovementCache = new Map();
+
+function isMissingIsVerifiedColumnError(error) {
+ const msg = String(error?.message || error?.details || error?.hint || "");
+ const code = String(error?.code || "");
+ return (code === "42703" || code === "PGRST204" || /column|schema cache/i.test(msg)) && /\bis_verified\b/i.test(msg);
+}
 
 function isMissingVerificationColumnError(error) {
  const msg = String(error?.message || error?.details || error?.hint || "");
  const code = String(error?.code || "");
- return (code === "42703" || code === "PGRST204" || /column|schema cache/i.test(msg)) && /verified_at|verified_by_email/i.test(msg);
+ return (code === "42703" || code === "PGRST204" || /column|schema cache/i.test(msg)) && /is_verified|verified_at|verified_by_email/i.test(msg);
 }
 
 function getValidityProductSelect() {
- return validityVerificationColumnsSupported === false ? VALIDITY_PRODUCT_BASE_SELECT : VALIDITY_PRODUCT_VERIFIED_SELECT;
+ if (validityVerificationSchemaTier === "none") return VALIDITY_PRODUCT_BASE_SELECT;
+ if (validityVerificationSchemaTier === "legacy") return VALIDITY_PRODUCT_VERIFIED_SELECT;
+ return VALIDITY_PRODUCT_FULL_VERIFIED_SELECT;
+}
+
+async function runValidityProductSelectWithFallback(buildQuery) {
+ const attempt = async (tier) => {
+  const cols = tier === "full"
+   ? VALIDITY_PRODUCT_FULL_VERIFIED_SELECT
+   : (tier === "legacy" ? VALIDITY_PRODUCT_VERIFIED_SELECT : VALIDITY_PRODUCT_BASE_SELECT);
+  const res = await buildQuery(cols);
+  if (!res?.error) {
+   validityVerificationSchemaTier = tier;
+   return res;
+  }
+  if (tier === "full" && isMissingIsVerifiedColumnError(res.error)) {
+   validityVerificationSchemaTier = "legacy";
+   return attempt("legacy");
+  }
+  if (tier !== "none" && isMissingVerificationColumnError(res.error)) {
+   validityVerificationSchemaTier = "none";
+   return attempt("none");
+  }
+  return res;
+ };
+ return attempt(validityVerificationSchemaTier);
 }
 
 function readLocalProductVerifications() {
@@ -63,13 +95,13 @@ function readLocalProductVerifications() {
  }
 }
 
-function writeLocalProductVerification(id, verifiedAt, verifiedByEmail) {
+function writeLocalProductVerification(id, isVerified, verifiedAt, verifiedByEmail) {
  try {
   const map = readLocalProductVerifications();
   const key = String(id || "");
   if (!key) return;
-  if (verifiedAt) {
-   map[key] = { verifiedAt, verifiedByEmail: verifiedByEmail || "" };
+  if (isVerified || verifiedAt) {
+   map[key] = { isVerified: true, verifiedAt: verifiedAt || null, verifiedByEmail: verifiedByEmail || "" };
   } else {
    delete map[key];
   }
@@ -356,38 +388,48 @@ function fromDatabase(row) {
  const cachedMovement = (vpId ? stockMovementCache.get(vpId) : null) || (storeCodeKey ? stockMovementByCodeStoreCache.get(storeCodeKey) : null) || null;
  // Empty string is an explicit per-record removal; null still inherits catalog images.
  const effectivePhotoPath = row.photo_path === "" ? "" : (row.photo_path || row.catalog_products?.photo_path || "");
- return {
-  id: row.id,
-  barcode: row.barcode,
-  code: row.product_code,
-  name: row.name,
-  store: row.store,
-  qty: row.quantity,
-  expiry: row.expiry_date,
-  offer: row.offer,
-  supplierCode: primarySupplierCode,
-  supplierName: primarySupplierName,
-  supplierAliases: primarySupplierCode ? [{ code: primarySupplierCode, name: primarySupplierName }] : [],
-  photoPath: effectivePhotoPath,
-  ownPhotoPath: row.photo_path || "",
-  catalogPhotoPath: row.catalog_products?.photo_path || "",
-  imageUrl: row.catalog_products?.image_url || null,
-  imageProvider: row.catalog_products?.image_provider || null,
-  imageOrigin: row.catalog_products?.image_origin || null,
-  imageSource: row.image_source || row.catalog_products?.image_source || null,
-  photo: row.photo_path === "" ? "" : (row.photo || (!effectivePhotoPath && row.catalog_products?.image_url ? row.catalog_products.image_url : "")),
-  photoLoaded: Object.prototype.hasOwnProperty.call(row, "photo") || Boolean(row.catalog_products?.image_url),
-  createdAt: row.created_at,
-  updatedAt: row.updated_at || row.created_at,
-  completedAt: row.completed_at,
-  verifiedAt: Object.prototype.hasOwnProperty.call(row, "verified_at")
+  const hasIsVerifiedCol = Object.prototype.hasOwnProperty.call(row, "is_verified");
+  const hasVerifiedAtCol = Object.prototype.hasOwnProperty.call(row, "verified_at");
+  const hasVerifiedByCol = Object.prototype.hasOwnProperty.call(row, "verified_by_email");
+  const localVerification = (!hasIsVerifiedCol && !hasVerifiedAtCol) ? readLocalProductVerifications()[vpId] : null;
+  const resolvedVerifiedAt = hasVerifiedAtCol
    ? (row.verified_at || null)
-   : (readLocalProductVerifications()[vpId]?.verifiedAt || null),
-  verifiedByEmail: Object.prototype.hasOwnProperty.call(row, "verified_by_email")
+   : (localVerification?.verifiedAt || null);
+  const resolvedVerifiedBy = hasVerifiedByCol
    ? (row.verified_by_email || "")
-   : (readLocalProductVerifications()[vpId]?.verifiedByEmail || ""),
-  ownerId: row.user_id,
-  updatedByEmail: row.updated_by_email || "",
+   : (localVerification?.verifiedByEmail || "");
+  const resolvedIsVerified = hasIsVerifiedCol
+   ? (row.is_verified === true || Boolean(resolvedVerifiedAt))
+   : (hasVerifiedAtCol ? Boolean(resolvedVerifiedAt) : Boolean(localVerification?.isVerified || localVerification?.verifiedAt));
+  return {
+   id: row.id,
+   barcode: row.barcode,
+   code: row.product_code,
+   name: row.name,
+   store: row.store,
+   qty: row.quantity,
+   expiry: row.expiry_date,
+   offer: row.offer,
+   supplierCode: primarySupplierCode,
+   supplierName: primarySupplierName,
+   supplierAliases: primarySupplierCode ? [{ code: primarySupplierCode, name: primarySupplierName }] : [],
+   photoPath: effectivePhotoPath,
+   ownPhotoPath: row.photo_path || "",
+   catalogPhotoPath: row.catalog_products?.photo_path || "",
+   imageUrl: row.catalog_products?.image_url || null,
+   imageProvider: row.catalog_products?.image_provider || null,
+   imageOrigin: row.catalog_products?.image_origin || null,
+   imageSource: row.image_source || row.catalog_products?.image_source || null,
+   photo: row.photo_path === "" ? "" : (row.photo || (!effectivePhotoPath && row.catalog_products?.image_url ? row.catalog_products.image_url : "")),
+   photoLoaded: Object.prototype.hasOwnProperty.call(row, "photo") || Boolean(row.catalog_products?.image_url),
+   createdAt: row.created_at,
+   updatedAt: row.updated_at || row.created_at,
+   completedAt: row.completed_at,
+   isVerified: resolvedIsVerified,
+   verifiedAt: resolvedVerifiedAt,
+   verifiedByEmail: resolvedVerifiedBy,
+   ownerId: row.user_id,
+   updatedByEmail: row.updated_by_email || "",
   catalogProductId: row.catalog_product_id,
   brandId: row.brand_id,
   retailLocationId: row.retail_location_id,
@@ -1605,18 +1647,7 @@ window.skaleeDb = {
     const needsClientSupplierFiltering = Boolean(supplierFilter || access?.supplierCodes?.length);
     let productsResult;
 
-    const runValiditySelect = async (buildQuery) => {
-     const firstSelect = getValidityProductSelect();
-     const res = await buildQuery(firstSelect);
-     if (res.error && firstSelect !== VALIDITY_PRODUCT_BASE_SELECT && isMissingVerificationColumnError(res.error)) {
-      validityVerificationColumnsSupported = false;
-      return buildQuery(VALIDITY_PRODUCT_BASE_SELECT);
-     }
-     if (!res.error && firstSelect === VALIDITY_PRODUCT_VERIFIED_SELECT) {
-      validityVerificationColumnsSupported = true;
-     }
-     return res;
-    };
+    const runValiditySelect = (buildQuery) => runValidityProductSelectWithFallback(buildQuery);
 
     if (needsClientSupplierFiltering) {
      const filteredProducts = [];
@@ -1734,14 +1765,7 @@ window.skaleeDb = {
    return query.order("completed_at", { ascending: false }).limit(limit);
   };
 
-  let firstSelect = getValidityProductSelect();
-  let { data, error } = await runQuery(firstSelect);
-  if (error && firstSelect !== VALIDITY_PRODUCT_BASE_SELECT && isMissingVerificationColumnError(error)) {
-   validityVerificationColumnsSupported = false;
-   ({ data, error } = await runQuery(VALIDITY_PRODUCT_BASE_SELECT));
-  } else if (!error && firstSelect === VALIDITY_PRODUCT_VERIFIED_SELECT) {
-   validityVerificationColumnsSupported = true;
-  }
+  const { data, error } = await runValidityProductSelectWithFallback(runQuery);
   if (error) throw error;
 
   let items = await enrichProductsWithCatalogSuppliers((data || []).map(fromDatabase));
@@ -2651,11 +2675,11 @@ window.skaleeDb = {
 
   let uploadedPhotoPath = null;
   try {
-   const { data: existingData, error: readError } = await supabase
+   const { data: existingData, error: readError } = await runValidityProductSelectWithFallback((selectCols) => supabase
     .from("validity_products")
-    .select(VALIDITY_PRODUCT_BASE_SELECT)
+    .select(selectCols)
     .eq("id", id)
-    .single();
+    .single());
    if (readError) {
     const kind = classifySupabaseOperationError(readError);
     throw kind ? createOfflineOperationError(kind, "Não foi possível localizar ou autorizar o produto para atualização.", readError) : readError;
@@ -2708,15 +2732,14 @@ window.skaleeDb = {
    }
     updatePayload.updated_at = new Date().toISOString();
 
-    let updateQuery = supabase
-     .from("validity_products")
-     .update(updatePayload)
-     .eq("id", id);
     if (expectedUpdatedAt) {
-     const { data, error } = await updateQuery
+     const { data, error } = await runValidityProductSelectWithFallback((selectCols) => supabase
+      .from("validity_products")
+      .update(updatePayload)
+      .eq("id", id)
       .eq("updated_at", expectedUpdatedAt)
-      .select(VALIDITY_PRODUCT_BASE_SELECT)
-      .maybeSingle();
+      .select(selectCols)
+      .maybeSingle());
      if (error) throw error;
      if (!data) throw createOfflineConflictError("updated_at_mismatch", "O produto mudou durante a sincronização; a atualização offline não foi aplicada.");
      const resolved = await resolveProductPhoto(data);
@@ -2725,9 +2748,12 @@ window.skaleeDb = {
      if (window.skaleeLocalStore) void window.skaleeLocalStore.saveProduct(finalResult);
      return finalResult;
     }
-    const { data, error } = await updateQuery
-     .select(VALIDITY_PRODUCT_BASE_SELECT)
-     .single();
+    const { data, error } = await runValidityProductSelectWithFallback((selectCols) => supabase
+     .from("validity_products")
+     .update(updatePayload)
+     .eq("id", id)
+     .select(selectCols)
+     .single());
    if (error) throw error;
    const resolved = await resolveProductPhoto(data);
    // Publish reusable image only after the validity record was saved successfully.
@@ -2818,48 +2844,86 @@ window.skaleeDb = {
   }
  },
  async setProductVerified(id, verified = true) {
+  const isVerifiedTarget = Boolean(verified);
   const nowIso = new Date().toISOString();
-  const verifiedAt = verified ? nowIso : null;
-  const verifiedByEmail = verified ? (activeUserEmail || "") : null;
-  writeLocalProductVerification(id, verifiedAt, verifiedByEmail);
+  const verifiedAt = isVerifiedTarget ? nowIso : null;
+  const verifiedByEmail = isVerifiedTarget ? (activeUserEmail || "") : null;
+  writeLocalProductVerification(id, isVerifiedTarget, verifiedAt, verifiedByEmail);
 
-  if (!navigator.onLine || validityVerificationColumnsSupported === false) {
-   return { id, verifiedAt, verifiedByEmail: verifiedByEmail || "", syncedToDb: false };
+  if (!navigator.onLine || validityVerificationSchemaTier === "none") {
+   return {
+    id,
+    isVerified: isVerifiedTarget,
+    verifiedAt,
+    verifiedByEmail: verifiedByEmail || "",
+    syncedToDb: false
+   };
   }
+
+  const performDbUpdate = async (tier) => {
+   const payload = tier === "full"
+    ? { is_verified: isVerifiedTarget, verified_at: verifiedAt, verified_by_email: verifiedByEmail, updated_at: nowIso }
+    : { verified_at: verifiedAt, verified_by_email: verifiedByEmail, updated_at: nowIso };
+   const selectCols = tier === "full"
+    ? "id,is_verified,verified_at,verified_by_email"
+    : "id,verified_at,verified_by_email";
+   return supabase
+    .from("validity_products")
+    .update(payload)
+    .eq("id", id)
+    .select(selectCols)
+    .single();
+  };
 
   try {
    await ensureFreshActiveSession();
-   const { data, error } = await supabase
-    .from("validity_products")
-    .update({
-     verified_at: verifiedAt,
-     verified_by_email: verifiedByEmail,
-     updated_at: nowIso
-    })
-    .eq("id", id)
-    .select("id,verified_at,verified_by_email")
-    .single();
+   let tier = validityVerificationSchemaTier === "legacy" ? "legacy" : "full";
+   let { data, error } = await performDbUpdate(tier);
+   if (error && tier === "full" && isMissingIsVerifiedColumnError(error)) {
+    validityVerificationSchemaTier = "legacy";
+    tier = "legacy";
+    ({ data, error } = await performDbUpdate("legacy"));
+   }
    if (error) {
     if (isMissingVerificationColumnError(error)) {
-     validityVerificationColumnsSupported = false;
-     return { id, verifiedAt, verifiedByEmail: verifiedByEmail || "", syncedToDb: false };
+     validityVerificationSchemaTier = "none";
+     return {
+      id,
+      isVerified: isVerifiedTarget,
+      verifiedAt,
+      verifiedByEmail: verifiedByEmail || "",
+      syncedToDb: false
+     };
     }
     throw error;
    }
-   validityVerificationColumnsSupported = true;
+   validityVerificationSchemaTier = tier;
+   const savedVerifiedAt = data?.verified_at || null;
+   const savedIsVerified = Object.prototype.hasOwnProperty.call(data || {}, "is_verified")
+    ? (data.is_verified === true || Boolean(savedVerifiedAt))
+    : Boolean(savedVerifiedAt);
+   const savedByEmail = data?.verified_by_email || "";
+   writeLocalProductVerification(id, savedIsVerified, savedVerifiedAt, savedByEmail);
    return {
     id: data?.id || id,
-    verifiedAt: data?.verified_at || null,
-    verifiedByEmail: data?.verified_by_email || "",
+    isVerified: savedIsVerified,
+    verifiedAt: savedVerifiedAt,
+    verifiedByEmail: savedByEmail,
     syncedToDb: true
    };
   } catch (err) {
    if (isMissingVerificationColumnError(err)) {
-    validityVerificationColumnsSupported = false;
-    return { id, verifiedAt, verifiedByEmail: verifiedByEmail || "", syncedToDb: false };
+    validityVerificationSchemaTier = "none";
+    return {
+     id,
+     isVerified: isVerifiedTarget,
+     verifiedAt,
+     verifiedByEmail: verifiedByEmail || "",
+     syncedToDb: false
+    };
    }
-   console.warn("[DB] Averiguação salva localmente (aguardando conexão/banco):", err);
-   return { id, verifiedAt, verifiedByEmail: verifiedByEmail || "", syncedToDb: false };
+   console.warn("[DB] Falha ao sincronizar averiguação no banco:", err);
+   throw err;
   }
  },
  async deleteProduct(id, options = {}) {

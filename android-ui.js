@@ -1684,6 +1684,8 @@
       const offerBadges = typeof renderOfferBadgesMarkup === 'function'
         ? renderOfferBadgesMarkup(product)
         : (product.offer ? '<span class="badge blue">EM OFERTA</span>' : '');
+      const isVerified = Boolean(!product.completedAt && (product.isVerified === true || product.verifiedAt));
+      const verifiedBadge = isVerified ? '<span class="badge verified">✓ Averiguado</span>' : '';
 
       return `
         <article class="android-home-card" data-android-product-id="${safeEscape(product.id)}" role="button" tabindex="0" aria-label="Ver detalhes de ${safeEscape(product.name)}">
@@ -1697,6 +1699,7 @@
             </div>
             <div class="android-home-card-badges">
               <span class="badge ${safeEscape(tone)}">${days === 0 ? 'Vence hoje' : safeEscape(label)}</span>
+              ${verifiedBadge}
               ${offerBadges}
             </div>
           </div>

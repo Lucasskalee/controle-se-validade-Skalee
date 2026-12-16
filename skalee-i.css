@@ -768,7 +768,6 @@ html.android-app:is([data-theme="skalee-i"], [data-theme="light"]) :is(
 html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) :is(
   #register .form,
   #report .report,
-  #products .stats,
   #products .stats .stat,
   #audit .audit-shell,
   #audit .audit-wrap,
@@ -791,29 +790,50 @@ html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) :is(
   color: var(--sk-text-primary) !important;
 }
 
-/* Cards de produtos no SKALEE I: bordas coloridas semânticas (vermelho, amarelo, verde, laranja)
-   iguais aos outros temas, eliminando o preenchimento que vazava sobre o corpo translúcido do card */
+/* Cards de produtos no SKALEE I: Live Glass refinado com borda semântica 1px de precisão */
 html[data-theme="skalee-i"] .product-card-glow {
   background: transparent !important;
   padding: 0 !important;
   box-shadow: none !important;
   border-radius: 18px !important;
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0.2, 1) !important;
+}
+
+html[data-theme="skalee-i"]:not(.android-app) .product-card-glow:hover,
+html[data-theme="skalee-i"]:not(.android-app) .product-card-glow:focus-within {
+  transform: translateY(-3px) !important;
 }
 
 html[data-theme="skalee-i"] .product-card-glow > .card {
   background: var(--sk-i-glass-bg-card) !important;
   backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
   -webkit-backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
-  border: 1.5px solid var(--glow-c1, var(--sk-border-medium)) !important;
-  border-top: 1.5px solid var(--glow-c2, var(--glow-c1, var(--sk-border-highlight))) !important;
-  box-shadow: 0 0 10px var(--glow-shadow, transparent), var(--sk-i-bevel-shadow) !important;
+  border: 1px solid color-mix(in srgb, var(--glow-c1, var(--sk-border-medium)) 58%, rgba(255, 255, 255, 0.14)) !important;
+  border-top: 1px solid color-mix(in srgb, var(--glow-c2, var(--glow-c1, var(--sk-border-highlight))) 72%, rgba(255, 255, 255, 0.28)) !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28), 0 0 12px color-mix(in srgb, var(--glow-shadow, transparent) 55%, transparent), var(--sk-i-bevel-shadow) !important;
   border-radius: 18px !important;
   color: var(--sk-text-primary) !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
+html[data-theme="skalee-i"]:not(.android-app) .product-card-glow:hover > .card,
 html[data-theme="skalee-i"] .product-card-glow:active > .card {
-  border-color: var(--glow-c2, var(--sk-accent-cyan)) !important;
-  box-shadow: 0 0 16px var(--glow-shadow-hover, var(--glow-shadow, transparent)), var(--sk-i-bevel-shadow) !important;
+  border-color: color-mix(in srgb, var(--glow-c2, var(--sk-accent-cyan)) 82%, rgba(255, 255, 255, 0.24)) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), 0 0 18px var(--glow-shadow-hover, var(--glow-shadow, transparent)), var(--sk-i-bevel-shadow) !important;
+}
+
+html[data-theme="skalee-i"]:not(.android-app) #products #grid[data-view="list"] .product-card-glow,
+html[data-theme="skalee-i"]:not(.android-app) #products #grid[data-view="list"] .product-card-glow > .card {
+  border-radius: 15px !important;
+}
+
+html[data-theme="skalee-i"]:not(.android-app) #products .searchrow:not(.with-layout) {
+  background: var(--sk-i-glass-bg-card) !important;
+  backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
+  -webkit-backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
+  border: var(--sk-i-border) !important;
+  border-top: var(--sk-i-border-zenital) !important;
+  box-shadow: var(--sk-i-bevel-shadow) !important;
 }
 
 html[data-theme="skalee-i"] .empty {
@@ -882,11 +902,11 @@ html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) #products 
   color: var(--sk-text-secondary) !important;
 }
 
-html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) #products .chip.active {
-  background: rgba(0, 119, 255, 0.40) !important;
+html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) #products .chip.active:not([data-filter="expired_today"]):not([data-filter="today"]):not([data-filter="3"]):not([data-filter="7"]):not([data-filter="verified"]):not([data-filter="completed"]) {
+  background: linear-gradient(135deg, rgba(0, 119, 255, 0.85) 0%, rgba(0, 168, 255, 0.88) 100%) !important;
   border-color: var(--sk-accent-cyan) !important;
   color: #ffffff !important;
-  box-shadow: 0 0 10px rgba(0, 217, 255, 0.25) !important;
+  box-shadow: 0 3px 12px rgba(0, 119, 255, 0.34) !important;
 }
 
 
@@ -945,11 +965,11 @@ html[data-theme="skalee-i"]:not(.android-app) .chip:hover {
   color: #ffffff !important;
 }
 
-html[data-theme="skalee-i"]:not(.android-app) .chip.active {
-  background: linear-gradient(135deg, #0077ff 0%, #00d9ff 100%) !important;
+html[data-theme="skalee-i"]:not(.android-app) .chip.active:not([data-filter="expired_today"]):not([data-filter="today"]):not([data-filter="3"]):not([data-filter="7"]):not([data-filter="verified"]):not([data-filter="completed"]) {
+  background: linear-gradient(135deg, #0077ff 0%, #00a8ff 100%) !important;
   color: #ffffff !important;
-  border-color: rgba(0, 217, 255, 0.40) !important;
-  box-shadow: 0 2px 10px rgba(0, 119, 255, 0.30) !important;
+  border-color: rgba(0, 217, 255, 0.48) !important;
+  box-shadow: 0 3px 12px rgba(0, 119, 255, 0.34) !important;
 }
 
 html[data-theme="skalee-i"]:not(.android-app) .btn {

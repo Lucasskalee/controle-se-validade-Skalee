@@ -376,7 +376,9 @@ html.android-app.android-is-scrolling .android-aurora-blob {
 /* Otimização de GPU e Rolagem: remove animações contínuas, will-change e garante touch-action fluida */
 html.android-app .product-card-glow {
   animation: none !important;
-  background: linear-gradient(160deg, var(--glow-c1), var(--glow-c2)) !important;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
   will-change: auto !important;
   transition: none !important;
 }
@@ -1704,11 +1706,11 @@ html.android-app #products .chip {
   font-weight: 700 !important;
 }
 
-html.android-app #products .chip.active {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.90) 0%, rgba(29, 78, 216, 0.95) 100%) !important;
-  border-color: rgba(96, 165, 250, 0.70) !important;
+html.android-app #products .chip.active:not([data-filter="expired_today"]):not([data-filter="today"]):not([data-filter="3"]):not([data-filter="7"]):not([data-filter="verified"]):not([data-filter="completed"]) {
+  background: linear-gradient(135deg, #0077ff 0%, #0099ff 100%) !important;
+  border-color: rgba(56, 189, 248, 0.65) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.40), inset 0 1px 0 0 rgba(255, 255, 255, 0.30) !important;
+  box-shadow: 0 4px 12px rgba(0, 119, 255, 0.34), inset 0 1px 0 0 rgba(255, 255, 255, 0.25) !important;
 }
 
 html.android-app[data-theme="light"] #products .chip {
@@ -1719,11 +1721,9 @@ html.android-app[data-theme="light"] #products .chip {
   -webkit-backdrop-filter: none !important;
   color: #334155 !important;
 }
-  color: #334155 !important;
-}
 
-html.android-app[data-theme="light"] #products .chip.active {
-  background: #2563eb !important;
+html.android-app[data-theme="light"] #products .chip.active:not([data-filter="expired_today"]):not([data-filter="today"]):not([data-filter="3"]):not([data-filter="7"]):not([data-filter="verified"]):not([data-filter="completed"]) {
+  background: #1d4ed8 !important;
   border-color: #1d4ed8 !important;
   color: #ffffff !important;
 }
@@ -1737,14 +1737,25 @@ html.android-app #products .android-products-toolbar {
   justify-content: space-between !important;
   gap: 8px !important;
   margin: 4px 0 12px !important;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+  background: rgba(16, 25, 46, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   width: 100% !important;
   box-sizing: border-box !important;
+}
+
+html.android-app[data-theme="light"] #products .android-products-toolbar {
+  background: #ffffff !important;
+  border-color: rgba(203, 213, 225, 0.85) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
 }
 
 html.android-app #products .android-products-toolbar .resultline {
   font-size: 12.5px !important;
   font-weight: 700 !important;
-  color: var(--muted) !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--sk-text-secondary, var(--muted)) !important;
   flex: 1 1 auto !important;
   min-width: 110px !important;
 }
@@ -1778,13 +1789,14 @@ html.android-app .android-view-toggle {
   gap: 2px !important;
   padding: 3px !important;
   border-radius: 11px !important;
-  background: rgba(15, 23, 42, 0.08) !important;
-  border: 1px solid var(--line, rgba(148, 163, 184, 0.22)) !important;
+  background: rgba(15, 23, 42, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   flex-shrink: 0 !important;
 }
 
-html.android-app[data-theme="dark"] .android-view-toggle {
-  background: rgba(15, 23, 42, 0.65) !important;
+html.android-app[data-theme="light"] .android-view-toggle {
+  background: #f1f5f9 !important;
+  border-color: rgba(203, 213, 225, 0.85) !important;
 }
 
 html.android-app .android-view-btn {
@@ -1792,13 +1804,13 @@ html.android-app .android-view-btn {
   -webkit-appearance: none;
   border: none;
   background: transparent;
-  color: var(--muted, #64748b);
+  color: var(--sk-text-secondary, var(--muted, #94a3b8));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 34px;
+  padding: 5px 10px;
   border-radius: 8px;
   font-family: inherit;
   font-size: 12px;
@@ -1815,9 +1827,9 @@ html.android-app .android-view-btn svg {
 }
 
 html.android-app .android-view-btn.active {
-  background: #2563eb;
+  background: linear-gradient(135deg, #0077ff 0%, #0099ff 100%);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 119, 255, 0.34);
 }
 
 /* Visualização em GRADE (padrão: 2 colunas em smartphones, 3/4 em tablets) */
@@ -1837,39 +1849,55 @@ html.android-app #products #grid:not([data-android-view="list"]) .card {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
-  border-radius: 18px !important;
+  border-radius: 16px !important;
   overflow: hidden !important;
-  padding: 10px !important;
+  padding: 9px !important;
   gap: 7px !important;
   width: 100% !important;
   height: 100% !important;
   box-sizing: border-box !important;
-  background: linear-gradient(135deg, rgba(16, 25, 46, 0.94) 0%, rgba(10, 16, 30, 0.98) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.32) !important;
+  background: linear-gradient(155deg, rgba(16, 25, 46, 0.94) 0%, rgba(10, 16, 30, 0.98) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--glow-c1, rgba(255, 255, 255, 0.18)) 52%, rgba(255, 255, 255, 0.14)) !important;
+  border-top: 1px solid color-mix(in srgb, var(--glow-c2, var(--glow-c1, rgba(255, 255, 255, 0.32))) 66%, rgba(255, 255, 255, 0.24)) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.16) !important;
-  color: var(--sk-color-text-primary, #f8fafc) !important;
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.12) !important;
+  color: var(--sk-text-primary, #f8fafc) !important;
 }
 
 html.android-app[data-theme="light"] #products #grid:not([data-android-view="list"]) .card {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
-  border: 1px solid rgba(203, 213, 225, 0.85) !important;
-  border-top: 1px solid rgba(255, 255, 255, 1) !important;
+  background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--glow-c1, #cbd5e1) 42%, #cbd5e1) !important;
+  border-top: 2px solid color-mix(in srgb, var(--glow-c1, #94a3b8) 72%, #cbd5e1) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.95) !important;
   color: #0f172a !important;
 }
 
 html.android-app #products #grid:not([data-android-view="list"]) .card .photo {
   width: 100% !important;
-  height: 106px !important;
-  min-height: 106px !important;
-  max-height: 106px !important;
+  height: 100px !important;
+  min-height: 100px !important;
+  max-height: 100px !important;
   border-radius: 10px !important;
   overflow: hidden !important;
+}
+
+html.android-app #products #grid:not([data-android-view="list"]) .card .photo .photo-placeholder {
+  gap: 5px !important;
+  padding: 6px !important;
+}
+
+html.android-app #products #grid:not([data-android-view="list"]) .card .photo .photo-placeholder svg {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 6px !important;
+  border-radius: 9px !important;
+}
+
+html.android-app #products #grid:not([data-android-view="list"]) .card .photo .photo-placeholder span {
+  font-size: 9.5px !important;
 }
 
 html.android-app #products #grid:not([data-android-view="list"]) .card .photo img {
@@ -1884,7 +1912,7 @@ html.android-app #products #grid:not([data-android-view="list"]) .card .content 
   display: flex !important;
   flex-direction: column !important;
   min-width: 0 !important;
-  gap: 4px !important;
+  gap: 5px !important;
 }
 
 html.android-app #products #grid:not([data-android-view="list"]) .card .name {
@@ -1896,25 +1924,41 @@ html.android-app #products #grid:not([data-android-view="list"]) .card .name {
   -webkit-box-orient: vertical !important;
   min-height: calc(1.26em * 2) !important;
   max-height: calc(1.26em * 2) !important;
-  margin-bottom: 2px !important;
+  margin-bottom: 0 !important;
   overflow: hidden !important;
 }
 
 html.android-app #products #grid:not([data-android-view="list"]) .card .card-codes {
   min-height: 0 !important;
-  margin-bottom: 2px !important;
+  margin-bottom: 0 !important;
   font-size: 10.5px !important;
   gap: 1px !important;
 }
 
-html.android-app #products #grid:not([data-android-view="list"]) .card .info {
-  font-size: 11px !important;
-  padding: 3px 0 !important;
-  gap: 4px !important;
+html.android-app #products #grid:not([data-android-view="list"]) .card .card-summary {
+  grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr) !important;
+  gap: 5px !important;
+  margin-top: 2px !important;
+}
+
+html.android-app #products #grid:not([data-android-view="list"]) .card .card-summary .info {
+  padding: 5px 6px !important;
+  border-radius: 8px !important;
+  gap: 2px !important;
+}
+
+html.android-app #products #grid:not([data-android-view="list"]) .card .card-summary .info span {
+  font-size: 8.5px !important;
+  letter-spacing: 0.03em !important;
+}
+
+html.android-app #products #grid:not([data-android-view="list"]) .card .card-summary .info b {
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
 }
 
 html.android-app #products #grid:not([data-android-view="list"]) .card .badges {
-  margin-top: 5px !important;
+  margin-top: 6px !important;
   min-height: 0 !important;
   gap: 4px !important;
 }
@@ -1940,42 +1984,58 @@ html.android-app #products #grid[data-android-view="list"] .card {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  border-radius: 18px !important;
+  border-radius: 16px !important;
   overflow: hidden !important;
   padding: 10px 12px !important;
   gap: 12px !important;
   width: 100% !important;
   height: auto !important;
   box-sizing: border-box !important;
-  background: linear-gradient(135deg, rgba(16, 25, 46, 0.94) 0%, rgba(10, 16, 30, 0.98) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.32) !important;
+  background: linear-gradient(155deg, rgba(16, 25, 46, 0.94) 0%, rgba(10, 16, 30, 0.98) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--glow-c1, rgba(255, 255, 255, 0.18)) 52%, rgba(255, 255, 255, 0.14)) !important;
+  border-left: 3px solid color-mix(in srgb, var(--glow-c1, #0077ff) 82%, transparent) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.16) !important;
-  color: var(--sk-color-text-primary, #f8fafc) !important;
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.12) !important;
+  color: var(--sk-text-primary, #f8fafc) !important;
 }
 
 html.android-app[data-theme="light"] #products #grid[data-android-view="list"] .card {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+  background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%) !important;
   border: 1px solid rgba(203, 213, 225, 0.85) !important;
-  border-top: 1px solid rgba(255, 255, 255, 1) !important;
+  border-left: 3px solid color-mix(in srgb, var(--glow-c1, #2563eb) 82%, transparent) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.95) !important;
   color: #0f172a !important;
 }
 
 html.android-app #products #grid[data-android-view="list"] .card .photo {
-  width: 76px !important;
-  min-width: 76px !important;
-  max-width: 76px !important;
-  height: 76px !important;
-  min-height: 76px !important;
-  max-height: 76px !important;
-  flex: 0 0 76px !important;
-  border-radius: 10px !important;
+  width: 70px !important;
+  min-width: 70px !important;
+  max-width: 70px !important;
+  height: 70px !important;
+  min-height: 70px !important;
+  max-height: 70px !important;
+  flex: 0 0 70px !important;
+  border-radius: 11px !important;
   overflow: hidden !important;
+}
+
+html.android-app #products #grid[data-android-view="list"] .card .photo .photo-placeholder {
+  padding: 4px !important;
+  gap: 0 !important;
+}
+
+html.android-app #products #grid[data-android-view="list"] .card .photo .photo-placeholder svg {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 5px !important;
+  border-radius: 9px !important;
+}
+
+html.android-app #products #grid[data-android-view="list"] .card .photo .photo-placeholder span {
+  display: none !important;
 }
 
 html.android-app #products #grid[data-android-view="list"] .card .photo img {
@@ -1990,7 +2050,7 @@ html.android-app #products #grid[data-android-view="list"] .card .content {
   min-width: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 3px !important;
+  gap: 4px !important;
 }
 
 html.android-app #products #grid[data-android-view="list"] .card .name {
@@ -2023,7 +2083,7 @@ html.android-app #products #grid[data-android-view="list"] .card .card-bottom {
   flex-wrap: wrap !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 4px 10px !important;
+  gap: 6px 8px !important;
 }
 
 html.android-app #products #grid[data-android-view="list"] .card .card-summary {
@@ -2032,14 +2092,22 @@ html.android-app #products #grid[data-android-view="list"] .card .card-summary {
   flex-direction: row !important;
   flex-wrap: wrap !important;
   align-items: center !important;
-  gap: 4px 12px !important;
+  gap: 6px !important;
 }
 
 html.android-app #products #grid[data-android-view="list"] .card .info {
-  border-top: none !important;
-  padding: 0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-radius: 7px !important;
+  padding: 3px 7px !important;
   gap: 4px !important;
-  font-size: 11.5px !important;
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html.android-app[data-theme="light"] #products #grid[data-android-view="list"] .card .info {
+  background: #f8fafc !important;
+  border-color: rgba(203, 213, 225, 0.8) !important;
 }
 
 html.android-app #products #grid[data-android-view="list"] .card .badges {

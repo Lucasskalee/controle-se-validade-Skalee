@@ -952,10 +952,10 @@ html[data-theme="light"] .action-guard-slider{background:#f1f5f9}
 .action-guard-cancel{width:100%;min-height:46px;border-radius:12px;font-size:14px;font-weight:800;box-sizing:border-box}
 @media(max-width:768px){.update-modal.action-guard-modal{align-items:flex-end;padding:0}.action-guard-panel{width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0;padding:20px 16px calc(22px + env(safe-area-inset-bottom,0px))}.update-modal.action-guard-modal.show .action-guard-panel{transform:none}.result-bar-group{width:100%;justify-content:space-between}}
 </style>
-<link rel="stylesheet" href="theme-layout.css?v=5.0.1">
-<link rel="stylesheet" href="product-detail.css?v=5.0.1">
-<link rel="stylesheet" href="android-ui.css">
-<link rel="stylesheet" href="skalee-i.css">
+<link rel="stylesheet" href="theme-layout.css?v=5.6.0">
+<link rel="stylesheet" href="product-detail.css?v=5.6.0">
+<link rel="stylesheet" href="android-ui.css?v=5.6.0">
+<link rel="stylesheet" href="skalee-i.css?v=5.6.0">
 </head>
 <body class="auth-loading">
 <section id="authScreen" class="auth-screen" aria-labelledby="authTitle">
@@ -3142,10 +3142,14 @@ els.notificationCenterList.addEventListener("change", (event) => {
  const product = notificationProducts.find((item) => String(item.id) === String(checkbox.dataset.notificationCheck));
  if (!product) return;
  setNotificationProductChecked(product, checkbox.checked);
- const eligible = notificationEligibleProducts();
- const verifiedCount = eligible.filter(isNotificationProductChecked).length;
- renderNotificationCenter();
- if (checkbox.checked) maybeCelebrateNotificationCompletion(eligible, verifiedCount);
+ if (!isViewer && window.skaleeDb?.setProductVerified) {
+  void toggleProductVerificationState(product, checkbox.checked);
+ } else {
+  const eligible = notificationEligibleProducts();
+  const verifiedCount = eligible.filter(isNotificationProductChecked).length;
+  renderNotificationCenter();
+  if (checkbox.checked) maybeCelebrateNotificationCompletion(eligible, verifiedCount);
+ }
 });
 els.notificationCenterList.addEventListener("click", (event) => {
  if (event.target.closest(".notification-check")) return;
@@ -4421,44 +4425,68 @@ function findProductByIdAny(productId) {
  return products.find((item) => String(item.id) === idStr) || completedProducts.find((item) => String(item.id) === idStr) || null;
 }
 
+function isProductVerified(product) {
+ if (!product || product.completedAt) return false;
+ return product.isVerified === true || Boolean(product.verifiedAt);
+}
+
 async function toggleProductVerificationState(product, nextVerified = null) {
  if (!product || product.completedAt || !window.skaleeDb?.setProductVerified) return null;
- const targetVerified = nextVerified === null ? !Boolean(product.verifiedAt) : Boolean(nextVerified);
+ const targetVerified = nextVerified === null ? !isProductVerified(product) : Boolean(nextVerified);
+ const prevIsVerified = isProductVerified(product);
  const prevVerifiedAt = product.verifiedAt || null;
  const prevVerifiedBy = product.verifiedByEmail || "";
  const optimisticAt = targetVerified ? new Date().toISOString() : null;
  const optimisticBy = targetVerified ? (activeUserEmail || "") : "";
-
- products = products.map((item) => String(item.id) === String(product.id)
-  ? { ...item, verifiedAt: optimisticAt, verifiedByEmail: optimisticBy }
+ const applyState = (list, state) => list.map((item) => String(item.id) === String(product.id)
+  ? { ...item, isVerified: state.isVerified, verifiedAt: state.verifiedAt, verifiedByEmail: state.verifiedByEmail }
   : item
  );
+
+ products = applyState(products, { isVerified: targetVerified, verifiedAt: optimisticAt, verifiedByEmail: optimisticBy });
+ notificationProducts = applyState(notificationProducts, { isVerified: targetVerified, verifiedAt: optimisticAt, verifiedByEmail: optimisticBy });
+ setNotificationProductChecked(product, targetVerified);
  render();
+ renderNotificationCenter();
 
  try {
   const res = await window.skaleeDb.setProductVerified(product.id, targetVerified);
-  products = products.map((item) => String(item.id) === String(product.id)
-   ? { ...item, verifiedAt: res.verifiedAt, verifiedByEmail: res.verifiedByEmail }
-   : item
-  );
-  const updated = products.find((item) => String(item.id) === String(product.id));
+  const resolvedState = {
+   isVerified: Boolean(res?.isVerified ?? Boolean(res?.verifiedAt)),
+   verifiedAt: res?.verifiedAt || null,
+   verifiedByEmail: res?.verifiedByEmail || ""
+  };
+  products = applyState(products, resolvedState);
+  notificationProducts = applyState(notificationProducts, resolvedState);
+  const updated = products.find((item) => String(item.id) === String(product.id))
+   || notificationProducts.find((item) => String(item.id) === String(product.id));
   if (updated && window.skaleeLocalStore?.updateProductInFeedCache) {
    void window.skaleeLocalStore.updateProductInFeedCache(updated);
   }
   render();
-  if (targetVerified) {
-   showToast(`${product.name} marcado como averiguado!`, "success", "✓");
+  renderNotificationCenter();
+  if (resolvedState.isVerified) {
+   const eligible = notificationEligibleProducts();
+   const verifiedCount = eligible.filter(isNotificationProductChecked).length;
+   maybeCelebrateNotificationCompletion(eligible, verifiedCount);
+   showToast(
+    res?.syncedToDb === false
+     ? `${product.name} marcado localmente (sem sincronização com o banco).`
+     : `${product.name} marcado como averiguado para toda a equipe!`,
+    res?.syncedToDb === false ? "info" : "success",
+    "✓"
+   );
   } else {
    showToast(`Selo de averiguado removido de ${product.name}.`, "info", "↺");
   }
   return updated || null;
  } catch (error) {
-  products = products.map((item) => String(item.id) === String(product.id)
-   ? { ...item, verifiedAt: prevVerifiedAt, verifiedByEmail: prevVerifiedBy }
-   : item
-  );
+  products = applyState(products, { isVerified: prevIsVerified, verifiedAt: prevVerifiedAt, verifiedByEmail: prevVerifiedBy });
+  notificationProducts = applyState(notificationProducts, { isVerified: prevIsVerified, verifiedAt: prevVerifiedAt, verifiedByEmail: prevVerifiedBy });
+  setNotificationProductChecked(product, prevIsVerified);
   render();
-  showToast(error?.message || "Não foi possível salvar a conferência.", "error", "!");
+  renderNotificationCenter();
+  showToast(error?.message || "Não foi possível salvar a conferência no banco.", "error", "!");
   return null;
  }
 }
@@ -5186,6 +5214,10 @@ window.skaleeHandleProductImageError = function (imgEl, productId, photoPath) {
  renderImageFallback(imgEl);
 };
 
+function buildPhotoPlaceholderMarkup(label = "Sem foto") {
+ return `<div class="photo-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>${escapeHtml(label)}</span></div>`;
+}
+
 function renderImageFallback(imgEl) {
  const slot = imgEl.closest(".photo, .notification-product-photo, .detail-photo");
  if (slot) {
@@ -5194,10 +5226,7 @@ function renderImageFallback(imgEl) {
   if (slot.classList.contains("detail-photo")) {
    slot.innerHTML = `<div class="detail-no-photo"><span>Sem foto</span></div><span class="detail-gallery-hint">⤢ Ver fotos</span>`;
   } else {
-   const fallback = document.createElement("span");
-   fallback.className = "photo-fallback-label";
-   fallback.textContent = "Sem foto";
-   slot.appendChild(fallback);
+   slot.innerHTML = buildPhotoPlaceholderMarkup("Sem foto");
   }
  } else {
   imgEl.style.display = "none";
@@ -5227,7 +5256,7 @@ function aplicarFotosCarregadas(photoById) {
     }, { once: true });
     slot.appendChild(image);
    } else {
-    slot.textContent = "Sem foto";
+    slot.innerHTML = buildPhotoPlaceholderMarkup("Sem foto");
    }
   });
  });
@@ -6350,6 +6379,7 @@ function readNotificationChecks(product) {
 }
 
 function isNotificationProductChecked(product) {
+ if (isProductVerified(product)) return true;
  const checks = readNotificationChecks(product);
  const entry = checks[notificationProductSignature(product)];
  if (!entry) return false;
@@ -6520,8 +6550,9 @@ function renderNotificationCenter() {
   const photoAttrs = !photo && !photoLoaded ? ` data-photo-id="${escapeHtml(id)}"` : "";
   const code = extractFirstInternalCode(product.code) || "Não informado";
   const expiryText = new Date(`${product.expiry}T00:00:00`).toLocaleDateString("pt-BR");
+  const verifiedWhoLabel = product.verifiedByEmail ? ` · ${displayUserName(product.verifiedByEmail)}` : "";
   const conferidoTag = checked
-   ? `<span class="notification-conferido-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="10" height="10" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Conferido</span>`
+   ? `<span class="notification-conferido-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="10" height="10" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Averiguado${escapeHtml(verifiedWhoLabel)}</span>`
    : "";
   return `<article class="notification-item ${priority.className}${checked ? " is-verified" : ""}" data-notification-product-id="${escapeHtml(id)}" role="button" tabindex="0" title="Clique no produto para ver detalhes ou no check para alterar status">
    <div class="notification-product-photo"${photoAttrs}>${photoMarkup}</div>
@@ -7823,7 +7854,7 @@ function getProductRevision(product) {
  const offerBadges = renderOfferBadgesMarkup(product);
  const glowStatus = getProductGlowStatus(days, Boolean(product.offer));
  const nextBatch = product.completedAt ? findNextActiveExpiryForProduct(product) : null;
- return `${product.name}#${product.qty}#${product.expiry}#${days}#${Boolean(product.offer)}#${firstCode}#${firstBarcode}#${firstSupplierCode}#${storeName}#${effectivePhoto}#${effectivePhotoLoaded}#${offerBadges}#${glowStatus}#${product.verifiedAt || ""}#${product.completedAt || ""}#${nextBatch ? `${nextBatch.expiry}:${nextBatch.qty}` : ""}`;
+ return `${product.name}#${product.qty}#${product.expiry}#${days}#${Boolean(product.offer)}#${firstCode}#${firstBarcode}#${firstSupplierCode}#${storeName}#${effectivePhoto}#${effectivePhotoLoaded}#${offerBadges}#${glowStatus}#${isProductVerified(product)}#${product.verifiedAt || ""}#${product.verifiedByEmail || ""}#${product.completedAt || ""}#${nextBatch ? `${nextBatch.expiry}:${nextBatch.qty}` : ""}`;
 }
 
 function renderProductCardInner(product) {
@@ -7831,7 +7862,7 @@ function renderProductCardInner(product) {
  const [label, tone] = status(days);
  const expiryText = new Date(product.expiry + "T00:00:00").toLocaleDateString("pt-BR");
  const isCompleted = Boolean(product.completedAt);
- const isVerified = Boolean(product.verifiedAt) && !isCompleted;
+ const isVerified = isProductVerified(product);
  const nextBatch = isCompleted ? findNextActiveExpiryForProduct(product) : null;
  const normId = String(product.id || "");
  const registered = resolvedProductPhotoState.get(normId);
@@ -7844,9 +7875,10 @@ function renderProductCardInner(product) {
   resolvedProductPhotoState.delete(normId);
  }
  const safePhotoPath = escapeHtml(product.photoPath || "");
+ const photoEmptyMarkup = `<div class="photo-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>${effectivePhotoLoaded ? "Sem foto" : "Carregando foto..."}</span></div>`;
  const photoContent = effectivePhoto
   ? `<img src="${effectivePhoto}" loading="lazy" decoding="async" alt="" onerror="window.skaleeHandleProductImageError?.(this, '${escapeHtml(product.id)}', '${safePhotoPath}')">`
-  : (effectivePhotoLoaded ? "Sem foto" : "Carregando foto...");
+  : photoEmptyMarkup;
  const photoAttrs = (!effectivePhoto && !effectivePhotoLoaded)
   ? ` data-photo-id="${escapeHtml(product.id)}"`
   : "";
@@ -7860,6 +7892,12 @@ function renderProductCardInner(product) {
  const nextExpiryLabel = nextBatch ? new Date(nextBatch.expiry + "T00:00:00").toLocaleDateString("pt-BR") : "";
  const verifiedWho = product.verifiedByEmail ? displayUserName(product.verifiedByEmail) : "";
  const verifiedWhen = product.verifiedAt ? formatDateTime(product.verifiedAt) : "";
+ const verifiedTitle = verifiedWhen
+  ? `Averiguado em ${verifiedWhen}${verifiedWho ? ` por ${verifiedWho}` : ""}`
+  : (verifiedWho ? `Averiguado por ${verifiedWho}` : "Produto averiguado pela equipe");
+ const verifiedMetaText = verifiedWho && verifiedWhen
+  ? `✓ Conferido por ${verifiedWho} · ${verifiedWhen}`
+  : (verifiedWho ? `✓ Conferido por ${verifiedWho}` : (verifiedWhen ? `✓ Conferido · ${verifiedWhen}` : "✓ Conferido pela equipe"));
  return `
   <div class="product-card-glow ${glowStatus}">
    <article class="card sk-live-blur-card${cardExtraClass}" data-product-id="${escapeHtml(product.id)}" role="button" tabindex="0" aria-label="Ver detalhes de ${escapeHtml(product.name)}">
@@ -7880,11 +7918,11 @@ function renderProductCardInner(product) {
         ${isCompleted
          ? `<span class="badge completed-trophy">🏆 Vendeu tudo</span>`
          : `<span class="badge ${tone}">${days === 0 ? "Vence hoje" : label}</span>`}
-        ${isVerified ? `<span class="badge verified" title="Averiguado em ${escapeHtml(verifiedWhen)}${verifiedWho ? ` por ${escapeHtml(verifiedWho)}` : ''}">✓ Averiguado</span>` : ''}
+        ${isVerified ? `<span class="badge verified" title="${escapeHtml(verifiedTitle)}">✓ Averiguado</span>` : ''}
         ${!isCompleted ? renderOfferBadgesMarkup(product) : ''}
         ${!isCompleted && product.qty >= 100 ? '<span class="badge high">QUANTIDADE ALTA</span>' : ''}
       </div>
-      ${isVerified ? `<div class="card-verified-meta">✓ Conferido${verifiedWho ? ` por ${escapeHtml(verifiedWho)}` : ""} · ${escapeHtml(verifiedWhen)}</div>` : ""}
+      ${isVerified ? `<div class="card-verified-meta">${escapeHtml(verifiedMetaText)}</div>` : ""}
       ${isCompleted ? `<div class="card-next-date-bar">🏆 Concluído em ${escapeHtml(completedDateLabel)}<br>${nextBatch ? `📅 Próxima data ativa: <strong>${escapeHtml(nextExpiryLabel)}</strong> (${nextBatch.qty} un.)` : `📅 Sem outra validade ativa cadastrada`}</div>` : ""}
      </div>
     </div>
@@ -8485,7 +8523,7 @@ function render() {
   String(product.name || "").toLowerCase().includes(query) || String(product.code || "").includes(query) || String(product.barcode || "").includes(query)
  ) && (!selectedStore || product.store === selectedStore) && productHasSupplier(product, selectedSupplier));
 
- const verifiedCountInScope = isCompletedView ? 0 : items.filter((product) => Boolean(product.verifiedAt)).length;
+ const verifiedCountInScope = isCompletedView ? 0 : items.filter((product) => isProductVerified(product)).length;
  if (els.hideVerifiedToggle) {
   const toggleDisabled = activeFilters.checkStatus === "verified" || isCompletedView;
   els.hideVerifiedToggle.hidden = isCompletedView;
@@ -8515,9 +8553,10 @@ function render() {
 
   if (highQuantity && product.qty < 100) return false;
 
-  if (checkStatus === "verified" && !product.verifiedAt) return false;
-  if (checkStatus === "unverified" && product.verifiedAt) return false;
-  if (!checkStatus && hideVerifiedProducts && product.verifiedAt) return false;
+  const productVerified = isProductVerified(product);
+  if (checkStatus === "verified" && !productVerified) return false;
+  if (checkStatus === "unverified" && productVerified) return false;
+  if (!checkStatus && hideVerifiedProducts && productVerified) return false;
 
   return true;
  });
@@ -9241,7 +9280,7 @@ function syncUpdateVerifyBoxUI(product) {
   return;
  }
  els.updateVerifyBox.hidden = false;
- const isVerified = Boolean(product.verifiedAt);
+ const isVerified = isProductVerified(product);
  els.toggleVerifyProduct.classList.toggle("is-verified", isVerified);
  els.toggleVerifyProduct.textContent = isVerified ? "✓ Averiguado (desmarcar)" : "✓ Marcar averiguado";
  if (els.updateVerifyTitle) {
@@ -9249,7 +9288,9 @@ function syncUpdateVerifyBoxUI(product) {
  }
  if (els.updateVerifyMeta) {
   els.updateVerifyMeta.textContent = isVerified
-   ? `Conferido em ${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}.`
+   ? (product.verifiedAt
+      ? `Conferido em ${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}.`
+      : `Conferido${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : " pela equipe"}.`)
    : "Apenas conferiu? Marque como averiguado sem precisar excluir.";
  }
 }
@@ -9374,7 +9415,7 @@ function openProductDetailModal(product, sourceCard) {
 
  const movement = product.stockMovement || window.skaleeDb?.getStockMovement?.(product.id, product) || null;
  const isCompleted = Boolean(product.completedAt);
- const isVerified = Boolean(product.verifiedAt) && !isCompleted;
+ const isVerified = isProductVerified(product);
  const nextBatch = isCompleted ? findNextActiveExpiryForProduct(product) : null;
  const nextBatchExpiry = nextBatch ? new Date(nextBatch.expiry + "T00:00:00").toLocaleDateString("pt-BR") : "";
  const row = (title, value) => `<div class="detail-row"><span>${title}</span><strong>${escapeHtml(String(value ?? '--'))}</strong></div>`;
@@ -9384,11 +9425,13 @@ function openProductDetailModal(product, sourceCard) {
   title: "📦 Cadastrado no controle",
   meta: `${formatDateTime(product.createdAt)} · ${product.qty} un. com validade ${expiryText}`
  });
- if (product.verifiedAt) {
+ if (isVerified || product.verifiedAt) {
   timelineItems.push({
    tone: "tone-verified",
    title: "✓ Averiguado na gôndola",
-   meta: `${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}`
+   meta: product.verifiedAt
+    ? `${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}`
+    : (product.verifiedByEmail ? `Conferido por ${displayUserName(product.verifiedByEmail)}` : "Conferido pela equipe")
   });
  } else if (!isCompleted) {
   timelineItems.push({
@@ -9441,7 +9484,7 @@ function openProductDetailModal(product, sourceCard) {
      ${row(isCompleted ? 'Quantidade do lote concluído' : 'Quantidade com validade curta', `${product.qty} un.`)}
      ${row(isCompleted ? 'Validade concluída' : 'Validade', expiryText)}
      ${row(isCompleted ? 'Status' : 'Prazo', isCompleted ? `🏆 Concluído em ${formatDateTime(product.completedAt)}` : (days < 0 ? `Vencido há ${Math.abs(days)} dia(s)` : days === 0 ? 'Vence hoje' : `${days} dia${days === 1 ? '' : 's'} restantes`))}
-     ${isVerified ? row('Averiguado em', `${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` (${displayUserName(product.verifiedByEmail)})` : ''}`) : ''}
+     ${isVerified ? row('Averiguado', product.verifiedAt ? `${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` (${displayUserName(product.verifiedByEmail)})` : ''}` : (product.verifiedByEmail ? `Sim (${displayUserName(product.verifiedByEmail)})` : 'Sim (validado pela equipe)')) : ''}
      ${row('Cadastrado em', formatDateTime(product.createdAt))}
      ${row('Atualizado em', formatDateTime(product.updatedAt || product.createdAt))}
      ${row('Último usuário', displayUserName(product.updatedByEmail))}
@@ -9838,7 +9881,7 @@ function selectProductForInspector(product, card, shouldFocus = false) {
   if (product.completedAt) {
    els.inspectorStatusBadge.textContent = "🏆 Vendeu tudo";
    els.inspectorStatusBadge.className = "badge completed-trophy";
-  } else if (product.verifiedAt) {
+  } else if (isProductVerified(product)) {
    els.inspectorStatusBadge.textContent = "✓ Averiguado";
    els.inspectorStatusBadge.className = "badge verified";
   } else {
@@ -10560,7 +10603,7 @@ function openActionGuardModal(mode, product) {
   els.actionGuardSummary.innerHTML = `<strong>${escapeHtml(product.name)}</strong><br>${escapeHtml(product.store || "Sem loja")} · ${product.qty} un. · Validade ${escapeHtml(expiryStr)}`;
  }
  if (els.actionGuardVerifyInstead) {
-  els.actionGuardVerifyInstead.hidden = Boolean(product.verifiedAt);
+  els.actionGuardVerifyInstead.hidden = isProductVerified(product);
  }
  if (els.actionGuardSliderThumb) {
   els.actionGuardSliderThumb.textContent = isDelete ? "🗑️" : "🏆";
