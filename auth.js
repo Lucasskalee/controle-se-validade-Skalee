@@ -3816,10 +3816,39 @@ async listCatalogProducts(options = {}) {
    if (error) return [];
    return data || [];
   },
-  async submitUserFeedback({ category = "sugestao", message = "", appContext = {} } = {}) {
+  async getFeedbackPhotoUrl(photoPath) {
+   const cleanPath = String(photoPath || "").trim();
+   if (!cleanPath) return "";
+   const runSign = () => supabase.storage.from("feedback-photos").createSignedUrl(cleanPath, 3600);
+   let { data, error } = await runSign();
+   if (error && (String(error.code || "") === "PGRST301" || String(error.code || "") === "PGRST303" || /jwt expired|invalid jwt/i.test(String(error.message || "")))) {
+    const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+    if (!refreshErr && refreshed?.session) {
+     ({ data, error } = await runSign());
+    }
+   }
+   if (error || !data?.signedUrl) return "";
+   return data.signedUrl;
+  },
+  async submitUserFeedback({ category = "sugestao", message = "", appContext = {}, photoBlob = null, photoMimeType = "image/jpeg", photoFallbackDataUrl = "" } = {}) {
    if (typeof navigator !== "undefined" && navigator.onLine === false) {
     throw new Error("Sem conexão com a internet. Conecte-se para enviar seu feedback.");
    }
+   const isJwtExpired = (err) => {
+    const code = String(err?.code || "");
+    const msg = String(err?.message || "");
+    return code === "PGRST301" || code === "PGRST303" || /jwt expired|invalid jwt|token.*expired/i.test(msg);
+   };
+   const ensureFreshSession = async () => {
+    const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+    if (refreshErr || !refreshed?.session?.user) {
+     throw new Error("Sua sessão expirou. Saia e entre novamente no aplicativo para enviar seu feedback.");
+    }
+    activeUserId = refreshed.session.user.id;
+    activeUserEmail = refreshed.session.user.email || activeUserEmail;
+    activeAccessRole = refreshed.session.user.app_metadata?.access_role || activeAccessRole;
+    return refreshed.session.user;
+   };
    let userId = activeUserId;
    let userEmail = activeUserEmail;
    if (!userId) {
@@ -3848,22 +3877,77 @@ async listCatalogProducts(options = {}) {
        version: String(appContext.version || "").slice(0, 30)
       }
     : {};
-   const payload = {
-    user_id: userId,
-    user_email: String(userEmail || "").slice(0, 180) || "usuario@skalee",
-    category: normalizedCategory,
-    message: cleanMessage,
-    status: "novo",
-    app_context: safeContext
+
+   let uploadedPhotoPath = null;
+   if (photoBlob && typeof Blob !== "undefined" && photoBlob instanceof Blob && photoBlob.size > 0) {
+    const ext = photoMimeType === "image/png" ? "png" : photoMimeType === "image/webp" ? "webp" : "jpg";
+    const fileId = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+     ? crypto.randomUUID()
+     : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const makePath = (uid) => `${uid}/${fileId}.${ext}`;
+    let path = makePath(userId);
+    let uploadRes = await supabase.storage
+     .from("feedback-photos")
+     .upload(path, photoBlob, { contentType: photoMimeType || "image/jpeg", upsert: false });
+    if (uploadRes.error && isJwtExpired(uploadRes.error)) {
+     const freshUser = await ensureFreshSession();
+     userId = freshUser.id;
+     userEmail = freshUser.email || userEmail;
+     path = makePath(userId);
+     uploadRes = await supabase.storage
+      .from("feedback-photos")
+      .upload(path, photoBlob, { contentType: photoMimeType || "image/jpeg", upsert: false });
+    }
+    if (!uploadRes.error) {
+     uploadedPhotoPath = path;
+    } else {
+     console.warn("[FEEDBACK] Upload no bucket feedback-photos indisponível, usando fallback compacto:", uploadRes.error);
+     if (photoFallbackDataUrl && /^data:image\/(jpeg|webp|png);base64,/i.test(photoFallbackDataUrl) && photoFallbackDataUrl.length <= 260000) {
+      safeContext.photoDataUrl = photoFallbackDataUrl;
+     }
+    }
+   }
+
+   const buildPayload = (uid, email, includePhotoColumn = true) => {
+    const base = {
+     user_id: uid,
+     user_email: String(email || "").slice(0, 180) || "usuario@skalee",
+     category: normalizedCategory,
+     message: cleanMessage,
+     status: "novo",
+     app_context: safeContext
+    };
+    if (includePhotoColumn && uploadedPhotoPath) {
+     base.photo_path = uploadedPhotoPath;
+    }
+    return base;
    };
-   const { data, error } = await supabase
+
+   const runInsert = (uid, email, includePhotoColumn = true) => supabase
     .from("user_feedbacks")
-    .insert(payload)
+    .insert(buildPayload(uid, email, includePhotoColumn))
     .select("id,category,status,created_at")
     .single();
+
+   let { data, error } = await runInsert(userId, userEmail, true);
+   if (error && isJwtExpired(error)) {
+    const freshUser = await ensureFreshSession();
+    userId = freshUser.id;
+    userEmail = freshUser.email || userEmail;
+    ({ data, error } = await runInsert(userId, userEmail, true));
+   }
+   if (error && uploadedPhotoPath && /photo_path/i.test(String(error.message || ""))) {
+    if (photoFallbackDataUrl && /^data:image\/(jpeg|webp|png);base64,/i.test(photoFallbackDataUrl) && photoFallbackDataUrl.length <= 260000) {
+     safeContext.photoDataUrl = photoFallbackDataUrl;
+    }
+    ({ data, error } = await runInsert(userId, userEmail, false));
+   }
    if (error) {
     const code = String(error.code || "");
     const msg = String(error.message || "");
+    if (isJwtExpired(error)) {
+     throw new Error("Sua sessão expirou. Saia e entre novamente no aplicativo para enviar seu feedback.");
+    }
     if (code === "42P01" || code === "PGRST205" || /user_feedbacks/i.test(msg)) {
      console.warn("[FEEDBACK] Tabela public.user_feedbacks ainda não aplicada no Supabase:", error);
      throw new Error("Canal de feedback ainda não habilitado no servidor (migration pendente).");
@@ -3876,18 +3960,36 @@ async listCatalogProducts(options = {}) {
    if (activeAccessRole !== "platform_admin") {
     throw new Error("Acesso restrito aos administradores da plataforma.");
    }
-   let query = supabase
-    .from("user_feedbacks")
-    .select("id,user_id,user_email,category,message,status,app_context,admin_notes,created_at,updated_at")
-    .order("created_at", { ascending: false })
-    .limit(200);
-   if (status && status !== "all") {
-    query = query.eq("status", status);
+   const runQuery = (includePhotoColumn = true) => {
+    const cols = includePhotoColumn
+     ? "id,user_id,user_email,category,message,status,app_context,admin_notes,photo_path,created_at,updated_at"
+     : "id,user_id,user_email,category,message,status,app_context,admin_notes,created_at,updated_at";
+    let query = supabase
+     .from("user_feedbacks")
+     .select(cols)
+     .order("created_at", { ascending: false })
+     .limit(200);
+    if (status && status !== "all") {
+     query = query.eq("status", status);
+    }
+    return query;
+   };
+   let { data, error } = await runQuery(true);
+   if (error && (String(error.code || "") === "PGRST301" || String(error.code || "") === "PGRST303" || /jwt expired|invalid jwt/i.test(String(error.message || "")))) {
+    const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+    if (!refreshErr && refreshed?.session) {
+     ({ data, error } = await runQuery(true));
+    }
    }
-   const { data, error } = await query;
+   if (error && /photo_path/i.test(String(error.message || ""))) {
+    ({ data, error } = await runQuery(false));
+   }
    if (error) {
     const code = String(error.code || "");
     const msg = String(error.message || "");
+    if (code === "PGRST301" || code === "PGRST303" || /jwt expired|invalid jwt/i.test(msg)) {
+     throw new Error("Sua sessão expirou. Saia e entre novamente para carregar os feedbacks.");
+    }
     if (code === "42P01" || code === "PGRST205" || /user_feedbacks/i.test(msg)) {
      throw new Error("A tabela user_feedbacks ainda não foi criada no Supabase. Aplique a migration SQL para visualizar os feedbacks.");
     }
@@ -3903,13 +4005,24 @@ async listCatalogProducts(options = {}) {
    if (!allowedStatuses.has(nextStatus)) {
     throw new Error("Status de feedback inválido.");
    }
-   const { data, error } = await supabase
+   const runUpdate = () => supabase
     .from("user_feedbacks")
     .update({ status: nextStatus, updated_at: new Date().toISOString() })
     .eq("id", feedbackId)
     .select("id,status,updated_at")
     .single();
+   let { data, error } = await runUpdate();
+   if (error && (String(error.code || "") === "PGRST301" || String(error.code || "") === "PGRST303" || /jwt expired|invalid jwt/i.test(String(error.message || "")))) {
+    const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+    if (!refreshErr && refreshed?.session) {
+     ({ data, error } = await runUpdate());
+    }
+   }
    if (error) {
+    const code = String(error.code || "");
+    if (code === "PGRST301" || code === "PGRST303" || /jwt expired|invalid jwt/i.test(String(error.message || ""))) {
+     throw new Error("Sua sessão expirou. Saia e entre novamente para atualizar o feedback.");
+    }
     throw new Error(error.message || "Não foi possível atualizar o status do feedback.");
    }
    return data;
@@ -4023,9 +4136,47 @@ signOutButton.addEventListener("click", async () => {
   window.alert(`Não foi possível sair: ${message}`);
  }
 });
-supabase.auth.onAuthStateChange((_event, session) => {
- if (!manualAuthInProgress) showSession(session);
+let authBootCompleted = false;
+
+async function ensureFreshActiveSession(candidateSession, { allowOfflineFallback = true, notifyOnExpired = false } = {}) {
+ if (!candidateSession?.user) return null;
+ const expiresAtMs = Number(candidateSession.expires_at || 0) * 1000;
+ const needsRefresh = Boolean(expiresAtMs && expiresAtMs <= Date.now() + 90_000);
+ if (!needsRefresh) return candidateSession;
+ if (allowOfflineFallback && typeof navigator !== "undefined" && navigator.onLine === false) {
+  return candidateSession;
+ }
+ try {
+  const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+  if (!refreshError && refreshed?.session?.user) {
+   return refreshed.session;
+  }
+ } catch (_) {}
+ await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+ if (notifyOnExpired) {
+  showMessage("Sua sessão expirou. Entre novamente para continuar.", "error");
+ }
+ return null;
+}
+
+supabase.auth.onAuthStateChange((event, session) => {
+ if (manualAuthInProgress) return;
+ if (!authBootCompleted && event === "INITIAL_SESSION") return;
+ showSession(session);
 });
+
+document.addEventListener("visibilitychange", () => {
+ if (document.visibilityState !== "visible" || !activeUserId) return;
+ if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+ supabase.auth.getSession().then(async ({ data: { session: current } }) => {
+  if (!current?.user) return;
+  const fresh = await ensureFreshActiveSession(current, { allowOfflineFallback: true, notifyOnExpired: true });
+  if (!fresh) showSession(null);
+ }).catch(() => {});
+});
+
 const { data: { session }, error } = await supabase.auth.getSession();
 if (error) showMessage("Não foi possível verificar sua sessão. Tente novamente.", "error");
-showSession(session);
+const initialSession = await ensureFreshActiveSession(session, { allowOfflineFallback: true, notifyOnExpired: true });
+authBootCompleted = true;
+showSession(initialSession);

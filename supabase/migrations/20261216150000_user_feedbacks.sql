@@ -29,12 +29,12 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as '
 begin
   new.updated_at := now();
   return new;
 end;
-$$;
+';
 
 drop trigger if exists user_feedbacks_touch_updated_at on public.user_feedbacks;
 create trigger user_feedbacks_touch_updated_at

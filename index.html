@@ -766,22 +766,26 @@ html[data-theme="dark"] .detail-actions{border-color:var(--line)}
 @media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:900px){.admin-topbar{align-items:flex-start;flex-direction:column}.admin-actions{width:100%;justify-content:space-between}.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:sticky;top:0;z-index:5;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--admin-border)}.admin-sidebar .settings-tab.admin-nav-item{flex:1 0 48px;justify-content:center;gap:0;min-height:48px;padding:12px 10px;border-radius:8px}.admin-nav-item span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .2s ease,opacity .18s ease}.admin-sidebar .settings-tab.admin-nav-item.active,.admin-sidebar .settings-tab.admin-nav-item[aria-current="page"]{flex:2.8 0 132px;gap:8px}.admin-nav-item.active span,.admin-nav-item[aria-current="page"] span{max-width:118px;opacity:1;text-overflow:ellipsis}.admin-content{padding:18px 14px 26px}.admin-metrics,.management-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.management-toolbar,.management-panels{grid-template-columns:1fr}.admin-metric{min-height:82px;padding:13px}.admin-metric-icon{width:42px;height:42px}.admin-metric b,.management-card b{font-size:24px}}
 @media(max-width:620px){.app{padding:14px}.searchrow,.searchrow.with-layout,.stock-import-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column;gap:5px}.photo{height:180px}.report-head{align-items:stretch;flex-direction:column}.report-controls{align-items:stretch;flex-direction:column}.product-layout-picker{justify-self:start}.theme-options,.user-create,.user-location-checks{grid-template-columns:1fr}.user-row,.user-locations-head,.user-actions,.user-location-actions{align-items:stretch;flex-direction:column}.user-row .btn2,.user-locations-head .btn2{width:100%}.install-banner{align-items:flex-start;flex-wrap:wrap}.install-copy{flex:1 1 calc(100% - 65px)}.install-actions{width:100%;justify-content:flex-end}.grid[data-columns="2"] .product-card-slot{min-height:350px}.grid[data-columns="3"] .product-card-slot{min-height:255px}.grid[data-columns="4"] .product-card-slot{min-height:200px}.grid[data-columns="2"] .photo{height:120px}.grid[data-columns="3"] .photo{height:90px}.grid[data-columns="4"] .photo{height:70px}.grid[data-columns="3"] .content,.grid[data-columns="4"] .content{padding:7px}.grid[data-columns="3"] .name,.grid[data-columns="4"] .name{min-height:0;font-size:10px}.grid[data-columns="3"] :is(.code,.card-codes),.grid[data-columns="4"] :is(.code,.card-codes){font-size:8px;min-height:0}.grid[data-columns="3"] :is(.code-supplier,.code-store),.grid[data-columns="4"] :is(.code-supplier,.code-store){font-size:7.5px}.grid[data-columns="3"] .info,.grid[data-columns="4"] .info{display:block;font-size:8px}.grid[data-columns="3"] .badge,.grid[data-columns="4"] .badge{font-size:7px;padding:4px}.grid[data-columns="3"] .card-actions .btn2,.grid[data-columns="4"] .card-actions .btn2{width:100%;padding:6px 3px;font-size:8px}}
-.feedback-callout{position:fixed;right:20px;bottom:20px;z-index:2250;width:min(368px,calc(100vw - 28px));padding:15px 16px 14px;border:1px solid var(--sk-border-highlight,#2563eb);border-radius:18px;background:var(--sk-bg-surface-elevated,#111b2e);color:var(--sk-text-primary,#f8fafc);box-shadow:0 20px 52px rgba(2,8,23,.48);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+@keyframes feedback-callout-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.feedback-callout{position:fixed;right:20px;bottom:20px;z-index:2250;width:min(380px,calc(100vw - 24px));padding:16px 16px 14px;border:1px solid var(--sk-border-highlight,#2563eb);border-top:2px solid var(--sk-accent-cyan,#00d9ff);border-radius:18px;background:var(--sk-bg-surface-elevated,#111b2e);color:var(--sk-text-primary,#f8fafc);box-shadow:0 22px 54px rgba(2,8,23,.56),0 0 0 1px rgba(0,217,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:feedback-callout-in .28s cubic-bezier(.22,1,.36,1) both;box-sizing:border-box}
 .feedback-callout[hidden]{display:none}
 .feedback-callout::after{content:"";position:absolute;right:26px;bottom:-7px;width:12px;height:12px;background:inherit;border-right:1px solid var(--sk-border-highlight,#2563eb);border-bottom:1px solid var(--sk-border-highlight,#2563eb);transform:rotate(45deg)}
 .feedback-callout-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .feedback-callout-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--sk-accent-cyan,#00d9ff)}
 .feedback-callout-dot{width:8px;height:8px;border-radius:999px;background:var(--sk-accent-cyan,#00d9ff);box-shadow:0 0 10px var(--sk-accent-cyan,#00d9ff)}
-.feedback-callout-close{display:grid;place-items:center;min-width:44px;min-height:44px;margin:-10px -10px -6px 0;border:0;border-radius:12px;background:transparent;color:var(--sk-text-muted,#94a3b8);font-size:20px;line-height:1;cursor:pointer}
+.feedback-callout-close{display:grid;place-items:center;min-width:45px;min-height:45px;margin:-10px -10px -6px 0;border:0;border-radius:12px;background:transparent;color:var(--sk-text-muted,#94a3b8);font-size:20px;line-height:1;cursor:pointer;box-sizing:border-box}
 .feedback-callout-close:hover{background:var(--sk-bg-surface-hover,rgba(148,163,184,.14));color:var(--sk-text-primary,#fff)}
-.feedback-callout-title{display:block;margin:2px 0 4px;font-size:15px;font-weight:850;line-height:1.28;color:var(--sk-text-primary,#fff)}
-.feedback-callout-text{margin:0;color:var(--sk-text-secondary,#cbd5e1);font-size:13px;line-height:1.42}
+.feedback-callout-title{display:block;margin:3px 0 4px;font-size:15.5px;font-weight:850;line-height:1.28;color:var(--sk-text-primary,#fff)}
+.feedback-callout-text{margin:0;color:var(--sk-text-secondary,#cbd5e1);font-size:13px;line-height:1.45}
 .feedback-callout-actions{display:flex;gap:8px;margin-top:12px}
-.feedback-callout-actions button{min-height:44px;font-size:13px;font-weight:800;border-radius:12px;cursor:pointer}
+.feedback-callout-actions button{min-height:45px;font-size:13px;font-weight:800;border-radius:12px;cursor:pointer;box-sizing:border-box}
 .feedback-callout-actions .btn{flex:1.4;padding:10px 14px}
 .feedback-callout-actions .btn2{flex:1;padding:10px 12px}
-html[data-theme="light"] .feedback-callout{background:#ffffff;color:#0f172a;border-color:#93c5fd;box-shadow:0 18px 44px rgba(15,23,42,.18)}
+html[data-theme="light"] .feedback-callout{background:#ffffff;color:#0f172a;border-color:#93c5fd;border-top-color:#2563eb;box-shadow:0 18px 44px rgba(15,23,42,.2)}
 html[data-theme="light"] .feedback-callout::after{border-right-color:#93c5fd;border-bottom-color:#93c5fd}
+html[data-theme="light"] .feedback-callout-eyebrow{color:#1d4ed8}
+html[data-theme="light"] .feedback-callout-dot{background:#2563eb;box-shadow:0 0 8px rgba(37,99,235,.4)}
+html[data-theme="light"] .feedback-callout-title{color:#0f172a}
 html[data-theme="light"] .feedback-callout-text{color:#475569}
 .feedback-modal-panel{width:min(540px,100%);max-height:90dvh;overflow-y:auto;padding:22px;border-radius:20px;box-sizing:border-box;margin:0}
 .feedback-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -792,15 +796,33 @@ html[data-theme="light"] .feedback-callout-text{color:#475569}
 .feedback-cat-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 12px;border:1px solid var(--sk-border-subtle,var(--line));border-radius:12px;background:transparent;color:var(--sk-text-primary,var(--text));font-size:13px;font-weight:750;cursor:pointer;text-align:center;box-sizing:border-box}
 .feedback-cat-btn.active{border-color:var(--sk-accent-blue,#0077ff);background:rgba(0,119,255,.14);color:var(--sk-accent-cyan,#00d9ff)}
 html[data-theme="light"] .feedback-cat-btn.active{background:#eff6ff;color:#1d4ed8;border-color:#2563eb}
-.feedback-textarea{width:100%;min-height:124px;padding:12px 14px;border:1px solid var(--sk-border-subtle,var(--line));border-radius:14px;background:var(--sk-bg-base,#0b1220);color:var(--sk-text-primary,var(--text));font-family:inherit;font-size:16px;line-height:1.45;resize:vertical;box-sizing:border-box}
+.feedback-textarea{width:100%;min-height:112px;padding:12px 14px;border:1px solid var(--sk-border-subtle,var(--line));border-radius:14px;background:var(--sk-bg-base,#0b1220);color:var(--sk-text-primary,var(--text));font-family:inherit;font-size:16px;line-height:1.45;resize:vertical;box-sizing:border-box}
 html[data-theme="light"] .feedback-textarea{background:#f8fafc;color:#0f172a}
 .feedback-meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:12px;color:var(--sk-text-muted,var(--muted));font-variant-numeric:tabular-nums}
+.feedback-photo-box{margin-top:12px;display:grid;gap:10px}
+.feedback-photo-trigger{width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:1px dashed var(--sk-border-highlight,#2563eb);border-radius:14px;background:rgba(0,119,255,.08);color:var(--sk-text-primary,var(--text));text-align:left;cursor:pointer;box-sizing:border-box;transition:background .16s ease,border-color .16s ease}
+.feedback-photo-trigger:hover{background:rgba(0,119,255,.14);border-color:var(--sk-accent-cyan,#00d9ff)}
+.feedback-photo-trigger-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(0,217,255,.14);font-size:18px;flex:0 0 auto}
+.feedback-photo-trigger-copy{display:grid;gap:2px;min-width:0}
+.feedback-photo-trigger-copy strong{font-size:13.5px;font-weight:800;line-height:1.25;color:var(--sk-text-primary,var(--text))}
+.feedback-photo-trigger-copy small{font-size:12px;color:var(--sk-text-muted,var(--muted));line-height:1.3}
+html[data-theme="light"] .feedback-photo-trigger{background:#eff6ff;border-color:#60a5fa;color:#0f172a}
+html[data-theme="light"] .feedback-photo-trigger:hover{background:#dbeafe;border-color:#2563eb}
+html[data-theme="light"] .feedback-photo-trigger-icon{background:#dbeafe}
+.feedback-photo-preview{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--sk-border-subtle,var(--line));border-radius:14px;background:var(--sk-bg-base,#0b1220);box-sizing:border-box}
+.feedback-photo-preview[hidden]{display:none}
+html[data-theme="light"] .feedback-photo-preview{background:#f8fafc}
+.feedback-photo-thumb{width:62px;height:62px;border-radius:10px;object-fit:cover;border:1px solid var(--sk-border-subtle,var(--line));flex:0 0 auto;background:var(--sk-bg-surface,#0f172a)}
+.feedback-photo-meta{flex:1;min-width:0;display:grid;gap:3px}
+.feedback-photo-meta strong{font-size:13px;font-weight:800;color:var(--sk-text-primary,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feedback-photo-meta span{font-size:12px;color:var(--sk-text-muted,var(--muted));font-variant-numeric:tabular-nums}
+.feedback-photo-remove{min-height:44px;min-width:86px;padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:800;flex:0 0 auto;box-sizing:border-box}
 .feedback-context-pill{margin-top:10px;padding:8px 11px;border-radius:10px;border:1px dashed var(--sk-border-subtle,var(--line));font-size:11.5px;color:var(--sk-text-muted,var(--muted));line-height:1.35}
 .feedback-form-status{min-height:20px;margin-top:10px;font-size:13px;font-weight:700}
 .feedback-form-status.error{color:var(--sk-status-danger,#ef4444)}
 .feedback-form-status.success{color:var(--sk-status-safe,#22c55e)}
 .feedback-modal-actions{display:flex;gap:10px;margin-top:14px}
-.feedback-modal-actions button{min-height:46px;flex:1;border-radius:12px;font-size:14px;font-weight:800}
+.feedback-modal-actions button{min-height:46px;flex:1;border-radius:12px;font-size:14px;font-weight:800;box-sizing:border-box}
 .admin-feedback-nav-badge{margin-left:auto;padding:2px 7px;border-radius:999px;background:var(--admin-primary);color:#fff;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums}
 .admin-feedback-nav-badge[hidden]{display:none}
 .admin-feedback-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
@@ -836,10 +858,25 @@ html[data-theme="light"] .admin-feedback-badge.status-resolvido{background:#f0fd
 .admin-feedback-date{font-size:12px;color:var(--admin-muted);font-variant-numeric:tabular-nums}
 .admin-feedback-user{font-size:13px;font-weight:750;color:var(--admin-text);word-break:break-word}
 .admin-feedback-message{margin:0;font-size:14px;line-height:1.5;color:var(--admin-text);white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-feedback-photo-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-feedback-photo-btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;max-width:100%;padding:6px 12px 6px 6px;border:1px solid var(--admin-border);border-radius:12px;background:rgba(15,23,42,.55);color:var(--admin-text);cursor:pointer;text-align:left;box-sizing:border-box;transition:border-color .16s ease,background .16s ease}
+.admin-feedback-photo-btn:hover{border-color:var(--admin-primary);background:rgba(37,99,235,.16)}
+.admin-feedback-photo-btn img{width:54px;height:54px;border-radius:8px;object-fit:cover;flex:0 0 auto;background:var(--sk-bg-base,#0b1220)}
+.admin-feedback-photo-caption{font-size:12.5px;font-weight:750;color:var(--admin-text);line-height:1.3}
+.admin-feedback-photo-caption small{display:block;font-size:11.5px;font-weight:600;color:var(--admin-muted)}
+html[data-theme="light"] .admin-feedback-photo-btn{background:#f8fafc}
+.feedback-lightbox{z-index:2600;padding:16px}
+.feedback-lightbox-panel{width:min(820px,100%);max-height:92dvh;padding:14px;border-radius:18px;display:grid;gap:12px;box-sizing:border-box;margin:0}
+.feedback-lightbox-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.feedback-lightbox-caption{font-size:13px;font-weight:750;color:var(--sk-text-secondary,#cbd5e1);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme="light"] .feedback-lightbox-caption{color:#334155}
+.feedback-lightbox-stage{display:grid;place-items:center;max-height:calc(92dvh - 104px);overflow:auto;border-radius:12px;background:var(--sk-bg-base,#060b14);border:1px solid var(--sk-border-subtle,var(--line));padding:6px}
+.feedback-lightbox-stage img{max-width:100%;max-height:calc(92dvh - 122px);width:auto;height:auto;border-radius:8px;display:block;object-fit:contain}
 .admin-feedback-context{font-size:12px;color:var(--admin-muted);font-variant-numeric:tabular-nums}
 .admin-feedback-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
 .admin-feedback-actions button{min-height:44px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:750;cursor:pointer}
-@media(max-width:768px){.feedback-callout{left:12px;right:12px;bottom:84px;width:auto;max-width:460px;margin-inline:auto}.feedback-callout::after{right:32px}.update-modal.feedback-modal{align-items:flex-end;padding:0}.feedback-modal-panel{width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}.update-modal.feedback-modal.show .feedback-modal-panel{transform:none}.admin-feedback-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.feedback-callout{animation:none}}
+@media(max-width:768px){.feedback-callout{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto;max-width:460px;margin-inline:auto}.feedback-callout::after{right:32px}.update-modal.feedback-modal{align-items:flex-end;padding:0}.feedback-modal-panel{width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}.update-modal.feedback-modal.show .feedback-modal-panel{transform:none}.admin-feedback-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.feedback-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.feedback-callout-actions{flex-direction:row}}
 </style>
 <link rel="stylesheet" href="theme-layout.css?v=5.0.1">
@@ -1608,12 +1645,12 @@ html[data-theme="light"] .admin-feedback-badge.status-resolvido{background:#f0fd
 <aside id="feedbackCallout" class="feedback-callout" role="region" aria-label="Aviso de feedback da equipe Skalee" hidden>
  <div class="feedback-callout-head">
   <div>
-   <span class="feedback-callout-eyebrow"><span class="feedback-callout-dot" aria-hidden="true"></span>Equipe Skalee</span>
+   <span class="feedback-callout-eyebrow"><span class="feedback-callout-dot" aria-hidden="true"></span>Aviso • Equipe Skalee</span>
    <strong class="feedback-callout-title">Queremos saber da sua experiência!</strong>
   </div>
   <button id="feedbackCalloutClose" class="feedback-callout-close" type="button" aria-label="Fechar aviso de feedback">×</button>
  </div>
- <p class="feedback-callout-text">O que podemos melhorar no app? Conte pra gente sugestões, ajustes no fluxo ou qualquer erro que encontrou.</p>
+ <p class="feedback-callout-text">O que podemos melhorar no app? Envie sugestões, ajustes no fluxo ou erros — se quiser, pode até anexar uma foto ou print da tela.</p>
  <div class="feedback-callout-actions">
   <button id="feedbackCalloutLater" class="btn2" type="button">Agora não</button>
   <button id="feedbackCalloutOpen" class="btn" type="button">Enviar feedback</button>
@@ -1969,6 +2006,24 @@ html[data-theme="light"] .admin-feedback-badge.status-resolvido{background:#f0fd
     <span>Enviado direto para a equipe Skalee</span>
     <span id="feedbackCharCount">0 / 2.000</span>
    </div>
+   <div class="feedback-photo-box">
+    <input id="feedbackPhotoInput" type="file" accept="image/*" hidden>
+    <button id="feedbackPhotoBtn" type="button" class="feedback-photo-trigger">
+     <span class="feedback-photo-trigger-icon" aria-hidden="true">📷</span>
+     <span class="feedback-photo-trigger-copy">
+      <strong>Anexar foto ou print (opcional)</strong>
+      <small>Se quiser, envie uma imagem para mostrar melhor o que aconteceu</small>
+     </span>
+    </button>
+    <div id="feedbackPhotoPreview" class="feedback-photo-preview" hidden>
+     <img id="feedbackPhotoThumb" class="feedback-photo-thumb" alt="Pré-visualização da foto anexada">
+     <div class="feedback-photo-meta">
+      <strong id="feedbackPhotoName">Foto anexada</strong>
+      <span id="feedbackPhotoInfo"></span>
+     </div>
+     <button id="feedbackPhotoRemove" type="button" class="btn2 feedback-photo-remove" aria-label="Remover foto anexada">Remover</button>
+    </div>
+   </div>
    <div id="feedbackContextSummary" class="feedback-context-pill"></div>
    <div id="feedbackFormStatus" class="feedback-form-status" role="status" aria-live="polite"></div>
    <div class="feedback-modal-actions">
@@ -1976,6 +2031,18 @@ html[data-theme="light"] .admin-feedback-badge.status-resolvido{background:#f0fd
     <button id="feedbackSubmitBtn" class="btn" type="submit">Enviar feedback</button>
    </div>
   </form>
+ </div>
+</div>
+
+<div id="feedbackPhotoLightbox" class="update-modal feedback-lightbox" role="dialog" aria-modal="true" aria-label="Visualizar foto do feedback">
+ <div class="update-panel feedback-lightbox-panel">
+  <div class="feedback-lightbox-head">
+   <span id="feedbackPhotoLightboxCaption" class="feedback-lightbox-caption">Foto anexada ao feedback</span>
+   <button id="feedbackPhotoLightboxClose" class="feedback-modal-close" type="button" aria-label="Fechar imagem ampliada">×</button>
+  </div>
+  <div class="feedback-lightbox-stage">
+   <img id="feedbackPhotoLightboxImg" alt="Foto anexada pelo usuário no feedback">
+  </div>
  </div>
 </div>
 
@@ -2331,6 +2398,17 @@ const els = {
  feedbackCategoryGroup: document.getElementById('feedbackCategoryGroup'),
  feedbackMessage: document.getElementById('feedbackMessage'),
  feedbackCharCount: document.getElementById('feedbackCharCount'),
+ feedbackPhotoInput: document.getElementById('feedbackPhotoInput'),
+ feedbackPhotoBtn: document.getElementById('feedbackPhotoBtn'),
+ feedbackPhotoPreview: document.getElementById('feedbackPhotoPreview'),
+ feedbackPhotoThumb: document.getElementById('feedbackPhotoThumb'),
+ feedbackPhotoName: document.getElementById('feedbackPhotoName'),
+ feedbackPhotoInfo: document.getElementById('feedbackPhotoInfo'),
+ feedbackPhotoRemove: document.getElementById('feedbackPhotoRemove'),
+ feedbackPhotoLightbox: document.getElementById('feedbackPhotoLightbox'),
+ feedbackPhotoLightboxImg: document.getElementById('feedbackPhotoLightboxImg'),
+ feedbackPhotoLightboxCaption: document.getElementById('feedbackPhotoLightboxCaption'),
+ feedbackPhotoLightboxClose: document.getElementById('feedbackPhotoLightboxClose'),
  feedbackContextSummary: document.getElementById('feedbackContextSummary'),
  feedbackFormStatus: document.getElementById('feedbackFormStatus'),
  feedbackCancelBtn: document.getElementById('feedbackCancelBtn'),
@@ -2980,10 +3058,100 @@ els.aboutModal.addEventListener("click", (event) => {
  if (event.target === els.aboutModal) setAboutModalOpen(false);
 });
 
-const FEEDBACK_CALLOUT_PREFIX = "skalee.feedback.callout.v1.";
+const FEEDBACK_CALLOUT_PREFIX = "skalee.feedback.callout.v2.";
 let selectedFeedbackCategory = "sugestao";
 let feedbackOpenSource = "callout";
 let feedbackCalloutTimer = null;
+let selectedFeedbackPhoto = null;
+
+function clearFeedbackPhotoSelection() {
+ if (selectedFeedbackPhoto?.previewUrl && selectedFeedbackPhoto.previewUrl.startsWith("blob:")) {
+  try { URL.revokeObjectURL(selectedFeedbackPhoto.previewUrl); } catch (_) {}
+ }
+ selectedFeedbackPhoto = null;
+ if (els.feedbackPhotoInput) els.feedbackPhotoInput.value = "";
+ if (els.feedbackPhotoThumb) els.feedbackPhotoThumb.removeAttribute("src");
+ if (els.feedbackPhotoPreview) els.feedbackPhotoPreview.hidden = true;
+ if (els.feedbackPhotoBtn) {
+  const titleEl = els.feedbackPhotoBtn.querySelector("strong");
+  if (titleEl) titleEl.textContent = "Anexar foto ou print (opcional)";
+ }
+}
+
+function setFeedbackPhotoLightboxOpen(open, src = "", caption = "") {
+ if (!els.feedbackPhotoLightbox) return;
+ if (open && src) {
+  if (els.feedbackPhotoLightboxImg) els.feedbackPhotoLightboxImg.src = src;
+  if (els.feedbackPhotoLightboxCaption) els.feedbackPhotoLightboxCaption.textContent = caption || "Foto anexada ao feedback";
+  els.feedbackPhotoLightbox.classList.add("show");
+ } else {
+  els.feedbackPhotoLightbox.classList.remove("show");
+  if (els.feedbackPhotoLightboxImg) els.feedbackPhotoLightboxImg.removeAttribute("src");
+ }
+}
+
+function loadImageElementFromFile(file) {
+ return new Promise((resolve, reject) => {
+  const objectUrl = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+   URL.revokeObjectURL(objectUrl);
+   resolve(img);
+  };
+  img.onerror = () => {
+   URL.revokeObjectURL(objectUrl);
+   reject(new Error("Não foi possível ler essa imagem. Tente outra foto ou print."));
+  };
+  img.src = objectUrl;
+ });
+}
+
+function renderResizedCanvas(img, maxDim) {
+ const srcW = img.naturalWidth || img.width || 1;
+ const srcH = img.naturalHeight || img.height || 1;
+ const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+ const w = Math.max(1, Math.round(srcW * scale));
+ const h = Math.max(1, Math.round(srcH * scale));
+ const canvas = document.createElement("canvas");
+ canvas.width = w;
+ canvas.height = h;
+ const ctx = canvas.getContext("2d");
+ ctx.fillStyle = "#ffffff";
+ ctx.fillRect(0, 0, w, h);
+ ctx.drawImage(img, 0, 0, w, h);
+ return canvas;
+}
+
+async function compressFeedbackImage(file) {
+ if (!file || !String(file.type || "").startsWith("image/")) {
+  throw new Error("Selecione um arquivo de imagem válido (JPG, PNG ou WebP).");
+ }
+ if (file.size > 15 * 1024 * 1024) {
+  throw new Error("A imagem é muito grande (limite de 15 MB).");
+ }
+ const img = await loadImageElementFromFile(file);
+ const mainCanvas = renderResizedCanvas(img, 1280);
+ const uploadBlob = await new Promise((resolve, reject) => {
+  mainCanvas.toBlob((blob) => {
+   if (blob) resolve(blob);
+   else reject(new Error("Falha ao preparar a imagem para envio."));
+  }, "image/jpeg", 0.8);
+ });
+ let fallbackCanvas = renderResizedCanvas(img, 760);
+ let fallbackDataUrl = fallbackCanvas.toDataURL("image/jpeg", 0.66);
+ if (fallbackDataUrl.length > 240000) {
+  fallbackCanvas = renderResizedCanvas(img, 600);
+  fallbackDataUrl = fallbackCanvas.toDataURL("image/jpeg", 0.56);
+ }
+ return {
+  blob: uploadBlob,
+  mimeType: "image/jpeg",
+  fallbackDataUrl: fallbackDataUrl.length <= 255000 ? fallbackDataUrl : "",
+  previewUrl: URL.createObjectURL(uploadBlob),
+  fileName: file.name || "print-feedback.jpg",
+  sizeBytes: uploadBlob.size
+ };
+}
 
 function feedbackStorageKey() {
  const userKey = (activeUserEmail || "anon").toLowerCase().trim() || "anon";
@@ -3029,7 +3197,7 @@ function getFeedbackContextPayload() {
   theme,
   viewport: `${window.innerWidth}x${window.innerHeight}`,
   source: feedbackOpenSource,
-  version: "5.2"
+  version: "5.4"
  };
 }
 
@@ -3083,17 +3251,15 @@ window.skaleeOpenFeedbackModal = setFeedbackModalOpen;
 function canShowFeedbackCallout() {
  if (!appAuthenticated || !els.feedbackCallout) return false;
  if (document.body.classList.contains("admin-open")) return false;
- if (els.installBanner && !els.installBanner.hidden) return false;
+ if (document.body.classList.contains("skalito-tour-active")) return false;
  if (els.feedbackModal?.classList.contains("show")) return false;
  if (!els.personalPanel?.hidden) return false;
- const tourPrompt = document.querySelector(".skalito-tour-prompt");
- if (tourPrompt && !tourPrompt.hidden) return false;
  const state = readFeedbackCalloutState();
  if (state.hiddenUntil && Date.now() < Number(state.hiddenUntil)) return false;
  return true;
 }
 
-function scheduleFeedbackCallout(delayMs = 3600) {
+function scheduleFeedbackCallout(delayMs = 900) {
  if (feedbackCalloutTimer) clearTimeout(feedbackCalloutTimer);
  if (!appAuthenticated || !els.feedbackCallout) return;
  feedbackCalloutTimer = setTimeout(() => {
@@ -3113,6 +3279,48 @@ els.feedbackCancelBtn?.addEventListener("click", () => setFeedbackModalOpen(fals
 els.feedbackModal?.addEventListener("click", (event) => {
  if (event.target === els.feedbackModal) setFeedbackModalOpen(false);
 });
+els.feedbackPhotoLightboxClose?.addEventListener("click", () => setFeedbackPhotoLightboxOpen(false));
+els.feedbackPhotoLightbox?.addEventListener("click", (event) => {
+ if (event.target === els.feedbackPhotoLightbox) setFeedbackPhotoLightboxOpen(false);
+});
+els.feedbackPhotoBtn?.addEventListener("click", () => {
+ els.feedbackPhotoInput?.click();
+});
+els.feedbackPhotoRemove?.addEventListener("click", () => {
+ clearFeedbackPhotoSelection();
+});
+els.feedbackPhotoInput?.addEventListener("change", async (event) => {
+ const file = event.target?.files?.[0];
+ if (!file) return;
+ if (els.feedbackFormStatus) {
+  els.feedbackFormStatus.textContent = "Preparando imagem...";
+  els.feedbackFormStatus.className = "feedback-form-status";
+ }
+ try {
+  const prepared = await compressFeedbackImage(file);
+  clearFeedbackPhotoSelection();
+  selectedFeedbackPhoto = prepared;
+  if (els.feedbackPhotoThumb) els.feedbackPhotoThumb.src = prepared.previewUrl;
+  if (els.feedbackPhotoName) els.feedbackPhotoName.textContent = prepared.fileName;
+  if (els.feedbackPhotoInfo) {
+   const kb = Math.max(1, Math.round(prepared.sizeBytes / 1024));
+   els.feedbackPhotoInfo.textContent = `${kb.toLocaleString("pt-BR")} KB • Pronta para enviar`;
+  }
+  if (els.feedbackPhotoPreview) els.feedbackPhotoPreview.hidden = false;
+  const titleEl = els.feedbackPhotoBtn?.querySelector("strong");
+  if (titleEl) titleEl.textContent = "Trocar foto ou print";
+  if (els.feedbackFormStatus) {
+   els.feedbackFormStatus.textContent = "";
+   els.feedbackFormStatus.className = "feedback-form-status";
+  }
+ } catch (error) {
+  clearFeedbackPhotoSelection();
+  if (els.feedbackFormStatus) {
+   els.feedbackFormStatus.textContent = error?.message || "Não foi possível anexar essa foto.";
+   els.feedbackFormStatus.className = "feedback-form-status error";
+  }
+ }
+});
 els.feedbackCategoryGroup?.addEventListener("click", (event) => {
  const btn = event.target.closest("[data-feedback-category]");
  if (!btn) return;
@@ -3131,15 +3339,21 @@ els.feedbackForm?.addEventListener("submit", async (event) => {
  }
  els.feedbackSubmitBtn.disabled = true;
  els.feedbackSubmitBtn.textContent = "Enviando...";
- els.feedbackFormStatus.textContent = "Enviando para a equipe Skalee...";
+ els.feedbackFormStatus.textContent = selectedFeedbackPhoto
+  ? "Enviando feedback e foto para a equipe Skalee..."
+  : "Enviando para a equipe Skalee...";
  els.feedbackFormStatus.className = "feedback-form-status";
  try {
   await window.skaleeDb.submitUserFeedback({
    category: selectedFeedbackCategory,
    message: cleanText,
-   appContext: getFeedbackContextPayload()
+   appContext: getFeedbackContextPayload(),
+   photoBlob: selectedFeedbackPhoto?.blob || null,
+   photoMimeType: selectedFeedbackPhoto?.mimeType || "image/jpeg",
+   photoFallbackDataUrl: selectedFeedbackPhoto?.fallbackDataUrl || ""
   });
   els.feedbackMessage.value = "";
+  clearFeedbackPhotoSelection();
   updateFeedbackCharCounter();
   dismissFeedbackCallout(30, "submitted");
   setFeedbackModalOpen(false);
@@ -3165,6 +3379,10 @@ els.personalSignOut.addEventListener("click", () => {
  setPersonalPanelOpen(false);
 });
 document.addEventListener("keydown", (event) => {
+ if (event.key === "Escape" && els.feedbackPhotoLightbox && els.feedbackPhotoLightbox.classList.contains("show")) {
+  setFeedbackPhotoLightboxOpen(false);
+  return;
+ }
  if (event.key === "Escape" && els.feedbackModal && els.feedbackModal.classList.contains("show")) {
   setFeedbackModalOpen(false);
   return;
@@ -4324,7 +4542,10 @@ async function carregarMovimentacaoEstoqueDosProdutos(targetProducts = products,
 
 let sgOfferLoadGeneration = 0;
 function aplicarOfertasSg(rows = []) {
- const offerById = new Map((rows || []).map((row) => [String(row.validity_product_id), row]));
+ const offerById = rows instanceof Map
+  ? rows
+  : new Map((Array.isArray(rows) ? rows : []).map((row) => [String(row.validity_product_id), row]));
+ if (!offerById.size) return;
  products = products.map((product) => {
   const offer = offerById.get(String(product.id));
   return offer !== undefined ? { ...product, sgOffer: offer } : product;
@@ -5114,7 +5335,7 @@ window.addEventListener("skalee:authenticated", async (event) => {
  reportSelectionInitialized = false;
  showInstallBannerWhenAvailable();
  armNotificationPermissionRequest();
- scheduleFeedbackCallout(3800);
+ scheduleFeedbackCallout(900);
 
  const registerTab = document.querySelector('[data-page="register"]');
  registerTab.hidden = isViewer;
@@ -5223,6 +5444,9 @@ window.addEventListener("skalee:signed-out", () => {
   feedbackCalloutTimer = null;
  }
  if (els.feedbackCallout) els.feedbackCallout.hidden = true;
+ clearFeedbackPhotoSelection();
+ setFeedbackPhotoLightboxOpen(false);
+ adminFeedbackPhotoUrlCache.clear();
  setFeedbackModalOpen(false);
  els.installBanner.hidden = true;
  setIosInstallModalOpen(false);
@@ -5495,6 +5719,7 @@ let adminFeedbacksLoaded = false;
 let adminFeedbacksLoading = false;
 let adminFeedbacksCache = [];
 let adminFeedbackStatusFilter = "all";
+const adminFeedbackPhotoUrlCache = new Map();
 
 function updateAdminFeedbackSummary(rows = []) {
  const list = Array.isArray(rows) ? rows : [];
@@ -5568,9 +5793,10 @@ function renderAdminFeedbacks() {
   const dateEl = document.createElement("span");
   dateEl.className = "admin-feedback-date";
   const created = item.created_at ? new Date(item.created_at) : null;
-  dateEl.textContent = created && !Number.isNaN(created.getTime())
+  const dateText = created && !Number.isNaN(created.getTime())
    ? created.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
    : "--";
+  dateEl.textContent = dateText;
 
   top.append(badges, dateEl);
 
@@ -5583,6 +5809,57 @@ function renderAdminFeedbacks() {
   msgEl.textContent = item.message || "";
 
   const ctx = item.app_context && typeof item.app_context === "object" ? item.app_context : {};
+  const photoPath = typeof item.photo_path === "string" ? item.photo_path.trim() : "";
+  const fallbackPhotoUrl = typeof ctx.photoDataUrl === "string" && ctx.photoDataUrl.startsWith("data:image/") ? ctx.photoDataUrl : "";
+  let photoWrap = null;
+  if (photoPath || fallbackPhotoUrl) {
+   photoWrap = document.createElement("div");
+   photoWrap.className = "admin-feedback-photo-wrap";
+   const photoBtn = document.createElement("button");
+   photoBtn.type = "button";
+   photoBtn.className = "admin-feedback-photo-btn";
+   const thumb = document.createElement("img");
+   thumb.alt = "Foto anexada ao feedback";
+   const caption = document.createElement("span");
+   caption.className = "admin-feedback-photo-caption";
+   caption.innerHTML = "📷 Foto anexada<small>Toque para ampliar</small>";
+   photoBtn.append(thumb, caption);
+   photoWrap.appendChild(photoBtn);
+
+   const lightboxTitle = `${item.user_email || "Usuário Skalee"} • ${dateText}`;
+   const bindResolvedUrl = (url) => {
+    if (!url) {
+     caption.innerHTML = "📷 Foto anexada<small>Não foi possível carregar a imagem</small>";
+     photoBtn.disabled = true;
+     return;
+    }
+    thumb.src = url;
+    photoBtn.onclick = () => setFeedbackPhotoLightboxOpen(true, url, lightboxTitle);
+   };
+
+   if (photoPath) {
+    const cachedUrl = adminFeedbackPhotoUrlCache.get(photoPath);
+    if (cachedUrl) {
+     bindResolvedUrl(cachedUrl);
+    } else if (window.skaleeDb?.getFeedbackPhotoUrl) {
+     caption.innerHTML = "📷 Foto anexada<small>Carregando imagem...</small>";
+     void window.skaleeDb.getFeedbackPhotoUrl(photoPath).then((signedUrl) => {
+      const resolved = signedUrl || fallbackPhotoUrl;
+      if (signedUrl) adminFeedbackPhotoUrlCache.set(photoPath, signedUrl);
+      caption.innerHTML = "📷 Foto anexada<small>Toque para ampliar</small>";
+      bindResolvedUrl(resolved);
+     }).catch(() => {
+      caption.innerHTML = "📷 Foto anexada<small>Toque para ampliar</small>";
+      bindResolvedUrl(fallbackPhotoUrl);
+     });
+    } else {
+     bindResolvedUrl(fallbackPhotoUrl);
+    }
+   } else {
+    bindResolvedUrl(fallbackPhotoUrl);
+   }
+  }
+
   const ctxParts = [ctx.platform, ctx.screen ? `Tela: ${ctx.screen}` : "", ctx.viewport, ctx.theme ? `Tema: ${ctx.theme}` : ""].filter(Boolean);
   const ctxEl = document.createElement("div");
   ctxEl.className = "admin-feedback-context";
@@ -5617,7 +5894,8 @@ function renderAdminFeedbacks() {
   if (item.status !== "resolvido") actions.appendChild(makeAction("Marcar resolvido", "resolvido", true));
   if (item.status === "resolvido") actions.appendChild(makeAction("Reabrir como novo", "novo"));
 
-  card.append(top, userEl, msgEl, ctxEl, actions);
+  if (photoWrap) card.append(top, userEl, msgEl, photoWrap, ctxEl, actions);
+  else card.append(top, userEl, msgEl, ctxEl, actions);
   return card;
  });
 
@@ -5642,6 +5920,7 @@ async function loadAdminFeedbacks(force = false) {
   return;
  }
  adminFeedbacksLoading = true;
+ if (force) adminFeedbackPhotoUrlCache.clear();
  if (els.refreshAdminFeedbacks) els.refreshAdminFeedbacks.disabled = true;
  if (els.adminFeedbackStatus) {
   els.adminFeedbackStatus.textContent = "Carregando feedbacks dos usuários...";
