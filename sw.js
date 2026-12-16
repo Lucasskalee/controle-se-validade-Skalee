@@ -1,4 +1,4 @@
-const CACHE_VERSION = "skalee-v5.4.0-feedback-photo";
+const CACHE_VERSION = "skalee-v5.5.0-averiguado-guard";
 const CACHE_NAME = CACHE_VERSION;
 
 const APP_SHELL = [

@@ -878,6 +878,79 @@ html[data-theme="light"] .feedback-lightbox-caption{color:#334155}
 @media(prefers-reduced-motion:reduce){.feedback-callout{animation:none}}
 @media(max-width:768px){.feedback-callout{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto;max-width:460px;margin-inline:auto}.feedback-callout::after{right:32px}.update-modal.feedback-modal{align-items:flex-end;padding:0}.feedback-modal-panel{width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}.update-modal.feedback-modal.show .feedback-modal-panel{transform:none}.admin-feedback-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.feedback-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.feedback-callout-actions{flex-direction:row}}
+.badge.verified{background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.42)}
+html[data-theme="light"] .badge.verified{background:#ecfdf5;color:#047857;border-color:#6ee7b7}
+.badge.completed-trophy{background:rgba(245,158,11,.2);color:#fde68a;border:1px solid rgba(251,191,36,.48)}
+html[data-theme="light"] .badge.completed-trophy{background:#fffbeb;color:#b45309;border-color:#fcd34d}
+.card.is-verified-card{border-color:rgba(52,211,153,.38)}
+.card.is-completed-card{border-color:rgba(251,191,36,.44)}
+.card-next-date-bar{margin-top:8px;padding:6px 9px;border-radius:9px;border:1px solid rgba(251,191,36,.28);background:rgba(245,158,11,.1);color:var(--sk-text-secondary,#cbd5e1);font-size:11.5px;line-height:1.35;font-variant-numeric:tabular-nums}
+.card-next-date-bar strong{color:#fde68a}
+html[data-theme="light"] .card-next-date-bar{background:#fffbeb;color:#475569;border-color:#fde68a}
+html[data-theme="light"] .card-next-date-bar strong{color:#b45309}
+.card-verified-meta{margin-top:6px;font-size:11px;color:#6ee7b7;line-height:1.3;font-variant-numeric:tabular-nums}
+html[data-theme="light"] .card-verified-meta{color:#047857}
+.result-bar-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.hide-verified-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border:1px solid var(--sk-border-subtle,var(--line));border-radius:12px;background:var(--sk-bg-surface-elevated,rgba(15,23,42,.65));color:var(--sk-text-primary,var(--text));font-size:12.5px;font-weight:750;cursor:pointer;white-space:nowrap;box-sizing:border-box;font-variant-numeric:tabular-nums;transition:border-color .16s ease,background .16s ease}
+.hide-verified-toggle.active{border-color:rgba(52,211,153,.55);background:rgba(16,185,129,.16);color:#6ee7b7}
+html[data-theme="light"] .hide-verified-toggle{background:#fff;color:#0f172a}
+html[data-theme="light"] .hide-verified-toggle.active{background:#ecfdf5;color:#047857;border-color:#10b981}
+.update-verify-box{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 6px;padding:11px 13px;border-radius:14px;border:1px solid rgba(52,211,153,.35);background:rgba(16,185,129,.08);box-sizing:border-box}
+.update-verify-copy{display:grid;gap:2px;min-width:0;flex:1 1 180px}
+.update-verify-copy strong{font-size:13px;color:var(--sk-text-primary,var(--text))}
+.update-verify-copy small{font-size:12px;color:var(--sk-text-muted,var(--muted));line-height:1.35;font-variant-numeric:tabular-nums}
+.update-verify-btn{min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid rgba(52,211,153,.5);background:rgba(16,185,129,.18);color:#6ee7b7;font-size:13px;font-weight:800;cursor:pointer;box-sizing:border-box}
+.update-verify-btn.is-verified{background:#10b981;color:#03140d;border-color:#10b981}
+html[data-theme="light"] .update-verify-box{background:#ecfdf5;border-color:#6ee7b7}
+html[data-theme="light"] .update-verify-btn{background:#d1fae5;color:#065f46;border-color:#10b981}
+html[data-theme="light"] .update-verify-btn.is-verified{background:#059669;color:#fff}
+.detail-history-card{margin-top:14px;padding:13px 14px;border-radius:14px;border:1px solid var(--sk-border-subtle,var(--line));background:var(--sk-bg-base,rgba(11,18,32,.6));display:grid;gap:10px}
+html[data-theme="light"] .detail-history-card{background:#f8fafc}
+.detail-history-card h4{margin:0;font-size:13px;font-weight:850;color:var(--sk-text-primary,var(--text));display:flex;align-items:center;gap:6px}
+.detail-timeline{display:grid;gap:10px;position:relative;padding-left:20px}
+.detail-timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;border-radius:99px;background:var(--sk-border-subtle,var(--line))}
+.detail-timeline-item{position:relative;display:grid;gap:2px}
+.detail-timeline-dot{position:absolute;left:-19px;top:4px;width:10px;height:10px;border-radius:999px;background:var(--sk-accent-blue,#3b82f6);border:2px solid var(--sk-bg-surface,#0f172a)}
+.detail-timeline-item.tone-verified .detail-timeline-dot{background:#10b981}
+.detail-timeline-item.tone-trophy .detail-timeline-dot{background:#f59e0b}
+.detail-timeline-item.tone-pending .detail-timeline-dot{background:var(--sk-text-muted,#64748b)}
+.detail-timeline-item strong{font-size:12.5px;color:var(--sk-text-primary,var(--text))}
+.detail-timeline-item span{font-size:12px;color:var(--sk-text-muted,var(--muted));line-height:1.35;font-variant-numeric:tabular-nums}
+.detail-next-batch{margin-top:4px;padding:9px 11px;border-radius:10px;border:1px dashed rgba(251,191,36,.48);background:rgba(245,158,11,.1);font-size:12.5px;color:var(--sk-text-primary,var(--text));font-variant-numeric:tabular-nums}
+html[data-theme="light"] .detail-next-batch{background:#fffbeb;color:#0f172a;border-color:#f59e0b}
+.detail-verify-btn{min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid rgba(52,211,153,.5);background:rgba(16,185,129,.16);color:#6ee7b7;font-weight:800;font-size:13px;cursor:pointer;box-sizing:border-box}
+.detail-verify-btn.is-verified{background:#10b981;color:#03140d;border-color:#10b981}
+html[data-theme="light"] .detail-verify-btn{background:#ecfdf5;color:#065f46;border-color:#10b981}
+html[data-theme="light"] .detail-verify-btn.is-verified{background:#059669;color:#fff}
+.action-guard-modal{z-index:2550}
+.action-guard-panel{width:min(460px,100%);padding:22px;border-radius:20px;box-sizing:border-box;margin:0;display:grid;gap:14px}
+.action-guard-head{display:flex;align-items:flex-start;gap:12px}
+.action-guard-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:22px;flex:0 0 auto;background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.4)}
+.action-guard-panel.mode-delete .action-guard-icon{background:rgba(239,68,68,.16);border-color:rgba(248,113,113,.45)}
+.action-guard-head h2{margin:0 0 4px;font-size:18px;line-height:1.25}
+.action-guard-head p{margin:0;font-size:13px;line-height:1.42;color:var(--sk-text-muted,var(--muted))}
+.action-guard-summary{padding:11px 13px;border-radius:12px;border:1px solid var(--sk-border-subtle,var(--line));background:var(--sk-bg-base,#0b1220);font-size:13px;line-height:1.45;color:var(--sk-text-primary,var(--text));font-variant-numeric:tabular-nums}
+html[data-theme="light"] .action-guard-summary{background:#f8fafc;color:#0f172a}
+.action-guard-detour{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid rgba(52,211,153,.48);background:rgba(16,185,129,.12);color:#6ee7b7;font-size:13px;font-weight:800;cursor:pointer;text-align:center;box-sizing:border-box}
+.action-guard-detour:hover{background:rgba(16,185,129,.22)}
+html[data-theme="light"] .action-guard-detour{background:#ecfdf5;color:#047857;border-color:#10b981}
+.action-guard-countdown{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(239,68,68,.14);border:1px solid rgba(248,113,113,.38);color:#fca5a5;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.action-guard-countdown[hidden]{display:none}
+html[data-theme="light"] .action-guard-countdown{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}
+.action-guard-slider{position:relative;height:56px;min-height:56px;border-radius:999px;border:1px solid rgba(251,191,36,.5);background:var(--sk-bg-base,#0b1220);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}
+.action-guard-panel.mode-delete .action-guard-slider{border-color:rgba(248,113,113,.55)}
+.action-guard-slider.is-locked{opacity:.58;cursor:not-allowed}
+.action-guard-slider-fill{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,rgba(245,158,11,.28),rgba(245,158,11,.55));pointer-events:none;transition:width .18s ease}
+.action-guard-panel.mode-delete .action-guard-slider-fill{background:linear-gradient(90deg,rgba(239,68,68,.28),rgba(239,68,68,.58))}
+.action-guard-slider.is-dragging .action-guard-slider-fill{transition:none}
+.action-guard-slider-label{position:absolute;inset:0;display:grid;place-items:center;padding:0 58px;font-size:13.5px;font-weight:850;color:var(--sk-text-primary,var(--text));pointer-events:none;text-align:center;font-variant-numeric:tabular-nums}
+.action-guard-slider-thumb{position:absolute;top:3px;left:3px;width:48px;height:48px;min-width:48px;min-height:48px;border:0;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b1220;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .18s ease;box-sizing:border-box}
+.action-guard-panel.mode-delete .action-guard-slider-thumb{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+.action-guard-slider.is-dragging .action-guard-slider-thumb{cursor:grabbing;transition:none}
+.action-guard-slider.is-locked .action-guard-slider-thumb{cursor:not-allowed}
+html[data-theme="light"] .action-guard-slider{background:#f1f5f9}
+.action-guard-cancel{width:100%;min-height:46px;border-radius:12px;font-size:14px;font-weight:800;box-sizing:border-box}
+@media(max-width:768px){.update-modal.action-guard-modal{align-items:flex-end;padding:0}.action-guard-panel{width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0;padding:20px 16px calc(22px + env(safe-area-inset-bottom,0px))}.update-modal.action-guard-modal.show .action-guard-panel{transform:none}.result-bar-group{width:100%;justify-content:space-between}}
 </style>
 <link rel="stylesheet" href="theme-layout.css?v=5.0.1">
 <link rel="stylesheet" href="product-detail.css?v=5.0.1">
@@ -1146,11 +1219,17 @@ html[data-theme="light"] .feedback-lightbox-caption{color:#334155}
     <button class="chip" type="button" data-filter="offer" data-filter-group="offer">Em oferta</button>
     <button class="chip" type="button" data-filter="no_offer" data-filter-group="offer">Sem oferta</button>
     <button class="chip" type="button" data-filter="high" data-filter-group="quantity">Quantidade alta</button>
+    <button class="chip" type="button" data-filter="unverified" data-filter-group="check">Não averiguados</button>
+    <button class="chip" type="button" data-filter="verified" data-filter-group="check">✓ Averiguados</button>
+    <button class="chip" type="button" data-filter="completed" data-filter-group="check">🏆 Concluídos</button>
    </div>
  </div>
 
  <div class="searchrow">
-  <div class="resultline" id="result"></div>
+  <div class="result-bar-group">
+   <div class="resultline" id="result"></div>
+   <button id="hideVerifiedToggle" class="hide-verified-toggle" type="button" aria-pressed="false" title="Ocultar produtos já averiguados nesta tela">👁️ Ocultar averiguados</button>
+  </div>
   <select id="sort">
    <option value="expiry">Mais próximos do vencimento</option>
    <option value="qtyDesc">Maior quantidade</option>
@@ -1721,14 +1800,42 @@ html[data-theme="light"] .feedback-lightbox-caption{color:#334155}
   <input id="updateQty" type="number" min="1" inputmode="numeric">
   <div id="updateStockFeedback" class="stock-calc-feedback"></div>
   <div id="updateError" class="update-error" role="alert"></div>
+  <div id="updateVerifyBox" class="update-verify-box">
+   <div class="update-verify-copy">
+    <strong id="updateVerifyTitle">Conferência na gôndola</strong>
+    <small id="updateVerifyMeta">Marque como averiguado sem apagar o produto.</small>
+   </div>
+   <button id="toggleVerifyProduct" class="update-verify-btn" type="button">✓ Marcar averiguado</button>
+  </div>
   <div class="actions">
    <button id="confirmUpdate" class="btn" type="button">Salvar atualização</button>
    <button id="cancelUpdate" class="btn2" type="button">Cancelar</button>
   </div>
   <div class="danger-actions">
-   <button id="completeProduct" class="btn-success" type="button">Concluir</button>
-   <button id="deleteProduct" class="btn-danger" type="button">Excluir</button>
+   <button id="completeProduct" class="btn-success" type="button">🏆 Vendeu tudo</button>
+   <button id="deleteProduct" class="btn-danger" type="button">🗑️ Excluir</button>
   </div>
+ </div>
+</div>
+
+<div id="actionGuardModal" class="update-modal action-guard-modal" role="dialog" aria-modal="true" aria-labelledby="actionGuardTitle">
+ <div id="actionGuardPanel" class="update-panel action-guard-panel">
+  <div class="action-guard-head">
+   <span id="actionGuardIcon" class="action-guard-icon" aria-hidden="true">🏆</span>
+   <div>
+    <h2 id="actionGuardTitle">Confirmar ação</h2>
+    <p id="actionGuardDesc">Arraste a barra abaixo para confirmar sem risco de toque acidental.</p>
+   </div>
+  </div>
+  <div id="actionGuardSummary" class="action-guard-summary"></div>
+  <button id="actionGuardVerifyInstead" class="action-guard-detour" type="button">✓ Só conferi na gôndola — Marcar como averiguado</button>
+  <div id="actionGuardCountdown" class="action-guard-countdown" role="status" aria-live="polite" hidden>⏳ Aguarde 3s para liberar...</div>
+  <div id="actionGuardSlider" class="action-guard-slider" role="group" aria-label="Arraste até o fim para confirmar">
+   <div id="actionGuardSliderFill" class="action-guard-slider-fill"></div>
+   <span id="actionGuardSliderLabel" class="action-guard-slider-label">Arraste até o fim para confirmar →</span>
+   <button id="actionGuardSliderThumb" class="action-guard-slider-thumb" type="button" aria-label="Arraste para confirmar">➜</button>
+  </div>
+  <button id="actionGuardCancel" class="btn2 action-guard-cancel" type="button">Voltar sem alterar</button>
  </div>
 </div>
 
@@ -2451,7 +2558,25 @@ newUserEmail: document.getElementById('newUserEmail'),
  productLoadDetail: document.getElementById('productLoadDetail'),
  saveToast: document.getElementById('saveToast'),
  saveToastText: document.getElementById('saveToastText'),
- confettiLayer: document.getElementById('confettiLayer')
+ confettiLayer: document.getElementById('confettiLayer'),
+ hideVerifiedToggle: document.getElementById('hideVerifiedToggle'),
+ updateVerifyBox: document.getElementById('updateVerifyBox'),
+ updateVerifyTitle: document.getElementById('updateVerifyTitle'),
+ updateVerifyMeta: document.getElementById('updateVerifyMeta'),
+ toggleVerifyProduct: document.getElementById('toggleVerifyProduct'),
+ actionGuardModal: document.getElementById('actionGuardModal'),
+ actionGuardPanel: document.getElementById('actionGuardPanel'),
+ actionGuardIcon: document.getElementById('actionGuardIcon'),
+ actionGuardTitle: document.getElementById('actionGuardTitle'),
+ actionGuardDesc: document.getElementById('actionGuardDesc'),
+ actionGuardSummary: document.getElementById('actionGuardSummary'),
+ actionGuardVerifyInstead: document.getElementById('actionGuardVerifyInstead'),
+ actionGuardCountdown: document.getElementById('actionGuardCountdown'),
+ actionGuardSlider: document.getElementById('actionGuardSlider'),
+ actionGuardSliderFill: document.getElementById('actionGuardSliderFill'),
+ actionGuardSliderLabel: document.getElementById('actionGuardSliderLabel'),
+ actionGuardSliderThumb: document.getElementById('actionGuardSliderThumb'),
+ actionGuardCancel: document.getElementById('actionGuardCancel')
 };
 window.els = els;
 
@@ -2460,10 +2585,19 @@ let updatingProductId = null;
 let photoFile = null;
 let photoData = null;
 let photoPreviewUrl = "";
+const HIDE_VERIFIED_STORAGE_KEY = "skalee.hideVerifiedProducts.v1";
+let hideVerifiedProducts = false;
+try {
+ hideVerifiedProducts = localStorage.getItem(HIDE_VERIFIED_STORAGE_KEY) === "true";
+} catch (_) {}
+let completedProducts = [];
+let completedProductsLoaded = false;
+let completedProductsLoading = false;
 let activeFilters = {
  expiryRange: null,
  offerStatus: null,
- highQuantity: false
+ highQuantity: false,
+ checkStatus: null
 };
 const SG_STOCK_FEATURE_ENABLED = true;
 let activeFilter = "all";
@@ -3990,6 +4124,7 @@ function countActiveFilters(filters = activeFilters) {
  if (filters.expiryRange) count += 1;
  if (filters.offerStatus) count += 1;
  if (filters.highQuantity) count += 1;
+ if (filters.checkStatus) count += 1;
  return count;
 }
 
@@ -4005,7 +4140,7 @@ function getProductQueryCriteria() {
   supplier: els.supplierFilter.value.trim(),
   filters: { ...activeFilters },
   activeFilters: { ...activeFilters },
-  filter: count === 0 ? "all" : (activeFilters.expiryRange || activeFilters.offerStatus || (activeFilters.highQuantity ? "high" : "all")),
+  filter: count === 0 ? "all" : (activeFilters.expiryRange || activeFilters.offerStatus || activeFilters.checkStatus || (activeFilters.highQuantity ? "high" : "all")),
   sort: els.sort.value || "expiry"
  };
 }
@@ -4219,9 +4354,113 @@ function scheduleProductQueryReload(delay = 300) {
  saveCurrentUiState();
  productQueryReloadTimer = setTimeout(() => {
   productQueryReloadTimer = null;
-  void carregarProdutosOnline();
+  if (activeFilters.checkStatus === "completed") {
+   void carregarProdutosConcluidos(true);
+  } else {
+   void carregarProdutosOnline();
+  }
   void carregarDashboardStats();
  }, delay);
+}
+
+async function carregarProdutosConcluidos(force = false) {
+ if (!window.skaleeDb?.listCompletedProducts) return;
+ if (completedProductsLoading) return;
+ if (completedProductsLoaded && !force) {
+  render();
+  return;
+ }
+ completedProductsLoading = true;
+ if (els.result) els.result.textContent = "Carregando produtos concluídos...";
+ try {
+  const rows = await window.skaleeDb.listCompletedProducts({
+   search: els.search?.value?.trim() || "",
+   store: els.storeFilter?.value || "",
+   supplier: els.supplierFilter?.value?.trim() || "",
+   limit: 200
+  });
+  completedProducts = Array.isArray(rows) ? rows : [];
+  completedProductsLoaded = true;
+  render();
+ } catch (error) {
+  console.warn("Falha ao carregar produtos concluídos:", error);
+  showToast("Não foi possível carregar os concluídos agora.", "error", "!");
+ } finally {
+  completedProductsLoading = false;
+ }
+}
+
+function findNextActiveExpiryForProduct(targetProduct) {
+ if (!targetProduct) return null;
+ const norm = (v) => String(v || "").trim().replace(/^0+(?=\d)/, "").toLowerCase();
+ const targetCatalogId = targetProduct.catalogProductId ? String(targetProduct.catalogProductId) : "";
+ const targetBarcode = norm(extractFirstBarcode(targetProduct.barcode));
+ const targetCode = norm(extractFirstInternalCode(targetProduct.code));
+ const targetName = String(targetProduct.name || "").trim().toLowerCase();
+ const targetStore = String(targetProduct.store || "").trim();
+
+ const matches = products.filter((item) => {
+  if (!item || item.completedAt || String(item.id) === String(targetProduct.id)) return false;
+  if (remaining(item.expiry) < 0) return false;
+  if (targetStore && item.store && String(item.store).trim() !== targetStore) return false;
+  if (targetCatalogId && item.catalogProductId && String(item.catalogProductId) === targetCatalogId) return true;
+  const itemBarcode = norm(extractFirstBarcode(item.barcode));
+  if (targetBarcode && itemBarcode && itemBarcode === targetBarcode) return true;
+  const itemCode = norm(extractFirstInternalCode(item.code));
+  if (targetCode && itemCode && itemCode === targetCode) return true;
+  if (!targetCatalogId && !targetBarcode && !targetCode && targetName && String(item.name || "").trim().toLowerCase() === targetName) return true;
+  return false;
+ });
+ if (!matches.length) return null;
+ matches.sort((a, b) => String(a.expiry || "").localeCompare(String(b.expiry || "")));
+ return matches[0];
+}
+
+function findProductByIdAny(productId) {
+ const idStr = String(productId || "");
+ return products.find((item) => String(item.id) === idStr) || completedProducts.find((item) => String(item.id) === idStr) || null;
+}
+
+async function toggleProductVerificationState(product, nextVerified = null) {
+ if (!product || product.completedAt || !window.skaleeDb?.setProductVerified) return null;
+ const targetVerified = nextVerified === null ? !Boolean(product.verifiedAt) : Boolean(nextVerified);
+ const prevVerifiedAt = product.verifiedAt || null;
+ const prevVerifiedBy = product.verifiedByEmail || "";
+ const optimisticAt = targetVerified ? new Date().toISOString() : null;
+ const optimisticBy = targetVerified ? (activeUserEmail || "") : "";
+
+ products = products.map((item) => String(item.id) === String(product.id)
+  ? { ...item, verifiedAt: optimisticAt, verifiedByEmail: optimisticBy }
+  : item
+ );
+ render();
+
+ try {
+  const res = await window.skaleeDb.setProductVerified(product.id, targetVerified);
+  products = products.map((item) => String(item.id) === String(product.id)
+   ? { ...item, verifiedAt: res.verifiedAt, verifiedByEmail: res.verifiedByEmail }
+   : item
+  );
+  const updated = products.find((item) => String(item.id) === String(product.id));
+  if (updated && window.skaleeLocalStore?.updateProductInFeedCache) {
+   void window.skaleeLocalStore.updateProductInFeedCache(updated);
+  }
+  render();
+  if (targetVerified) {
+   showToast(`${product.name} marcado como averiguado!`, "success", "✓");
+  } else {
+   showToast(`Selo de averiguado removido de ${product.name}.`, "info", "↺");
+  }
+  return updated || null;
+ } catch (error) {
+  products = products.map((item) => String(item.id) === String(product.id)
+   ? { ...item, verifiedAt: prevVerifiedAt, verifiedByEmail: prevVerifiedBy }
+   : item
+  );
+  render();
+  showToast(error?.message || "Não foi possível salvar a conferência.", "error", "!");
+  return null;
+ }
 }
 
 function scheduleDashboardStatsReload(delay = 500) {
@@ -5458,6 +5697,10 @@ window.addEventListener("skalee:signed-out", () => {
  resolvedProductPhotoState.clear();
  resetProductPhotoQueue();
  products = [];
+ completedProducts = [];
+ completedProductsLoaded = false;
+ completedProductsLoading = false;
+ closeActionGuardModal();
  notificationProducts = [];
  notificationCenterLoadedScope = "";
  notificationCenterLoadedAt = 0;
@@ -7579,13 +7822,17 @@ function getProductRevision(product) {
  const storeName = String(product.store || "").trim();
  const offerBadges = renderOfferBadgesMarkup(product);
  const glowStatus = getProductGlowStatus(days, Boolean(product.offer));
- return `${product.name}#${product.qty}#${product.expiry}#${days}#${Boolean(product.offer)}#${firstCode}#${firstBarcode}#${firstSupplierCode}#${storeName}#${effectivePhoto}#${effectivePhotoLoaded}#${offerBadges}#${glowStatus}`;
+ const nextBatch = product.completedAt ? findNextActiveExpiryForProduct(product) : null;
+ return `${product.name}#${product.qty}#${product.expiry}#${days}#${Boolean(product.offer)}#${firstCode}#${firstBarcode}#${firstSupplierCode}#${storeName}#${effectivePhoto}#${effectivePhotoLoaded}#${offerBadges}#${glowStatus}#${product.verifiedAt || ""}#${product.completedAt || ""}#${nextBatch ? `${nextBatch.expiry}:${nextBatch.qty}` : ""}`;
 }
 
 function renderProductCardInner(product) {
  const days = remaining(product.expiry);
  const [label, tone] = status(days);
  const expiryText = new Date(product.expiry + "T00:00:00").toLocaleDateString("pt-BR");
+ const isCompleted = Boolean(product.completedAt);
+ const isVerified = Boolean(product.verifiedAt) && !isCompleted;
+ const nextBatch = isCompleted ? findNextActiveExpiryForProduct(product) : null;
  const normId = String(product.id || "");
  const registered = resolvedProductPhotoState.get(normId);
  const samePath = registered && String(registered.photoPath || "").trim() === String(product.photoPath || "").trim();
@@ -7607,10 +7854,15 @@ function renderProductCardInner(product) {
  const firstBarcode = extractFirstBarcode(product.barcode) || "sem barras";
  const firstSupplierCode = extractFirstSupplierCode(product);
  const storeName = String(product.store || "").trim();
- const glowStatus = getProductGlowStatus(days, Boolean(product.offer));
+ const glowStatus = isCompleted ? "ok" : getProductGlowStatus(days, Boolean(product.offer));
+ const cardExtraClass = isCompleted ? " is-completed-card" : (isVerified ? " is-verified-card" : "");
+ const completedDateLabel = isCompleted ? formatDateTime(product.completedAt) : "";
+ const nextExpiryLabel = nextBatch ? new Date(nextBatch.expiry + "T00:00:00").toLocaleDateString("pt-BR") : "";
+ const verifiedWho = product.verifiedByEmail ? displayUserName(product.verifiedByEmail) : "";
+ const verifiedWhen = product.verifiedAt ? formatDateTime(product.verifiedAt) : "";
  return `
   <div class="product-card-glow ${glowStatus}">
-   <article class="card sk-live-blur-card" data-product-id="${escapeHtml(product.id)}" role="button" tabindex="0" aria-label="Ver detalhes de ${escapeHtml(product.name)}">
+   <article class="card sk-live-blur-card${cardExtraClass}" data-product-id="${escapeHtml(product.id)}" role="button" tabindex="0" aria-label="Ver detalhes de ${escapeHtml(product.name)}">
     <div class="photo"${photoAttrs}>${photoContent}</div>
     <div class="content">
      <div class="name" title="${escapeHtml(product.name)}">${escapeHtml(product.name)}</div>
@@ -7621,14 +7873,19 @@ function renderProductCardInner(product) {
      </div>
      <div class="card-bottom">
       <div class="card-summary">
-       <div class="info"><span>Quantidade</span><b>${product.qty} un.</b></div>
-       <div class="info"><span>Validade</span><b>${expiryText}</b></div>
+       <div class="info"><span>${isCompleted ? "Lote encerrado" : "Quantidade"}</span><b>${product.qty} un.</b></div>
+       <div class="info"><span>${isCompleted ? "Data concluída" : "Validade"}</span><b>${expiryText}</b></div>
       </div>
       <div class="badges">
-        <span class="badge ${tone}">${days === 0 ? "Vence hoje" : label}</span>
-        ${renderOfferBadgesMarkup(product)}
-        ${product.qty >= 100 ? '<span class="badge high">QUANTIDADE ALTA</span>' : ''}
+        ${isCompleted
+         ? `<span class="badge completed-trophy">🏆 Vendeu tudo</span>`
+         : `<span class="badge ${tone}">${days === 0 ? "Vence hoje" : label}</span>`}
+        ${isVerified ? `<span class="badge verified" title="Averiguado em ${escapeHtml(verifiedWhen)}${verifiedWho ? ` por ${escapeHtml(verifiedWho)}` : ''}">✓ Averiguado</span>` : ''}
+        ${!isCompleted ? renderOfferBadgesMarkup(product) : ''}
+        ${!isCompleted && product.qty >= 100 ? '<span class="badge high">QUANTIDADE ALTA</span>' : ''}
       </div>
+      ${isVerified ? `<div class="card-verified-meta">✓ Conferido${verifiedWho ? ` por ${escapeHtml(verifiedWho)}` : ""} · ${escapeHtml(verifiedWhen)}</div>` : ""}
+      ${isCompleted ? `<div class="card-next-date-bar">🏆 Concluído em ${escapeHtml(completedDateLabel)}<br>${nextBatch ? `📅 Próxima data ativa: <strong>${escapeHtml(nextExpiryLabel)}</strong> (${nextBatch.qty} un.)` : `📅 Sem outra validade ativa cadastrada`}</div>` : ""}
      </div>
     </div>
    </article>
@@ -8220,16 +8477,33 @@ function render() {
  }
 
  const query = els.search.value.trim().toLowerCase();
- const listSource = activeFilters.expiryRange === "expired_today" ? products.filter(product => !product.completedAt) : base;
+ const isCompletedView = activeFilters.checkStatus === "completed";
+ const listSource = isCompletedView
+  ? completedProducts
+  : (activeFilters.expiryRange === "expired_today" ? products.filter(product => !product.completedAt) : base);
  let items = listSource.filter((product) => (
   String(product.name || "").toLowerCase().includes(query) || String(product.code || "").includes(query) || String(product.barcode || "").includes(query)
  ) && (!selectedStore || product.store === selectedStore) && productHasSupplier(product, selectedSupplier));
 
+ const verifiedCountInScope = isCompletedView ? 0 : items.filter((product) => Boolean(product.verifiedAt)).length;
+ if (els.hideVerifiedToggle) {
+  const toggleDisabled = activeFilters.checkStatus === "verified" || isCompletedView;
+  els.hideVerifiedToggle.hidden = isCompletedView;
+  els.hideVerifiedToggle.disabled = toggleDisabled;
+  const effectiveHide = hideVerifiedProducts && !toggleDisabled;
+  els.hideVerifiedToggle.classList.toggle("active", effectiveHide);
+  els.hideVerifiedToggle.setAttribute("aria-pressed", String(effectiveHide));
+  els.hideVerifiedToggle.textContent = effectiveHide
+   ? `✓ Ocultando averiguados (${verifiedCountInScope})`
+   : `👁️ Ocultar averiguados${verifiedCountInScope ? ` (${verifiedCountInScope})` : ""}`;
+ }
+
  items = items.filter((product) => {
+  if (isCompletedView) return true;
   const days = remaining(product.expiry);
   if (days < 0 && activeFilters.expiryRange !== "expired_today") return false;
 
-  const { expiryRange, offerStatus, highQuantity } = activeFilters;
+  const { expiryRange, offerStatus, highQuantity, checkStatus } = activeFilters;
   if (expiryRange === "expired_today" && days > 0) return false;
   if (expiryRange === "today" && days !== 0) return false;
   if (expiryRange === "3" && days > 3) return false;
@@ -8241,22 +8515,32 @@ function render() {
 
   if (highQuantity && product.qty < 100) return false;
 
+  if (checkStatus === "verified" && !product.verifiedAt) return false;
+  if (checkStatus === "unverified" && product.verifiedAt) return false;
+  if (!checkStatus && hideVerifiedProducts && product.verifiedAt) return false;
+
   return true;
  });
 
- if (els.sort.value === "expiry") items.sort((a, b) => remaining(a.expiry) - remaining(b.expiry));
- if (els.sort.value === "qtyDesc") items.sort((a, b) => b.qty - a.qty);
- if (els.sort.value === "qtyAsc") items.sort((a, b) => a.qty - b.qty);
- if (els.sort.value === "name") items.sort((a, b) => a.name.localeCompare(b.name));
+ if (isCompletedView) {
+  items.sort((a, b) => String(b.completedAt || "").localeCompare(String(a.completedAt || "")));
+ } else {
+  if (els.sort.value === "expiry") items.sort((a, b) => remaining(a.expiry) - remaining(b.expiry));
+  if (els.sort.value === "qtyDesc") items.sort((a, b) => b.qty - a.qty);
+  if (els.sort.value === "qtyAsc") items.sort((a, b) => a.qty - b.qty);
+  if (els.sort.value === "name") items.sort((a, b) => a.name.localeCompare(b.name));
+ }
 
  const supplierFilterCodes = parseSupplierFilter(selectedSupplier);
  const supplierFilterText = supplierFilterCodes.length > 1 ? ` em ${supplierFilterCodes.length} fornecedores` : "";
- els.result.textContent = `${items.length} produto(s) encontrado(s)${supplierFilterText}`;
+ els.result.textContent = isCompletedView
+  ? `${items.length} produto(s) concluído(s) 🏆${supplierFilterText}`
+  : `${items.length} produto(s) encontrado(s)${supplierFilterText}`;
 
-  reconcileProductGrid(items, productHasMorePages);
+ reconcileProductGrid(items, isCompletedView ? false : productHasMorePages);
  syncSelectedProductInGrid(items);
  agendarCargaFotosVisiveis();
- agendarCargaMaisProdutos();
+ if (!isCompletedView) agendarCargaMaisProdutos();
  if (!els.personalPanel.hidden && els.personalPanel.classList.contains("show")) {
   renderNotificationCenter();
  } else {
@@ -8594,6 +8878,8 @@ function syncFilterUI() {
    isActive = activeFilters.offerStatus === filterKey;
   } else if (filterKey === "high") {
    isActive = Boolean(activeFilters.highQuantity);
+  } else if (filterKey === "unverified" || filterKey === "verified" || filterKey === "completed") {
+   isActive = activeFilters.checkStatus === filterKey;
   }
 
   chip.classList.toggle("active", isActive);
@@ -8621,6 +8907,16 @@ function toggleFilterChip(filterKey) {
   activeFilters.offerStatus = activeFilters.offerStatus === filterKey ? null : filterKey;
  } else if (filterKey === "high") {
   activeFilters.highQuantity = !activeFilters.highQuantity;
+ } else if (filterKey === "unverified" || filterKey === "verified" || filterKey === "completed") {
+  activeFilters.checkStatus = activeFilters.checkStatus === filterKey ? null : filterKey;
+  if (activeFilters.checkStatus === "completed") {
+   syncFilterUI();
+   void carregarProdutosConcluidos(true);
+   return;
+  }
+  syncFilterUI();
+  render();
+  return;
  }
 
  syncFilterUI();
@@ -8631,6 +8927,7 @@ function resetActiveFilters() {
  activeFilters.expiryRange = null;
  activeFilters.offerStatus = null;
  activeFilters.highQuantity = false;
+ activeFilters.checkStatus = null;
  syncFilterUI();
  scheduleProductQueryReload(0);
 }
@@ -8645,6 +8942,12 @@ els.chips.forEach((chip) => {
 if (els.clearFiltersBtn) {
  els.clearFiltersBtn.addEventListener("click", resetActiveFilters);
 }
+
+els.hideVerifiedToggle?.addEventListener("click", () => {
+ hideVerifiedProducts = !hideVerifiedProducts;
+ try { localStorage.setItem(HIDE_VERIFIED_STORAGE_KEY, String(hideVerifiedProducts)); } catch (_) {}
+ render();
+});
 
 els.sToday?.closest(".stat")?.addEventListener("click", () => toggleFilterChip("today"));
 els.s7?.closest(".stat")?.addEventListener("click", () => toggleFilterChip("7"));
@@ -8931,8 +9234,28 @@ let updatePhotoPath = undefined;
 let updateRemovePhoto = false;
 let updateKnownImage = null;
 
+function syncUpdateVerifyBoxUI(product) {
+ if (!els.updateVerifyBox || !els.toggleVerifyProduct) return;
+ if (!product || product.completedAt) {
+  els.updateVerifyBox.hidden = true;
+  return;
+ }
+ els.updateVerifyBox.hidden = false;
+ const isVerified = Boolean(product.verifiedAt);
+ els.toggleVerifyProduct.classList.toggle("is-verified", isVerified);
+ els.toggleVerifyProduct.textContent = isVerified ? "✓ Averiguado (desmarcar)" : "✓ Marcar averiguado";
+ if (els.updateVerifyTitle) {
+  els.updateVerifyTitle.textContent = isVerified ? "Produto averiguado na gôndola" : "Conferência na gôndola";
+ }
+ if (els.updateVerifyMeta) {
+  els.updateVerifyMeta.textContent = isVerified
+   ? `Conferido em ${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}.`
+   : "Apenas conferiu? Marque como averiguado sem precisar excluir.";
+ }
+}
+
 function openUpdateModalForProduct(product) {
- if (!product) return;
+ if (!product || product.completedAt) return;
  updatingProductId = product.id;
  updateImageRevision++; updateImageBusy = false; els.confirmUpdate.disabled = false;
  updatePhotoData = null;
@@ -8943,6 +9266,7 @@ function openUpdateModalForProduct(product) {
  els.updateProductName.textContent = `${product.name} · ${product.store} · validade ${new Date(product.expiry + "T00:00:00").toLocaleDateString("pt-BR")}`;
  els.updateQty.value = product.qty;
  els.deleteProduct.hidden = !product.canDelete;
+ syncUpdateVerifyBoxUI(product);
  els.updateUrlPanel.hidden = true;
  els.updateUrlInput.value = "";
  els.updateImageStatus.textContent = "";
@@ -9049,10 +9373,61 @@ function openProductDetailModal(product, sourceCard) {
  const updating = pendingProductUpdateIds.has(String(product.id));
 
  const movement = product.stockMovement || window.skaleeDb?.getStockMovement?.(product.id, product) || null;
+ const isCompleted = Boolean(product.completedAt);
+ const isVerified = Boolean(product.verifiedAt) && !isCompleted;
+ const nextBatch = isCompleted ? findNextActiveExpiryForProduct(product) : null;
+ const nextBatchExpiry = nextBatch ? new Date(nextBatch.expiry + "T00:00:00").toLocaleDateString("pt-BR") : "";
  const row = (title, value) => `<div class="detail-row"><span>${title}</span><strong>${escapeHtml(String(value ?? '--'))}</strong></div>`;
+ const timelineItems = [];
+ timelineItems.push({
+  tone: "",
+  title: "📦 Cadastrado no controle",
+  meta: `${formatDateTime(product.createdAt)} · ${product.qty} un. com validade ${expiryText}`
+ });
+ if (product.verifiedAt) {
+  timelineItems.push({
+   tone: "tone-verified",
+   title: "✓ Averiguado na gôndola",
+   meta: `${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}`
+  });
+ } else if (!isCompleted) {
+  timelineItems.push({
+   tone: "tone-pending",
+   title: "⏳ Aguardando averiguação",
+   meta: "Ainda não foi marcado como conferido nesta ronda"
+  });
+ }
+ if (product.updatedAt && product.updatedAt !== product.createdAt && product.updatedAt !== product.completedAt) {
+  timelineItems.push({
+   tone: "",
+   title: "✎ Última atualização",
+   meta: `${formatDateTime(product.updatedAt)}${product.updatedByEmail ? ` por ${displayUserName(product.updatedByEmail)}` : ""}`
+  });
+ }
+ if (isCompleted) {
+  timelineItems.push({
+   tone: "tone-trophy",
+   title: "🏆 Vendeu tudo — Lote concluído",
+   meta: `${formatDateTime(product.completedAt)}${product.updatedByEmail ? ` por ${displayUserName(product.updatedByEmail)}` : ""}`
+  });
+ }
+ const historyMarkup = `
+  <section class="detail-history-card" aria-label="História do produto">
+   <h4>📜 História deste produto</h4>
+   <div class="detail-timeline">
+    ${timelineItems.map((step) => `<div class="detail-timeline-item ${step.tone}"><span class="detail-timeline-dot" aria-hidden="true"></span><strong>${step.title}</strong><span>${escapeHtml(step.meta)}</span></div>`).join("")}
+   </div>
+   ${isCompleted ? `<div class="detail-next-batch">${nextBatch ? `📅 <strong>Próxima validade ativa:</strong> ${escapeHtml(nextBatchExpiry)} (${nextBatch.qty} un. em ${escapeHtml(nextBatch.store || product.store)})` : `📅 Nenhuma outra validade ativa cadastrada para este produto nesta loja.`}</div>` : ""}
+  </section>`;
+
  els.productDetailBody.innerHTML = `
   <header class="detail-header">
-   <div class="detail-badges"><span class="badge ${tone}">${days === 0 ? "Vence hoje" : label}</span>${renderOfferBadgesMarkup(product)}${product.qty >= 100 ? '<span class="badge high">QUANTIDADE ALTA</span>' : ''}</div>
+   <div class="detail-badges">
+    ${isCompleted ? `<span class="badge completed-trophy">🏆 Vendeu tudo</span>` : `<span class="badge ${tone}">${days === 0 ? "Vence hoje" : label}</span>`}
+    ${isVerified ? `<span class="badge verified">✓ Averiguado</span>` : ""}
+    ${!isCompleted ? renderOfferBadgesMarkup(product) : ""}
+    ${!isCompleted && product.qty >= 100 ? '<span class="badge high">QUANTIDADE ALTA</span>' : ''}
+   </div>
    <button type="button" class="detail-photo detail-gallery-trigger" aria-label="Abrir galeria de fotos do produto">${photoMarkup}<span class="detail-gallery-hint">⤢ Ver fotos</span></button>
    <h2 id="productDetailTitle" class="detail-title" title="${escapeHtml(product.name)}">${escapeHtml(product.name)}</h2>
    <div class="detail-codes">Int: ${escapeHtml(firstCode)} | Barras: ${escapeHtml(firstBarcode)} | Forn: ${escapeHtml(firstSupplierCode)}</div>
@@ -9063,14 +9438,16 @@ function openProductDetailModal(product, sourceCard) {
     <h3>▤ Visão Geral &amp; Validade <small>1 de 3</small></h3>
     <div class="detail-rows">
      ${row('Loja', product.store)}
-     ${row('Quantidade com validade curta', `${product.qty} un.`)}
-     ${row('Validade', expiryText)}
-     ${row('Prazo', days < 0 ? `Vencido há ${Math.abs(days)} dia(s)` : days === 0 ? 'Vence hoje' : `${days} dia${days === 1 ? '' : 's'} restantes`)}
+     ${row(isCompleted ? 'Quantidade do lote concluído' : 'Quantidade com validade curta', `${product.qty} un.`)}
+     ${row(isCompleted ? 'Validade concluída' : 'Validade', expiryText)}
+     ${row(isCompleted ? 'Status' : 'Prazo', isCompleted ? `🏆 Concluído em ${formatDateTime(product.completedAt)}` : (days < 0 ? `Vencido há ${Math.abs(days)} dia(s)` : days === 0 ? 'Vence hoje' : `${days} dia${days === 1 ? '' : 's'} restantes`))}
+     ${isVerified ? row('Averiguado em', `${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` (${displayUserName(product.verifiedByEmail)})` : ''}`) : ''}
      ${row('Cadastrado em', formatDateTime(product.createdAt))}
      ${row('Atualizado em', formatDateTime(product.updatedAt || product.createdAt))}
      ${row('Último usuário', displayUserName(product.updatedByEmail))}
     </div>
-    ${renderProductSgOfferDetailMarkup(product)}
+    ${historyMarkup}
+    ${!isCompleted ? renderProductSgOfferDetailMarkup(product) : ''}
    </section>
    <section class="detail-slide" role="group" aria-label="2 de 3: Logística e estoque SG">
     <h3>▥ Logística &amp; Estoque SG <small>2 de 3</small></h3><div id="detailSgContent"></div>
@@ -9081,7 +9458,12 @@ function openProductDetailModal(product, sourceCard) {
   </div>
   <footer class="detail-footer">
    <nav class="detail-pagination" aria-label="Selecionar painel">${['Visão geral e validade','Logística e estoque SG','Estatísticas e desempenho'].map((title, i) => `<button type="button" class="detail-dot" aria-label="${title}" aria-current="${i === 0}"></button>`).join('')}</nav>
-   <div class="detail-actions"><button id="closeDetailAction" class="btn2" type="button">Fechar</button>${isViewer ? '' : `<button class="btn update-from-detail" type="button" data-product-id="${escapeHtml(product.id)}"${updating ? ' disabled' : ''}>${updating ? 'Atualizando...' : '✎ Atualizar produto'}</button>`}</div>
+   <div class="detail-actions">
+    <button id="closeDetailAction" class="btn2" type="button">Fechar</button>
+    ${isCompleted
+     ? (isViewer ? '' : `<button class="btn register-next-date-from-detail" type="button" data-product-id="${escapeHtml(product.id)}">➕ Cadastrar nova data</button>`)
+     : (isViewer ? '' : `<button class="detail-verify-btn${isVerified ? ' is-verified' : ''}" type="button" data-product-id="${escapeHtml(product.id)}">${isVerified ? '✓ Averiguado' : '✓ Averiguar'}</button><button class="btn update-from-detail" type="button" data-product-id="${escapeHtml(product.id)}"${updating ? ' disabled' : ''}>${updating ? 'Atualizando...' : '✎ Atualizar'}</button>`)}
+   </div>
   </footer>`;
  const renderAnalysis = (sg, history) => {
   const a = SkaleeProductDetail.analyze(product.qty, sg, history, days);
@@ -9453,8 +9835,19 @@ function selectProductForInspector(product, card, shouldFocus = false) {
  }
 
  if (els.inspectorStatusBadge) {
-  els.inspectorStatusBadge.textContent = days === 0 ? "Vence hoje" : label;
-  els.inspectorStatusBadge.className = `badge ${tone}`;
+  if (product.completedAt) {
+   els.inspectorStatusBadge.textContent = "🏆 Vendeu tudo";
+   els.inspectorStatusBadge.className = "badge completed-trophy";
+  } else if (product.verifiedAt) {
+   els.inspectorStatusBadge.textContent = "✓ Averiguado";
+   els.inspectorStatusBadge.className = "badge verified";
+  } else {
+   els.inspectorStatusBadge.textContent = days === 0 ? "Vence hoje" : label;
+   els.inspectorStatusBadge.className = `badge ${tone}`;
+  }
+ }
+ if (els.inspectorEditBtn) {
+  els.inspectorEditBtn.hidden = Boolean(product.completedAt) || isViewer;
  }
 
  if (els.inspectorPhoto) {
@@ -9615,7 +10008,7 @@ els.grid.addEventListener('click', (event) => {
  const card = event.target.closest('.card');
  if (!card) return;
  const productId = card.dataset.productId;
- const product = products.find((item) => String(item.id) === productId);
+ const product = findProductByIdAny(productId);
  if (!product) return;
 
  if (isDesktopLayoutActive()) {
@@ -9637,7 +10030,7 @@ els.grid.addEventListener('dblclick', (event) => {
  const card = event.target.closest('.card');
  if (!card) return;
  const productId = card.dataset.productId;
- const product = products.find((item) => String(item.id) === productId);
+ const product = findProductByIdAny(productId);
  if (product) {
   openProductDetailModal(product, card);
  }
@@ -9649,7 +10042,7 @@ els.grid.addEventListener('keydown', (event) => {
   if (card && event.target === card) {
    event.preventDefault();
    const productId = card.dataset.productId;
-   const product = products.find((item) => String(item.id) === productId);
+   const product = findProductByIdAny(productId);
    if (product) {
     if (isDesktopLayoutActive()) {
      selectProductForInspector(product, card);
@@ -9749,6 +10142,36 @@ if (els.productDetailModal) {
    closeProductDetailModal();
    return;
   }
+  const verifyBtn = event.target.closest(".detail-verify-btn");
+  if (verifyBtn) {
+   const product = findProductByIdAny(verifyBtn.dataset.productId);
+   if (product && !product.completedAt) {
+    verifyBtn.disabled = true;
+    void toggleProductVerificationState(product).then((updated) => {
+     if (updated && els.productDetailModal?.classList.contains("show")) {
+      openProductDetailModal(updated, lastFocusedProductCard);
+     }
+    });
+   }
+   return;
+  }
+  const newDateBtn = event.target.closest(".register-next-date-from-detail");
+  if (newDateBtn) {
+   const product = findProductByIdAny(newDateBtn.dataset.productId);
+   if (product) {
+    closeProductDetailModal();
+    const regTab = document.querySelector('[data-page="register"]');
+    regTab?.click();
+    if (els.store && product.store) els.store.value = product.store;
+    const lookupCode = extractFirstBarcode(product.barcode) || extractFirstInternalCode(product.code) || "";
+    if (els.barcode && lookupCode) {
+     els.barcode.value = lookupCode;
+     void buscarProdutoPorCodigo(lookupCode);
+    }
+    showToast(`Informe a nova validade para ${product.name}.`, "info", "📅");
+   }
+   return;
+  }
   const updateBtn = event.target.closest(".update-from-detail");
   if (updateBtn) {
    const product = products.find((item) => String(item.id) === updateBtn.dataset.productId);
@@ -9762,6 +10185,10 @@ if (els.productDetailModal) {
 
 window.addEventListener("keydown", (event) => {
  if (document.querySelector('.product-gallery[open]')) return;
+ if (event.key === "Escape" && els.actionGuardModal?.classList.contains("show")) {
+  closeActionGuardModal();
+  return;
+ }
  const activeModal = els.productDetailModal?.classList.contains('show') ? els.productDetailModal : els.updateModal?.classList.contains('show') ? els.updateModal : null;
  if (event.key === 'Tab' && activeModal) {
   const items = [...activeModal.querySelectorAll('button:not(:disabled), input:not(:disabled), [tabindex="0"], summary')].filter(el => el.getClientRects().length && !el.hidden && !el.closest('[hidden]'));
@@ -10033,56 +10460,265 @@ function setUpdateActionsDisabled(disabled) {
  els.completeProduct.disabled = disabled;
  els.deleteProduct.disabled = disabled;
  els.cancelUpdate.disabled = disabled;
+ if (els.toggleVerifyProduct) els.toggleVerifyProduct.disabled = disabled;
  document.getElementById('closeUpdateX').disabled = disabled;
  els.updateQty.disabled = disabled;
  document.querySelectorAll('#updateImageSection button, #updateImageSection input').forEach(el => { el.disabled = disabled; });
 }
 
-els.completeProduct.addEventListener("click", async () => {
+els.toggleVerifyProduct?.addEventListener("click", async () => {
  const product = products.find((item) => item.id === updatingProductId);
- if (!product || !window.confirm(`Concluir ${product.name}? Ele sairá da lista ativa, mas continuará salvo no histórico.`)) return;
- setUpdateActionsDisabled(true);
- els.updateError.textContent = "";
+ if (!product) return;
+ els.toggleVerifyProduct.disabled = true;
  try {
-  await window.skaleeDb.completeProduct(product.id);
-  applyDashboardStatsDelta(product, null);
-  removeReportProduct(product.id);
-  products = products.filter((item) => item.id !== product.id);
-  if (window.skaleeLocalStore?.removeProductFromFeedCache) {
-   void window.skaleeLocalStore.removeProductFromFeedCache(product.id);
-  }
-  closeUpdateModal();
-  render();
-  celebrarMissaoCumprida();
- } catch (error) {
-  console.error("Falha ao concluir produto.", error);
-  els.updateError.textContent = "Não foi possível concluir. Verifique sua conexão e tente novamente.";
+  const updated = await toggleProductVerificationState(product);
+  if (updated) syncUpdateVerifyBoxUI(updated);
  } finally {
-  setUpdateActionsDisabled(false);
+  els.toggleVerifyProduct.disabled = false;
  }
 });
 
-els.deleteProduct.addEventListener("click", async () => {
- const product = products.find((item) => item.id === updatingProductId);
- if (!product || !window.confirm(`Excluir definitivamente ${product.name}? Esta ação não poderá ser desfeita.`)) return;
+let actionGuardState = {
+ mode: null,
+ product: null,
+ locked: false,
+ countdownTimer: null,
+ remainingSeconds: 0,
+ dragging: false,
+ pointerId: null,
+ startX: 0,
+ maxTravel: 0,
+ currentX: 0,
+ executing: false
+};
+
+function resetActionGuardSliderPosition() {
+ actionGuardState.currentX = 0;
+ actionGuardState.dragging = false;
+ actionGuardState.pointerId = null;
+ els.actionGuardSlider?.classList.remove("is-dragging");
+ if (els.actionGuardSliderThumb) els.actionGuardSliderThumb.style.transform = "translateX(0px)";
+ if (els.actionGuardSliderFill) els.actionGuardSliderFill.style.width = "0%";
+}
+
+function closeActionGuardModal() {
+ if (actionGuardState.countdownTimer) {
+  clearInterval(actionGuardState.countdownTimer);
+  actionGuardState.countdownTimer = null;
+ }
+ actionGuardState.mode = null;
+ actionGuardState.product = null;
+ actionGuardState.locked = false;
+ actionGuardState.executing = false;
+ resetActionGuardSliderPosition();
+ els.actionGuardModal?.classList.remove("show");
+}
+
+function updateActionGuardLockUI() {
+ const isLocked = actionGuardState.locked || actionGuardState.executing;
+ els.actionGuardSlider?.classList.toggle("is-locked", isLocked);
+ if (els.actionGuardSliderThumb) els.actionGuardSliderThumb.disabled = isLocked;
+ if (els.actionGuardCountdown) {
+  els.actionGuardCountdown.hidden = !actionGuardState.locked;
+  if (actionGuardState.locked) {
+   els.actionGuardCountdown.textContent = `⏳ Aguarde ${actionGuardState.remainingSeconds}s para liberar a barra...`;
+  }
+ }
+ if (els.actionGuardSliderLabel) {
+  if (actionGuardState.executing) {
+   els.actionGuardSliderLabel.textContent = actionGuardState.mode === "delete" ? "Excluindo produto..." : "Concluindo produto...";
+  } else if (actionGuardState.locked) {
+   els.actionGuardSliderLabel.textContent = `Bloqueado (${actionGuardState.remainingSeconds}s)...`;
+  } else {
+   els.actionGuardSliderLabel.textContent = actionGuardState.mode === "delete"
+    ? "Arraste até o fim para excluir 🗑️"
+    : "Arraste até o fim para concluir 🏆";
+  }
+ }
+}
+
+function openActionGuardModal(mode, product) {
+ if (!product || !els.actionGuardModal) return;
+ closeActionGuardModal();
+ actionGuardState.mode = mode;
+ actionGuardState.product = product;
+ actionGuardState.executing = false;
+
+ const isDelete = mode === "delete";
+ const expiryStr = new Date(product.expiry + "T00:00:00").toLocaleDateString("pt-BR");
+ els.actionGuardPanel?.classList.toggle("mode-delete", isDelete);
+ if (els.actionGuardIcon) els.actionGuardIcon.textContent = isDelete ? "⚠️" : "🏆";
+ if (els.actionGuardTitle) {
+  els.actionGuardTitle.textContent = isDelete ? "Excluir produto definitivamente?" : "Marcar que vendeu tudo?";
+ }
+ if (els.actionGuardDesc) {
+  els.actionGuardDesc.textContent = isDelete
+   ? "Excluir apaga o produto e todo o histórico dele. Só use em caso de erro de cadastro."
+   : "Ele vai para Concluídos 🏆 com a história salva. Se ainda há unidades e você só conferiu, marque como averiguado.";
+ }
+ if (els.actionGuardSummary) {
+  els.actionGuardSummary.innerHTML = `<strong>${escapeHtml(product.name)}</strong><br>${escapeHtml(product.store || "Sem loja")} · ${product.qty} un. · Validade ${escapeHtml(expiryStr)}`;
+ }
+ if (els.actionGuardVerifyInstead) {
+  els.actionGuardVerifyInstead.hidden = Boolean(product.verifiedAt);
+ }
+ if (els.actionGuardSliderThumb) {
+  els.actionGuardSliderThumb.textContent = isDelete ? "🗑️" : "🏆";
+ }
+
+ if (isDelete) {
+  actionGuardState.locked = true;
+  actionGuardState.remainingSeconds = 3;
+  actionGuardState.countdownTimer = setInterval(() => {
+   actionGuardState.remainingSeconds -= 1;
+   if (actionGuardState.remainingSeconds <= 0) {
+    clearInterval(actionGuardState.countdownTimer);
+    actionGuardState.countdownTimer = null;
+    actionGuardState.locked = false;
+    actionGuardState.remainingSeconds = 0;
+   }
+   updateActionGuardLockUI();
+  }, 1000);
+ } else {
+  actionGuardState.locked = false;
+  actionGuardState.remainingSeconds = 0;
+ }
+
+ resetActionGuardSliderPosition();
+ updateActionGuardLockUI();
+ els.actionGuardModal.classList.add("show");
+}
+
+async function executeConfirmedGuardedAction() {
+ if (actionGuardState.executing || !actionGuardState.product || !actionGuardState.mode) return;
+ const product = actionGuardState.product;
+ const mode = actionGuardState.mode;
+ actionGuardState.executing = true;
+ updateActionGuardLockUI();
  setUpdateActionsDisabled(true);
  els.updateError.textContent = "";
+
  try {
-  await window.skaleeDb.deleteProduct(product.id);
-  applyDashboardStatsDelta(product, null);
-  removeReportProduct(product.id);
-  products = products.filter((item) => item.id !== product.id);
-  if (window.skaleeLocalStore?.removeProductFromFeedCache) {
-   void window.skaleeLocalStore.removeProductFromFeedCache(product.id);
+  if (mode === "complete") {
+   await window.skaleeDb.completeProduct(product.id);
+   const completedRecord = {
+    ...product,
+    completedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    updatedByEmail: activeUserEmail || product.updatedByEmail || ""
+   };
+   completedProducts = [completedRecord, ...completedProducts.filter((item) => String(item.id) !== String(product.id))];
+   applyDashboardStatsDelta(product, null);
+   removeReportProduct(product.id);
+   products = products.filter((item) => item.id !== product.id);
+   if (window.skaleeLocalStore?.removeProductFromFeedCache) {
+    void window.skaleeLocalStore.removeProductFromFeedCache(product.id);
+   }
+   closeActionGuardModal();
+   closeUpdateModal();
+   render();
+   celebrarMissaoCumprida();
+  } else if (mode === "delete") {
+   await window.skaleeDb.deleteProduct(product.id);
+   applyDashboardStatsDelta(product, null);
+   removeReportProduct(product.id);
+   products = products.filter((item) => item.id !== product.id);
+   if (window.skaleeLocalStore?.removeProductFromFeedCache) {
+    void window.skaleeLocalStore.removeProductFromFeedCache(product.id);
+   }
+   closeActionGuardModal();
+   closeUpdateModal();
+   render();
+   showToast(`${product.name} excluído definitivamente.`, "info", "🗑️");
   }
-  closeUpdateModal();
-  render();
  } catch (error) {
-  console.error("Falha ao excluir produto.", error);
-  els.updateError.textContent = "Não foi possível excluir. Verifique sua conexão e tente novamente.";
+  console.error(`Falha ao ${mode === "delete" ? "excluir" : "concluir"} produto.`, error);
+  actionGuardState.executing = false;
+  resetActionGuardSliderPosition();
+  updateActionGuardLockUI();
+  els.updateError.textContent = mode === "delete"
+   ? "Não foi possível excluir. Verifique sua conexão e tente novamente."
+   : "Não foi possível concluir. Verifique sua conexão e tente novamente.";
+  showToast(els.updateError.textContent, "error", "!");
  } finally {
   setUpdateActionsDisabled(false);
  }
+}
+
+els.actionGuardCancel?.addEventListener("click", closeActionGuardModal);
+els.actionGuardModal?.addEventListener("click", (event) => {
+ if (event.target === els.actionGuardModal && !actionGuardState.executing) closeActionGuardModal();
+});
+els.actionGuardVerifyInstead?.addEventListener("click", async () => {
+ const product = actionGuardState.product;
+ if (!product || actionGuardState.executing) return;
+ closeActionGuardModal();
+ const updated = await toggleProductVerificationState(product, true);
+ if (updated) syncUpdateVerifyBoxUI(updated);
+ closeUpdateModal();
+});
+
+els.actionGuardSliderThumb?.addEventListener("pointerdown", (event) => {
+ if (actionGuardState.locked || actionGuardState.executing) return;
+ const trackRect = els.actionGuardSlider.getBoundingClientRect();
+ const thumbRect = els.actionGuardSliderThumb.getBoundingClientRect();
+ actionGuardState.dragging = true;
+ actionGuardState.pointerId = event.pointerId;
+ actionGuardState.startX = event.clientX - actionGuardState.currentX;
+ actionGuardState.maxTravel = Math.max(1, trackRect.width - thumbRect.width - 6);
+ els.actionGuardSlider.classList.add("is-dragging");
+ els.actionGuardSliderThumb.setPointerCapture?.(event.pointerId);
+});
+
+els.actionGuardSliderThumb?.addEventListener("pointermove", (event) => {
+ if (!actionGuardState.dragging || event.pointerId !== actionGuardState.pointerId) return;
+ const nextX = Math.max(0, Math.min(actionGuardState.maxTravel, event.clientX - actionGuardState.startX));
+ actionGuardState.currentX = nextX;
+ const pct = Math.round((nextX / actionGuardState.maxTravel) * 100);
+ els.actionGuardSliderThumb.style.transform = `translateX(${nextX}px)`;
+ if (els.actionGuardSliderFill) els.actionGuardSliderFill.style.width = `${Math.min(100, pct + 10)}%`;
+});
+
+const finishActionGuardDrag = (event) => {
+ if (!actionGuardState.dragging || event.pointerId !== actionGuardState.pointerId) return;
+ actionGuardState.dragging = false;
+ actionGuardState.pointerId = null;
+ els.actionGuardSlider?.classList.remove("is-dragging");
+ const ratio = actionGuardState.maxTravel > 0 ? (actionGuardState.currentX / actionGuardState.maxTravel) : 0;
+ if (ratio >= 0.85) {
+  if (els.actionGuardSliderThumb) els.actionGuardSliderThumb.style.transform = `translateX(${actionGuardState.maxTravel}px)`;
+  if (els.actionGuardSliderFill) els.actionGuardSliderFill.style.width = "100%";
+  void executeConfirmedGuardedAction();
+ } else {
+  resetActionGuardSliderPosition();
+ }
+};
+
+els.actionGuardSliderThumb?.addEventListener("pointerup", finishActionGuardDrag);
+els.actionGuardSliderThumb?.addEventListener("pointercancel", finishActionGuardDrag);
+els.actionGuardSliderThumb?.addEventListener("keydown", (event) => {
+ if (actionGuardState.locked || actionGuardState.executing) return;
+ if (event.key === "Enter" || event.key === " " || event.key === "ArrowRight") {
+  event.preventDefault();
+  const trackRect = els.actionGuardSlider.getBoundingClientRect();
+  const thumbRect = els.actionGuardSliderThumb.getBoundingClientRect();
+  const maxTravel = Math.max(1, trackRect.width - thumbRect.width - 6);
+  els.actionGuardSliderThumb.style.transform = `translateX(${maxTravel}px)`;
+  if (els.actionGuardSliderFill) els.actionGuardSliderFill.style.width = "100%";
+  void executeConfirmedGuardedAction();
+ }
+});
+
+els.completeProduct.addEventListener("click", () => {
+ const product = products.find((item) => item.id === updatingProductId);
+ if (!product) return;
+ openActionGuardModal("complete", product);
+});
+
+els.deleteProduct.addEventListener("click", () => {
+ const product = products.find((item) => item.id === updatingProductId);
+ if (!product) return;
+ openActionGuardModal("delete", product);
 });
 
 function atualizarStatusCatalogo(nome) {

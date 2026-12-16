@@ -37,8 +37,45 @@ const userLabel = document.querySelector("#authUser");
 const signOutButton = document.querySelector("#signOut");
 const authRing = document.querySelector(".auth-ring");
 const VALIDITY_PRODUCT_BASE_SELECT = "id,user_id,barcode,product_code,name,store,quantity,expiry_date,offer,supplier_code,supplier_name,photo_path,created_at,updated_at,completed_at,updated_by_email,catalog_product_id,brand_id,retail_location_id,brands(name),catalog_products(name,supplier_code,supplier_name,photo_path,image_source,image_url,image_provider,image_origin),retail_locations(name)";
+const VALIDITY_PRODUCT_VERIFIED_SELECT = `${VALIDITY_PRODUCT_BASE_SELECT},verified_at,verified_by_email`;
 const VALIDITY_PRODUCT_MANAGEMENT_SELECT = "id,user_id,barcode,product_code,name,store,quantity,expiry_date,offer,supplier_code,supplier_name,catalog_product_id,brand_id,retail_location_id,catalog_products(name,category,supplier_code,supplier_name,photo_path,image_source,image_url,image_provider,image_origin),retail_locations(name)";
+const LOCAL_PRODUCT_VERIFICATIONS_KEY = "skalee.product.verifications.v1";
+let validityVerificationColumnsSupported = null;
 const stockMovementCache = new Map();
+
+function isMissingVerificationColumnError(error) {
+ const msg = String(error?.message || error?.details || error?.hint || "");
+ const code = String(error?.code || "");
+ return (code === "42703" || code === "PGRST204" || /column|schema cache/i.test(msg)) && /verified_at|verified_by_email/i.test(msg);
+}
+
+function getValidityProductSelect() {
+ return validityVerificationColumnsSupported === false ? VALIDITY_PRODUCT_BASE_SELECT : VALIDITY_PRODUCT_VERIFIED_SELECT;
+}
+
+function readLocalProductVerifications() {
+ try {
+  const raw = localStorage.getItem(LOCAL_PRODUCT_VERIFICATIONS_KEY);
+  const parsed = raw ? JSON.parse(raw) : {};
+  return parsed && typeof parsed === "object" ? parsed : {};
+ } catch (_) {
+  return {};
+ }
+}
+
+function writeLocalProductVerification(id, verifiedAt, verifiedByEmail) {
+ try {
+  const map = readLocalProductVerifications();
+  const key = String(id || "");
+  if (!key) return;
+  if (verifiedAt) {
+   map[key] = { verifiedAt, verifiedByEmail: verifiedByEmail || "" };
+  } else {
+   delete map[key];
+  }
+  localStorage.setItem(LOCAL_PRODUCT_VERIFICATIONS_KEY, JSON.stringify(map));
+ } catch (_) {}
+}
 
 function normalizeReferenceCode(value) {
   return String(value || "").trim().replace(/^0+(?=\d)/, "");
@@ -343,6 +380,12 @@ function fromDatabase(row) {
   createdAt: row.created_at,
   updatedAt: row.updated_at || row.created_at,
   completedAt: row.completed_at,
+  verifiedAt: Object.prototype.hasOwnProperty.call(row, "verified_at")
+   ? (row.verified_at || null)
+   : (readLocalProductVerifications()[vpId]?.verifiedAt || null),
+  verifiedByEmail: Object.prototype.hasOwnProperty.call(row, "verified_by_email")
+   ? (row.verified_by_email || "")
+   : (readLocalProductVerifications()[vpId]?.verifiedByEmail || ""),
   ownerId: row.user_id,
   updatedByEmail: row.updated_by_email || "",
   catalogProductId: row.catalog_product_id,
@@ -1562,25 +1605,37 @@ window.skaleeDb = {
     const needsClientSupplierFiltering = Boolean(supplierFilter || access?.supplierCodes?.length);
     let productsResult;
 
+    const runValiditySelect = async (buildQuery) => {
+     const firstSelect = getValidityProductSelect();
+     const res = await buildQuery(firstSelect);
+     if (res.error && firstSelect !== VALIDITY_PRODUCT_BASE_SELECT && isMissingVerificationColumnError(res.error)) {
+      validityVerificationColumnsSupported = false;
+      return buildQuery(VALIDITY_PRODUCT_BASE_SELECT);
+     }
+     if (!res.error && firstSelect === VALIDITY_PRODUCT_VERIFIED_SELECT) {
+      validityVerificationColumnsSupported = true;
+     }
+     return res;
+    };
+
     if (needsClientSupplierFiltering) {
      const filteredProducts = [];
      let rawRowsRead = 0;
      const rawPageSize = limit > 0 ? limit : 1000;
      for (let from = offset; ; from += rawPageSize) {
-      let pageQuery = applyProductSort(
+      const { data, error } = await runValiditySelect((selectCols) => applyProductSort(
        applyProductQueryCriteria(
         applyProductAccessFilters(
          supabase
           .from("validity_products")
-          .select(VALIDITY_PRODUCT_BASE_SELECT)
+          .select(selectCols)
           .is("completed_at", null),
          access?.supplierCodes?.length ? null : access
         ),
         { ...options, supplier: "", skipSupplierFilter: true }
        ),
        options.sort || "expiry"
-      ).range(from, from + rawPageSize - 1);
-      const { data, error } = await pageQuery;
+      ).range(from, from + rawPageSize - 1));
       if (error) throw error;
       const rows = data || [];
       rawRowsRead += rows.length;
@@ -1598,21 +1653,23 @@ window.skaleeDb = {
      Object.defineProperty(page, "rawPageLength", { value: rawPageLength });
      productsResult = page;
     } else {
-     let productsQuery = applyProductSort(
-      applyProductQueryCriteria(
-       applyProductAccessFilters(
-        supabase
-         .from("validity_products")
-         .select(VALIDITY_PRODUCT_BASE_SELECT)
-         .is("completed_at", null),
-        access
+     const { data, error } = await runValiditySelect((selectCols) => {
+      let productsQuery = applyProductSort(
+       applyProductQueryCriteria(
+        applyProductAccessFilters(
+         supabase
+          .from("validity_products")
+          .select(selectCols)
+          .is("completed_at", null),
+         access
+        ),
+        options
        ),
-       options
-      ),
-      options.sort || "expiry"
-     );
-     if (limit > 0) productsQuery = productsQuery.range(offset, offset + limit - 1);
-     const { data, error } = await productsQuery;
+       options.sort || "expiry"
+      );
+      if (limit > 0) productsQuery = productsQuery.range(offset, offset + limit - 1);
+      return productsQuery;
+     });
      if (error) throw error;
      let rows = data || [];
      const rawPageLength = rows.length;
@@ -1646,6 +1703,56 @@ window.skaleeDb = {
     throw networkError;
    }
   });
+ },
+ async listCompletedProducts(options = {}) {
+  const limit = Math.min(300, Math.max(20, Number(options.limit) || 150));
+  const store = String(options.store || "").trim();
+  const search = sanitizePostgrestSearchTerm(options.search);
+  const supplierFilter = String(options.supplier || "").trim().toLowerCase();
+  const access = await this.currentPromoterAccess();
+
+  const runQuery = async (selectCols) => {
+   let query = applyProductAccessFilters(
+    supabase
+     .from("validity_products")
+     .select(selectCols)
+     .not("completed_at", "is", null),
+    access?.supplierCodes?.length ? null : access
+   );
+   if (store) query = query.eq("store", store);
+   if (search) {
+    const pattern = `*${search}*`;
+    query = query.or([
+     `name.ilike.${pattern}`,
+     `barcode.ilike.${pattern}`,
+     `product_code.ilike.${pattern}`,
+     `supplier_code.ilike.${pattern}`,
+     `supplier_name.ilike.${pattern}`,
+     `store.ilike.${pattern}`
+    ].join(","));
+   }
+   return query.order("completed_at", { ascending: false }).limit(limit);
+  };
+
+  let firstSelect = getValidityProductSelect();
+  let { data, error } = await runQuery(firstSelect);
+  if (error && firstSelect !== VALIDITY_PRODUCT_BASE_SELECT && isMissingVerificationColumnError(error)) {
+   validityVerificationColumnsSupported = false;
+   ({ data, error } = await runQuery(VALIDITY_PRODUCT_BASE_SELECT));
+  } else if (!error && firstSelect === VALIDITY_PRODUCT_VERIFIED_SELECT) {
+   validityVerificationColumnsSupported = true;
+  }
+  if (error) throw error;
+
+  let items = await enrichProductsWithCatalogSuppliers((data || []).map(fromDatabase));
+  if (access) {
+   if (access.supplierCodes.length) items = items.filter((product) => product.supplierAliases.some((alias) => access.supplierCodes.includes(alias.code)));
+   else items = items.filter((product) => product.brandId && access.brandIds.includes(product.brandId));
+  }
+  if (supplierFilter) {
+   items = items.filter((product) => productHasSupplier(product, supplierFilter));
+  }
+  return items;
  },
   async loadProductStockHistory(product, movement) {
     const catalogId = movement?.catalog_product_id || product.catalogProductId;
@@ -2708,6 +2815,51 @@ window.skaleeDb = {
     return id;
    }
    throw err;
+  }
+ },
+ async setProductVerified(id, verified = true) {
+  const nowIso = new Date().toISOString();
+  const verifiedAt = verified ? nowIso : null;
+  const verifiedByEmail = verified ? (activeUserEmail || "") : null;
+  writeLocalProductVerification(id, verifiedAt, verifiedByEmail);
+
+  if (!navigator.onLine || validityVerificationColumnsSupported === false) {
+   return { id, verifiedAt, verifiedByEmail: verifiedByEmail || "", syncedToDb: false };
+  }
+
+  try {
+   await ensureFreshActiveSession();
+   const { data, error } = await supabase
+    .from("validity_products")
+    .update({
+     verified_at: verifiedAt,
+     verified_by_email: verifiedByEmail,
+     updated_at: nowIso
+    })
+    .eq("id", id)
+    .select("id,verified_at,verified_by_email")
+    .single();
+   if (error) {
+    if (isMissingVerificationColumnError(error)) {
+     validityVerificationColumnsSupported = false;
+     return { id, verifiedAt, verifiedByEmail: verifiedByEmail || "", syncedToDb: false };
+    }
+    throw error;
+   }
+   validityVerificationColumnsSupported = true;
+   return {
+    id: data?.id || id,
+    verifiedAt: data?.verified_at || null,
+    verifiedByEmail: data?.verified_by_email || "",
+    syncedToDb: true
+   };
+  } catch (err) {
+   if (isMissingVerificationColumnError(err)) {
+    validityVerificationColumnsSupported = false;
+    return { id, verifiedAt, verifiedByEmail: verifiedByEmail || "", syncedToDb: false };
+   }
+   console.warn("[DB] Averiguação salva localmente (aguardando conexão/banco):", err);
+   return { id, verifiedAt, verifiedByEmail: verifiedByEmail || "", syncedToDb: false };
   }
  },
  async deleteProduct(id, options = {}) {
