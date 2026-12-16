@@ -2787,6 +2787,7 @@ window.skaleeDb = {
       currentUserId = sessionData?.session?.user?.id || null;
     } catch (_) {}
   }
+  if (!currentUserId) return null;
   const { data, error } = await supabase.rpc("get_audit_access_context");
   if (error) throw error;
   if (!data || (currentUserId && data.user_id !== currentUserId)) throw new Error("Sessão alterada. Atualize o acesso.");
@@ -3814,6 +3815,104 @@ async listCatalogProducts(options = {}) {
     .limit(50);
    if (error) return [];
    return data || [];
+  },
+  async submitUserFeedback({ category = "sugestao", message = "", appContext = {} } = {}) {
+   if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    throw new Error("Sem conexão com a internet. Conecte-se para enviar seu feedback.");
+   }
+   let userId = activeUserId;
+   let userEmail = activeUserEmail;
+   if (!userId) {
+    const currentUser = await getCurrentUser().catch(() => null);
+    userId = currentUser?.id || null;
+    userEmail = currentUser?.email || "";
+   }
+   if (!userId) {
+    throw new Error("Entre na sua conta antes de enviar seu feedback.");
+   }
+   const allowedCategories = new Set(["sugestao", "bug", "fluxo", "elogio"]);
+   const normalizedCategory = allowedCategories.has(String(category || "").trim()) ? String(category).trim() : "sugestao";
+   const cleanMessage = String(message || "").trim();
+   if (cleanMessage.length < 3) {
+    throw new Error("Escreva pelo menos 3 caracteres para enviar seu feedback.");
+   }
+   if (cleanMessage.length > 2000) {
+    throw new Error("O feedback deve ter no máximo 2.000 caracteres.");
+   }
+   const safeContext = appContext && typeof appContext === "object"
+    ? {
+       platform: String(appContext.platform || "").slice(0, 40),
+       screen: String(appContext.screen || "").slice(0, 60),
+       theme: String(appContext.theme || "").slice(0, 40),
+       viewport: String(appContext.viewport || "").slice(0, 30),
+       version: String(appContext.version || "").slice(0, 30)
+      }
+    : {};
+   const payload = {
+    user_id: userId,
+    user_email: String(userEmail || "").slice(0, 180) || "usuario@skalee",
+    category: normalizedCategory,
+    message: cleanMessage,
+    status: "novo",
+    app_context: safeContext
+   };
+   const { data, error } = await supabase
+    .from("user_feedbacks")
+    .insert(payload)
+    .select("id,category,status,created_at")
+    .single();
+   if (error) {
+    const code = String(error.code || "");
+    const msg = String(error.message || "");
+    if (code === "42P01" || code === "PGRST205" || /user_feedbacks/i.test(msg)) {
+     console.warn("[FEEDBACK] Tabela public.user_feedbacks ainda não aplicada no Supabase:", error);
+     throw new Error("Canal de feedback ainda não habilitado no servidor (migration pendente).");
+    }
+    throw new Error(msg || "Não foi possível enviar seu feedback agora.");
+   }
+   return data;
+  },
+  async listUserFeedbacks({ status = "all" } = {}) {
+   if (activeAccessRole !== "platform_admin") {
+    throw new Error("Acesso restrito aos administradores da plataforma.");
+   }
+   let query = supabase
+    .from("user_feedbacks")
+    .select("id,user_id,user_email,category,message,status,app_context,admin_notes,created_at,updated_at")
+    .order("created_at", { ascending: false })
+    .limit(200);
+   if (status && status !== "all") {
+    query = query.eq("status", status);
+   }
+   const { data, error } = await query;
+   if (error) {
+    const code = String(error.code || "");
+    const msg = String(error.message || "");
+    if (code === "42P01" || code === "PGRST205" || /user_feedbacks/i.test(msg)) {
+     throw new Error("A tabela user_feedbacks ainda não foi criada no Supabase. Aplique a migration SQL para visualizar os feedbacks.");
+    }
+    throw new Error(msg || "Não foi possível carregar os feedbacks.");
+   }
+   return data || [];
+  },
+  async updateUserFeedbackStatus(feedbackId, nextStatus) {
+   if (activeAccessRole !== "platform_admin") {
+    throw new Error("Acesso restrito aos administradores da plataforma.");
+   }
+   const allowedStatuses = new Set(["novo", "em_analise", "resolvido"]);
+   if (!allowedStatuses.has(nextStatus)) {
+    throw new Error("Status de feedback inválido.");
+   }
+   const { data, error } = await supabase
+    .from("user_feedbacks")
+    .update({ status: nextStatus, updated_at: new Date().toISOString() })
+    .eq("id", feedbackId)
+    .select("id,status,updated_at")
+    .single();
+   if (error) {
+    throw new Error(error.message || "Não foi possível atualizar o status do feedback.");
+   }
+   return data;
   }
  };
 

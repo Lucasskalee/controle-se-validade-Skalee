@@ -19,7 +19,24 @@
 <script src="local-store.js"></script>
 <script src="product-drafts.js"></script>
 <script src="product-image-service.js"></script>
-<script src="report-assets.js"></script>
+<script>
+window.skaleeEnsureReportAssets = (() => {
+ let promise = null;
+ return () => {
+  if (window.SKALEE_OFFICIAL_LOGO_DATA_URL) return Promise.resolve(true);
+  if (promise) return promise;
+  promise = new Promise((resolve) => {
+   const script = document.createElement("script");
+   script.src = "report-assets.js";
+   script.async = true;
+   script.onload = () => resolve(true);
+   script.onerror = () => resolve(false);
+   document.head.appendChild(script);
+  });
+  return promise;
+ };
+})();
+</script>
 <script>
 (() => {
   const motionBg = localStorage.getItem("skalee.motionBg") === "true";
@@ -749,6 +766,81 @@ html[data-theme="dark"] .detail-actions{border-color:var(--line)}
 @media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:900px){.admin-topbar{align-items:flex-start;flex-direction:column}.admin-actions{width:100%;justify-content:space-between}.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:sticky;top:0;z-index:5;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--admin-border)}.admin-sidebar .settings-tab.admin-nav-item{flex:1 0 48px;justify-content:center;gap:0;min-height:48px;padding:12px 10px;border-radius:8px}.admin-nav-item span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .2s ease,opacity .18s ease}.admin-sidebar .settings-tab.admin-nav-item.active,.admin-sidebar .settings-tab.admin-nav-item[aria-current="page"]{flex:2.8 0 132px;gap:8px}.admin-nav-item.active span,.admin-nav-item[aria-current="page"] span{max-width:118px;opacity:1;text-overflow:ellipsis}.admin-content{padding:18px 14px 26px}.admin-metrics,.management-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.management-toolbar,.management-panels{grid-template-columns:1fr}.admin-metric{min-height:82px;padding:13px}.admin-metric-icon{width:42px;height:42px}.admin-metric b,.management-card b{font-size:24px}}
 @media(max-width:620px){.app{padding:14px}.searchrow,.searchrow.with-layout,.stock-import-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column;gap:5px}.photo{height:180px}.report-head{align-items:stretch;flex-direction:column}.report-controls{align-items:stretch;flex-direction:column}.product-layout-picker{justify-self:start}.theme-options,.user-create,.user-location-checks{grid-template-columns:1fr}.user-row,.user-locations-head,.user-actions,.user-location-actions{align-items:stretch;flex-direction:column}.user-row .btn2,.user-locations-head .btn2{width:100%}.install-banner{align-items:flex-start;flex-wrap:wrap}.install-copy{flex:1 1 calc(100% - 65px)}.install-actions{width:100%;justify-content:flex-end}.grid[data-columns="2"] .product-card-slot{min-height:350px}.grid[data-columns="3"] .product-card-slot{min-height:255px}.grid[data-columns="4"] .product-card-slot{min-height:200px}.grid[data-columns="2"] .photo{height:120px}.grid[data-columns="3"] .photo{height:90px}.grid[data-columns="4"] .photo{height:70px}.grid[data-columns="3"] .content,.grid[data-columns="4"] .content{padding:7px}.grid[data-columns="3"] .name,.grid[data-columns="4"] .name{min-height:0;font-size:10px}.grid[data-columns="3"] :is(.code,.card-codes),.grid[data-columns="4"] :is(.code,.card-codes){font-size:8px;min-height:0}.grid[data-columns="3"] :is(.code-supplier,.code-store),.grid[data-columns="4"] :is(.code-supplier,.code-store){font-size:7.5px}.grid[data-columns="3"] .info,.grid[data-columns="4"] .info{display:block;font-size:8px}.grid[data-columns="3"] .badge,.grid[data-columns="4"] .badge{font-size:7px;padding:4px}.grid[data-columns="3"] .card-actions .btn2,.grid[data-columns="4"] .card-actions .btn2{width:100%;padding:6px 3px;font-size:8px}}
+.feedback-callout{position:fixed;right:20px;bottom:20px;z-index:2250;width:min(368px,calc(100vw - 28px));padding:15px 16px 14px;border:1px solid var(--sk-border-highlight,#2563eb);border-radius:18px;background:var(--sk-bg-surface-elevated,#111b2e);color:var(--sk-text-primary,#f8fafc);box-shadow:0 20px 52px rgba(2,8,23,.48);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.feedback-callout[hidden]{display:none}
+.feedback-callout::after{content:"";position:absolute;right:26px;bottom:-7px;width:12px;height:12px;background:inherit;border-right:1px solid var(--sk-border-highlight,#2563eb);border-bottom:1px solid var(--sk-border-highlight,#2563eb);transform:rotate(45deg)}
+.feedback-callout-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.feedback-callout-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--sk-accent-cyan,#00d9ff)}
+.feedback-callout-dot{width:8px;height:8px;border-radius:999px;background:var(--sk-accent-cyan,#00d9ff);box-shadow:0 0 10px var(--sk-accent-cyan,#00d9ff)}
+.feedback-callout-close{display:grid;place-items:center;min-width:44px;min-height:44px;margin:-10px -10px -6px 0;border:0;border-radius:12px;background:transparent;color:var(--sk-text-muted,#94a3b8);font-size:20px;line-height:1;cursor:pointer}
+.feedback-callout-close:hover{background:var(--sk-bg-surface-hover,rgba(148,163,184,.14));color:var(--sk-text-primary,#fff)}
+.feedback-callout-title{display:block;margin:2px 0 4px;font-size:15px;font-weight:850;line-height:1.28;color:var(--sk-text-primary,#fff)}
+.feedback-callout-text{margin:0;color:var(--sk-text-secondary,#cbd5e1);font-size:13px;line-height:1.42}
+.feedback-callout-actions{display:flex;gap:8px;margin-top:12px}
+.feedback-callout-actions button{min-height:44px;font-size:13px;font-weight:800;border-radius:12px;cursor:pointer}
+.feedback-callout-actions .btn{flex:1.4;padding:10px 14px}
+.feedback-callout-actions .btn2{flex:1;padding:10px 12px}
+html[data-theme="light"] .feedback-callout{background:#ffffff;color:#0f172a;border-color:#93c5fd;box-shadow:0 18px 44px rgba(15,23,42,.18)}
+html[data-theme="light"] .feedback-callout::after{border-right-color:#93c5fd;border-bottom-color:#93c5fd}
+html[data-theme="light"] .feedback-callout-text{color:#475569}
+.feedback-modal-panel{width:min(540px,100%);max-height:90dvh;overflow-y:auto;padding:22px;border-radius:20px;box-sizing:border-box;margin:0}
+.feedback-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.feedback-modal-head h2{margin:0 0 4px;font-size:19px}
+.feedback-modal-head p{margin:0;color:var(--sk-text-muted,var(--muted));font-size:13px;line-height:1.4}
+.feedback-modal-close{display:grid;place-items:center;width:46px;height:46px;min-width:46px;min-height:46px;border:1px solid var(--sk-border-subtle,var(--line));border-radius:12px;background:transparent;color:var(--sk-text-primary,var(--text));font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto;box-sizing:border-box}
+.feedback-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.feedback-cat-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 12px;border:1px solid var(--sk-border-subtle,var(--line));border-radius:12px;background:transparent;color:var(--sk-text-primary,var(--text));font-size:13px;font-weight:750;cursor:pointer;text-align:center;box-sizing:border-box}
+.feedback-cat-btn.active{border-color:var(--sk-accent-blue,#0077ff);background:rgba(0,119,255,.14);color:var(--sk-accent-cyan,#00d9ff)}
+html[data-theme="light"] .feedback-cat-btn.active{background:#eff6ff;color:#1d4ed8;border-color:#2563eb}
+.feedback-textarea{width:100%;min-height:124px;padding:12px 14px;border:1px solid var(--sk-border-subtle,var(--line));border-radius:14px;background:var(--sk-bg-base,#0b1220);color:var(--sk-text-primary,var(--text));font-family:inherit;font-size:16px;line-height:1.45;resize:vertical;box-sizing:border-box}
+html[data-theme="light"] .feedback-textarea{background:#f8fafc;color:#0f172a}
+.feedback-meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:12px;color:var(--sk-text-muted,var(--muted));font-variant-numeric:tabular-nums}
+.feedback-context-pill{margin-top:10px;padding:8px 11px;border-radius:10px;border:1px dashed var(--sk-border-subtle,var(--line));font-size:11.5px;color:var(--sk-text-muted,var(--muted));line-height:1.35}
+.feedback-form-status{min-height:20px;margin-top:10px;font-size:13px;font-weight:700}
+.feedback-form-status.error{color:var(--sk-status-danger,#ef4444)}
+.feedback-form-status.success{color:var(--sk-status-safe,#22c55e)}
+.feedback-modal-actions{display:flex;gap:10px;margin-top:14px}
+.feedback-modal-actions button{min-height:46px;flex:1;border-radius:12px;font-size:14px;font-weight:800}
+.admin-feedback-nav-badge{margin-left:auto;padding:2px 7px;border-radius:999px;background:var(--admin-primary);color:#fff;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums}
+.admin-feedback-nav-badge[hidden]{display:none}
+.admin-feedback-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.admin-feedback-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.admin-feedback-kpi{padding:14px;border:1px solid var(--admin-border);border-radius:10px;background:linear-gradient(135deg,rgba(17,30,48,.92),rgba(8,15,26,.92))}
+.admin-feedback-kpi small{display:block;color:var(--admin-muted);font-size:12px;font-weight:800}
+.admin-feedback-kpi b{display:block;margin-top:5px;font-size:24px;line-height:1.1;color:#60a5fa;font-variant-numeric:tabular-nums}
+html[data-theme="light"] .admin-feedback-kpi{background:#fff}
+.admin-feedback-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.admin-feedback-filters{display:flex;gap:8px;flex-wrap:wrap}
+.admin-feedback-filter{min-height:44px;padding:9px 14px;border:1px solid var(--admin-border);border-radius:10px;background:var(--admin-surface-2);color:var(--admin-text);font-size:13px;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums}
+.admin-feedback-filter.active{border-color:var(--admin-primary);background:var(--admin-primary);color:#fff}
+.admin-feedback-category-select{min-height:44px;min-width:170px;padding:8px 12px;border-radius:10px}
+.admin-feedback-list{display:grid;gap:12px}
+.admin-feedback-card{padding:16px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-surface-2);display:grid;gap:10px}
+.admin-feedback-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin-feedback-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-feedback-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:850;letter-spacing:.02em;border:1px solid var(--admin-border)}
+.admin-feedback-badge.cat-sugestao{background:rgba(59,130,246,.16);color:#93c5fd;border-color:rgba(96,165,250,.35)}
+.admin-feedback-badge.cat-fluxo{background:rgba(0,217,255,.14);color:#67e8f9;border-color:rgba(0,217,255,.35)}
+.admin-feedback-badge.cat-bug{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(248,113,113,.35)}
+.admin-feedback-badge.cat-elogio{background:rgba(34,197,94,.16);color:#86efac;border-color:rgba(74,222,128,.35)}
+.admin-feedback-badge.status-novo{background:rgba(255,176,32,.16);color:#fcd34d;border-color:rgba(251,191,36,.38)}
+.admin-feedback-badge.status-em_analise{background:rgba(59,130,246,.18);color:#bfdbfe;border-color:rgba(96,165,250,.4)}
+.admin-feedback-badge.status-resolvido{background:rgba(34,197,94,.16);color:#86efac;border-color:rgba(74,222,128,.38)}
+html[data-theme="light"] .admin-feedback-badge.cat-sugestao{background:#eff6ff;color:#1d4ed8}
+html[data-theme="light"] .admin-feedback-badge.cat-fluxo{background:#ecfeff;color:#0e7490}
+html[data-theme="light"] .admin-feedback-badge.cat-bug{background:#fef2f2;color:#b91c1c}
+html[data-theme="light"] .admin-feedback-badge.cat-elogio{background:#f0fdf4;color:#15803d}
+html[data-theme="light"] .admin-feedback-badge.status-novo{background:#fffbeb;color:#b45309}
+html[data-theme="light"] .admin-feedback-badge.status-em_analise{background:#eff6ff;color:#1d4ed8}
+html[data-theme="light"] .admin-feedback-badge.status-resolvido{background:#f0fdf4;color:#15803d}
+.admin-feedback-date{font-size:12px;color:var(--admin-muted);font-variant-numeric:tabular-nums}
+.admin-feedback-user{font-size:13px;font-weight:750;color:var(--admin-text);word-break:break-word}
+.admin-feedback-message{margin:0;font-size:14px;line-height:1.5;color:var(--admin-text);white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-feedback-context{font-size:12px;color:var(--admin-muted);font-variant-numeric:tabular-nums}
+.admin-feedback-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+.admin-feedback-actions button{min-height:44px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:750;cursor:pointer}
+@media(max-width:768px){.feedback-callout{left:12px;right:12px;bottom:84px;width:auto;max-width:460px;margin-inline:auto}.feedback-callout::after{right:32px}.update-modal.feedback-modal{align-items:flex-end;padding:0}.feedback-modal-panel{width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}.update-modal.feedback-modal.show .feedback-modal-panel{transform:none}.admin-feedback-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.feedback-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.feedback-callout-actions{flex-direction:row}}
 </style>
 <link rel="stylesheet" href="theme-layout.css?v=5.0.1">
 <link rel="stylesheet" href="product-detail.css?v=5.0.1">
@@ -931,6 +1023,11 @@ html[data-theme="dark"] .detail-actions{border-color:var(--line)}
      <button id="personalTourButton" class="personal-menu-item personal-about-button" type="button" data-skalito-tour-start aria-labelledby="personalTourTitle">
     <span class="personal-menu-icon" aria-hidden="true" style="color: #00d9ff;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
     <div><strong id="personalTourTitle">Como usar o sistema</strong><span>Fazer tour guiado com o Skalito</span></div>
+    <span class="personal-menu-arrow" aria-hidden="true">›</span>
+   </button>
+   <button id="personalFeedbackButton" class="personal-menu-item personal-about-button" type="button" aria-labelledby="personalFeedbackTitle">
+    <span class="personal-menu-icon" aria-hidden="true" style="color: var(--sk-accent-cyan, #00d9ff);"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+    <div><strong id="personalFeedbackTitle">Enviar feedback</strong><span>Conte para a equipe Skalee o que melhorar</span></div>
     <span class="personal-menu-arrow" aria-hidden="true">›</span>
    </button>
    <button id="personalAboutButton" class="personal-menu-item personal-about-button" type="button" aria-labelledby="personalAboutTitle">
@@ -1229,6 +1326,7 @@ html[data-theme="dark"] .detail-actions{border-color:var(--line)}
     <button id="settingsManagementTab" class="settings-tab admin-nav-item" type="button" data-settings="management" hidden><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M4 19V5"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-3"/><path d="M4 19h17"/></svg><span>Dashboard gerencial</span></button>
     <button id="settingsUsersTab" class="settings-tab admin-nav-item" type="button" data-settings="users" hidden><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 11a4 4 0 0 1 0 8"/></svg><span>Usuários</span></button>
     <button id="settingsRegistriesTab" class="settings-tab admin-nav-item" type="button" data-settings="registries" hidden><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-6h6v6"/></svg><span>Cadastros e vínculos</span></button>
+    <button id="settingsFeedbacksTab" class="settings-tab admin-nav-item" type="button" data-settings="feedbacks" hidden><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Feedbacks</span><small id="adminFeedbackNewBadge" class="admin-feedback-nav-badge" hidden>0</small></button>
    </aside>
    <div class="admin-content">
   <section class="settings-panel active" data-settings-panel="overview">
@@ -1454,6 +1552,41 @@ html[data-theme="dark"] .detail-actions{border-color:var(--line)}
    </section>
   </div>
   </section>
+
+  <section class="settings-panel" data-settings-panel="feedbacks">
+   <div id="adminFeedbacksSection" class="settings-section" hidden>
+    <div class="admin-feedback-header">
+     <div>
+      <h2 class="admin-page-title">Feedbacks dos usuários</h2>
+      <p class="admin-page-subtitle">Acompanhe opiniões, erros reportados e sugestões de fluxo enviadas pelos usuários.</p>
+     </div>
+     <button id="refreshAdminFeedbacks" class="btn2" type="button" style="min-height:44px;">Atualizar</button>
+    </div>
+    <div class="admin-feedback-summary" aria-live="polite">
+     <div class="admin-feedback-kpi"><small>Total recebidos</small><b id="feedbackCountTotal">--</b></div>
+     <div class="admin-feedback-kpi"><small>Novos</small><b id="feedbackCountNovo">--</b></div>
+     <div class="admin-feedback-kpi"><small>Em análise</small><b id="feedbackCountAnalise">--</b></div>
+     <div class="admin-feedback-kpi"><small>Resolvidos</small><b id="feedbackCountResolvido">--</b></div>
+    </div>
+    <div class="admin-feedback-toolbar">
+     <div id="adminFeedbackFilters" class="admin-feedback-filters" role="group" aria-label="Filtrar feedbacks por status">
+      <button type="button" class="admin-feedback-filter active" data-feedback-status="all">Todos</button>
+      <button type="button" class="admin-feedback-filter" data-feedback-status="novo">Novos</button>
+      <button type="button" class="admin-feedback-filter" data-feedback-status="em_analise">Em análise</button>
+      <button type="button" class="admin-feedback-filter" data-feedback-status="resolvido">Resolvidos</button>
+     </div>
+     <select id="adminFeedbackCategoryFilter" class="admin-feedback-category-select" aria-label="Filtrar por categoria">
+      <option value="all">Todas as categorias</option>
+      <option value="sugestao">Sugestões</option>
+      <option value="fluxo">Melhorias no fluxo</option>
+      <option value="bug">Erros reportados</option>
+      <option value="elogio">Elogios</option>
+     </select>
+    </div>
+    <div id="adminFeedbackStatus" class="user-message" aria-live="polite">Abra a aba para carregar os feedbacks.</div>
+    <div id="adminFeedbackList" class="admin-feedback-list"></div>
+   </div>
+  </section>
  </div>
   </div>
  </div>
@@ -1469,6 +1602,21 @@ html[data-theme="dark"] .detail-actions{border-color:var(--line)}
  <div class="install-actions">
   <button id="dismissInstall" class="btn2" type="button">Agora não</button>
   <button id="installApp" class="btn" type="button">Instalar</button>
+ </div>
+</aside>
+
+<aside id="feedbackCallout" class="feedback-callout" role="region" aria-label="Aviso de feedback da equipe Skalee" hidden>
+ <div class="feedback-callout-head">
+  <div>
+   <span class="feedback-callout-eyebrow"><span class="feedback-callout-dot" aria-hidden="true"></span>Equipe Skalee</span>
+   <strong class="feedback-callout-title">Queremos saber da sua experiência!</strong>
+  </div>
+  <button id="feedbackCalloutClose" class="feedback-callout-close" type="button" aria-label="Fechar aviso de feedback">×</button>
+ </div>
+ <p class="feedback-callout-text">O que podemos melhorar no app? Conte pra gente sugestões, ajustes no fluxo ou qualquer erro que encontrou.</p>
+ <div class="feedback-callout-actions">
+  <button id="feedbackCalloutLater" class="btn2" type="button">Agora não</button>
+  <button id="feedbackCalloutOpen" class="btn" type="button">Enviar feedback</button>
  </div>
 </aside>
 
@@ -1798,6 +1946,39 @@ html[data-theme="dark"] .detail-actions{border-color:var(--line)}
  </div>
 </div>
 
+<div id="feedbackModal" class="update-modal feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+ <div class="update-panel feedback-modal-panel">
+  <div class="feedback-modal-head">
+   <div>
+    <h2 id="feedbackModalTitle">Fale com a equipe Skalee</h2>
+    <p>Queremos ouvir você para deixar o app mais rápido e prático no dia a dia.</p>
+   </div>
+   <button id="feedbackModalCloseX" class="feedback-modal-close" type="button" aria-label="Fechar janela de feedback">×</button>
+  </div>
+  <form id="feedbackForm">
+   <span class="label" style="margin-top:0;">Sobre o que você quer falar?</span>
+   <div id="feedbackCategoryGroup" class="feedback-categories" role="radiogroup" aria-label="Categoria do feedback">
+    <button type="button" class="feedback-cat-btn active" data-feedback-category="sugestao" aria-pressed="true">💡 Sugestão</button>
+    <button type="button" class="feedback-cat-btn" data-feedback-category="fluxo" aria-pressed="false">⚡ Melhorar fluxo</button>
+    <button type="button" class="feedback-cat-btn" data-feedback-category="bug" aria-pressed="false">🐞 Relatar erro</button>
+    <button type="button" class="feedback-cat-btn" data-feedback-category="elogio" aria-pressed="false">💙 Elogio</button>
+   </div>
+   <label class="label" for="feedbackMessage">Sua mensagem</label>
+   <textarea id="feedbackMessage" class="feedback-textarea" maxlength="2000" required placeholder="Conte o que funcionou bem, o que travou ou o que facilitaria sua rotina no celular..."></textarea>
+   <div class="feedback-meta-row">
+    <span>Enviado direto para a equipe Skalee</span>
+    <span id="feedbackCharCount">0 / 2.000</span>
+   </div>
+   <div id="feedbackContextSummary" class="feedback-context-pill"></div>
+   <div id="feedbackFormStatus" class="feedback-form-status" role="status" aria-live="polite"></div>
+   <div class="feedback-modal-actions">
+    <button id="feedbackCancelBtn" class="btn2" type="button">Cancelar</button>
+    <button id="feedbackSubmitBtn" class="btn" type="submit">Enviar feedback</button>
+   </div>
+  </form>
+ </div>
+</div>
+
 <div id="iosInstallModal" class="update-modal ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
  <div class="update-panel">
   <div class="ios-install-header">
@@ -1890,8 +2071,8 @@ html[data-theme="dark"] .detail-actions{border-color:var(--line)}
 </div>
 <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
 
-<script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" integrity="sha512-r6rDA7W6ZeQhvl8S7yRVQUKVHdexq+GAlNkNNqVC7YyIV+NwqCTJe2hDWCiffTyRNOeGEzRRJ9ifvRm/HCzGYg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" integrity="sha512-r6rDA7W6ZeQhvl8S7yRVQUKVHdexq+GAlNkNNqVC7YyIV+NwqCTJe2hDWCiffTyRNOeGEzRRJ9ifvRm/HCzGYg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 let sg = new Map();
 let catalogProductCount = 0;
@@ -2077,6 +2258,18 @@ const els = {
  managementTableBody: document.getElementById('managementTableBody'),
  settingsUsersTab: document.getElementById('settingsUsersTab'),
  settingsRegistriesTab: document.getElementById('settingsRegistriesTab'),
+ settingsFeedbacksTab: document.getElementById('settingsFeedbacksTab'),
+ adminFeedbacksSection: document.getElementById('adminFeedbacksSection'),
+ adminFeedbackNewBadge: document.getElementById('adminFeedbackNewBadge'),
+ refreshAdminFeedbacks: document.getElementById('refreshAdminFeedbacks'),
+ adminFeedbackFilters: document.getElementById('adminFeedbackFilters'),
+ adminFeedbackCategoryFilter: document.getElementById('adminFeedbackCategoryFilter'),
+ adminFeedbackStatus: document.getElementById('adminFeedbackStatus'),
+ adminFeedbackList: document.getElementById('adminFeedbackList'),
+ feedbackCountTotal: document.getElementById('feedbackCountTotal'),
+ feedbackCountNovo: document.getElementById('feedbackCountNovo'),
+ feedbackCountAnalise: document.getElementById('feedbackCountAnalise'),
+ feedbackCountResolvido: document.getElementById('feedbackCountResolvido'),
  adminCentral: document.getElementById('adminCentral'),
  adminCentralButton: document.getElementById('adminCentralButton'),
  adminBackToApp: document.getElementById('adminBackToApp'),
@@ -2127,6 +2320,21 @@ const els = {
  notificationsStatus: document.getElementById('notificationsStatus'),
  notificationsClose: document.getElementById('notificationsClose'),
  personalAboutButton: document.getElementById('personalAboutButton'),
+ personalFeedbackButton: document.getElementById('personalFeedbackButton'),
+ feedbackCallout: document.getElementById('feedbackCallout'),
+ feedbackCalloutOpen: document.getElementById('feedbackCalloutOpen'),
+ feedbackCalloutLater: document.getElementById('feedbackCalloutLater'),
+ feedbackCalloutClose: document.getElementById('feedbackCalloutClose'),
+ feedbackModal: document.getElementById('feedbackModal'),
+ feedbackModalCloseX: document.getElementById('feedbackModalCloseX'),
+ feedbackForm: document.getElementById('feedbackForm'),
+ feedbackCategoryGroup: document.getElementById('feedbackCategoryGroup'),
+ feedbackMessage: document.getElementById('feedbackMessage'),
+ feedbackCharCount: document.getElementById('feedbackCharCount'),
+ feedbackContextSummary: document.getElementById('feedbackContextSummary'),
+ feedbackFormStatus: document.getElementById('feedbackFormStatus'),
+ feedbackCancelBtn: document.getElementById('feedbackCancelBtn'),
+ feedbackSubmitBtn: document.getElementById('feedbackSubmitBtn'),
  aboutModal: document.getElementById('aboutModal'),
  visualThemesModal: document.getElementById('visualThemesModal'),
  personalThemeButton: document.getElementById('personalThemeButton'),
@@ -2550,6 +2758,7 @@ window.skaleeUpdateAdminMetrics = updateAdminMetrics;
 function openAdminCentral(panelName = "overview") {
  if (!els.adminCentral || !els.adminCentralButton || els.adminCentralButton.hidden) return;
  setPersonalPanelOpen(false);
+ if (els.feedbackCallout) els.feedbackCallout.hidden = true;
  els.adminCentral.hidden = false;
  els.adminCentral.setAttribute("aria-hidden", "false");
  document.body.classList.add("admin-open");
@@ -2563,6 +2772,7 @@ function closeAdminCentral() {
  els.adminCentral.hidden = true;
  els.adminCentral.setAttribute("aria-hidden", "true");
  restoreActivePageTab();
+ if (typeof scheduleFeedbackCallout === "function") scheduleFeedbackCallout(1200);
 }
 
 function hasUnsavedProductWork() {
@@ -2769,6 +2979,185 @@ els.aboutClose.addEventListener("click", () => setAboutModalOpen(false));
 els.aboutModal.addEventListener("click", (event) => {
  if (event.target === els.aboutModal) setAboutModalOpen(false);
 });
+
+const FEEDBACK_CALLOUT_PREFIX = "skalee.feedback.callout.v1.";
+let selectedFeedbackCategory = "sugestao";
+let feedbackOpenSource = "callout";
+let feedbackCalloutTimer = null;
+
+function feedbackStorageKey() {
+ const userKey = (activeUserEmail || "anon").toLowerCase().trim() || "anon";
+ return `${FEEDBACK_CALLOUT_PREFIX}${userKey}`;
+}
+
+function readFeedbackCalloutState() {
+ try {
+  const raw = localStorage.getItem(feedbackStorageKey());
+  return raw ? JSON.parse(raw) : {};
+ } catch (_) {
+  return {};
+ }
+}
+
+function writeFeedbackCalloutState(patch) {
+ try {
+  const next = { ...readFeedbackCalloutState(), ...patch };
+  localStorage.setItem(feedbackStorageKey(), JSON.stringify(next));
+ } catch (_) {}
+}
+
+function dismissFeedbackCallout(days = 7, reason = "dismissed") {
+ if (feedbackCalloutTimer) {
+  clearTimeout(feedbackCalloutTimer);
+  feedbackCalloutTimer = null;
+ }
+ if (els.feedbackCallout) els.feedbackCallout.hidden = true;
+ const until = Date.now() + days * 24 * 60 * 60 * 1000;
+ writeFeedbackCalloutState({ hiddenUntil: until, lastReason: reason, updatedAt: Date.now() });
+}
+
+function getFeedbackContextPayload() {
+ const activeMobileTab = document.querySelector(".android-nav-item.active")?.dataset?.androidPage;
+ const activeDesktopTab = document.querySelector(".tab.active")?.dataset?.page;
+ const screen = activeMobileTab || activeDesktopTab || "products";
+ const isMobile = document.documentElement.classList.contains("android-app") || window.innerWidth <= 768;
+ const platform = window.Capacitor?.isNativePlatform?.() ? "Android App" : (isMobile ? "Mobile Web" : "Desktop Web");
+ const theme = document.documentElement.dataset.themePreference || document.documentElement.dataset.theme || "skalee-i";
+ return {
+  platform,
+  screen,
+  theme,
+  viewport: `${window.innerWidth}x${window.innerHeight}`,
+  source: feedbackOpenSource,
+  version: "5.2"
+ };
+}
+
+function updateFeedbackCharCounter() {
+ if (!els.feedbackMessage || !els.feedbackCharCount) return;
+ const len = els.feedbackMessage.value.length;
+ els.feedbackCharCount.textContent = `${len.toLocaleString("pt-BR")} / 2.000`;
+}
+
+function setFeedbackCategory(category) {
+ selectedFeedbackCategory = ["sugestao", "fluxo", "bug", "elogio"].includes(category) ? category : "sugestao";
+ els.feedbackCategoryGroup?.querySelectorAll("[data-feedback-category]").forEach((btn) => {
+  const active = btn.dataset.feedbackCategory === selectedFeedbackCategory;
+  btn.classList.toggle("active", active);
+  btn.setAttribute("aria-pressed", active ? "true" : "false");
+ });
+}
+
+function setFeedbackModalOpen(open, source = "settings") {
+ if (!els.feedbackModal) return;
+ if (open) {
+  feedbackOpenSource = source;
+  setPersonalPanelOpen(false);
+  if (els.feedbackCallout) els.feedbackCallout.hidden = true;
+  if (els.feedbackFormStatus) {
+   els.feedbackFormStatus.textContent = "";
+   els.feedbackFormStatus.className = "feedback-form-status";
+  }
+  const ctx = getFeedbackContextPayload();
+  const screenLabels = {
+   "android-home": "Início",
+   products: "Produtos",
+   register: "Cadastrar",
+   report: "Relatórios",
+   audit: "Auditoria",
+   "local-query": "Consulta local",
+   "android-profile": "Perfil"
+  };
+  if (els.feedbackContextSummary) {
+   els.feedbackContextSummary.textContent = `Contexto incluído: ${ctx.platform} • Tela ${screenLabels[ctx.screen] || ctx.screen} • Tema ${ctx.theme}`;
+  }
+  updateFeedbackCharCounter();
+  els.feedbackModal.classList.add("show");
+  setTimeout(() => els.feedbackMessage?.focus(), 60);
+ } else {
+  els.feedbackModal.classList.remove("show");
+ }
+}
+window.skaleeOpenFeedbackModal = setFeedbackModalOpen;
+
+function canShowFeedbackCallout() {
+ if (!appAuthenticated || !els.feedbackCallout) return false;
+ if (document.body.classList.contains("admin-open")) return false;
+ if (els.installBanner && !els.installBanner.hidden) return false;
+ if (els.feedbackModal?.classList.contains("show")) return false;
+ if (!els.personalPanel?.hidden) return false;
+ const tourPrompt = document.querySelector(".skalito-tour-prompt");
+ if (tourPrompt && !tourPrompt.hidden) return false;
+ const state = readFeedbackCalloutState();
+ if (state.hiddenUntil && Date.now() < Number(state.hiddenUntil)) return false;
+ return true;
+}
+
+function scheduleFeedbackCallout(delayMs = 3600) {
+ if (feedbackCalloutTimer) clearTimeout(feedbackCalloutTimer);
+ if (!appAuthenticated || !els.feedbackCallout) return;
+ feedbackCalloutTimer = setTimeout(() => {
+  feedbackCalloutTimer = null;
+  if (canShowFeedbackCallout()) {
+   els.feedbackCallout.hidden = false;
+  }
+ }, delayMs);
+}
+
+els.personalFeedbackButton?.addEventListener("click", () => setFeedbackModalOpen(true, "settings"));
+els.feedbackCalloutOpen?.addEventListener("click", () => setFeedbackModalOpen(true, "callout"));
+els.feedbackCalloutLater?.addEventListener("click", () => dismissFeedbackCallout(7, "later"));
+els.feedbackCalloutClose?.addEventListener("click", () => dismissFeedbackCallout(14, "closed"));
+els.feedbackModalCloseX?.addEventListener("click", () => setFeedbackModalOpen(false));
+els.feedbackCancelBtn?.addEventListener("click", () => setFeedbackModalOpen(false));
+els.feedbackModal?.addEventListener("click", (event) => {
+ if (event.target === els.feedbackModal) setFeedbackModalOpen(false);
+});
+els.feedbackCategoryGroup?.addEventListener("click", (event) => {
+ const btn = event.target.closest("[data-feedback-category]");
+ if (!btn) return;
+ setFeedbackCategory(btn.dataset.feedbackCategory);
+});
+els.feedbackMessage?.addEventListener("input", updateFeedbackCharCounter);
+els.feedbackForm?.addEventListener("submit", async (event) => {
+ event.preventDefault();
+ if (!els.feedbackMessage || !els.feedbackSubmitBtn || !els.feedbackFormStatus) return;
+ const cleanText = els.feedbackMessage.value.trim();
+ if (cleanText.length < 3) {
+  els.feedbackFormStatus.textContent = "Escreva pelo menos 3 caracteres para enviar seu feedback.";
+  els.feedbackFormStatus.className = "feedback-form-status error";
+  els.feedbackMessage.focus();
+  return;
+ }
+ els.feedbackSubmitBtn.disabled = true;
+ els.feedbackSubmitBtn.textContent = "Enviando...";
+ els.feedbackFormStatus.textContent = "Enviando para a equipe Skalee...";
+ els.feedbackFormStatus.className = "feedback-form-status";
+ try {
+  await window.skaleeDb.submitUserFeedback({
+   category: selectedFeedbackCategory,
+   message: cleanText,
+   appContext: getFeedbackContextPayload()
+  });
+  els.feedbackMessage.value = "";
+  updateFeedbackCharCounter();
+  dismissFeedbackCallout(30, "submitted");
+  setFeedbackModalOpen(false);
+  showToast("Feedback enviado para a equipe Skalee! Obrigado.", "success", "💬");
+  if (isSkaleeAdmin && typeof loadAdminFeedbacks === "function") {
+   adminFeedbacksLoaded = false;
+   void refreshAdminFeedbackBadge();
+  }
+ } catch (error) {
+  console.error("Falha ao enviar feedback:", error);
+  els.feedbackFormStatus.textContent = error?.message || "Não foi possível enviar o feedback agora.";
+  els.feedbackFormStatus.className = "feedback-form-status error";
+ } finally {
+  els.feedbackSubmitBtn.disabled = false;
+  els.feedbackSubmitBtn.textContent = "Enviar feedback";
+ }
+});
+
 els.personalSignOut.addEventListener("click", () => {
  if (hasUnsavedProductWork() && !window.confirm("Existem dados não salvos. Deseja sair mesmo assim?")) return;
  signOutConfirmedFromPanel = true;
@@ -2776,6 +3165,10 @@ els.personalSignOut.addEventListener("click", () => {
  setPersonalPanelOpen(false);
 });
 document.addEventListener("keydown", (event) => {
+ if (event.key === "Escape" && els.feedbackModal && els.feedbackModal.classList.contains("show")) {
+  setFeedbackModalOpen(false);
+  return;
+ }
  if (event.key === "Escape" && els.visualThemesModal && els.visualThemesModal.classList.contains("show")) {
   setVisualThemesModalOpen(false);
   return;
@@ -4672,7 +5065,9 @@ window.addEventListener("skalee:permissions-updated", (event) => {
  els.settingsUsersTab.hidden = !isPlatformAdmin;
  els.settingsRegistriesTab.hidden = !isPlatformAdmin;
  els.settingsManagementTab.hidden = !isPlatformAdmin;
+ if (els.settingsFeedbacksTab) els.settingsFeedbacksTab.hidden = !isPlatformAdmin;
  els.adminUsersSection.hidden = !isPlatformAdmin;
+ if (els.adminFeedbacksSection) els.adminFeedbacksSection.hidden = !isPlatformAdmin;
  els.catalogSettingsSection.hidden = !isPlatformAdmin;
  els.stockImportSettingsSection.hidden = !isPlatformAdmin;
  els.offerImportSettingsSection.hidden = !isPlatformAdmin;
@@ -4681,7 +5076,10 @@ window.addEventListener("skalee:permissions-updated", (event) => {
  document.querySelector('[data-page="register"]').hidden = isViewer;
  if (!isPlatformAdmin) {
   els.userList.replaceChildren();
+  els.adminFeedbackList?.replaceChildren();
+  if (els.adminFeedbackNewBadge) els.adminFeedbackNewBadge.hidden = true;
   adminUsersLoaded = false;
+  adminFeedbacksLoaded = false;
   document.getElementById("adminCentral").hidden = true;
   document.body.classList.remove("admin-open");
  }
@@ -4705,6 +5103,8 @@ window.addEventListener("skalee:authenticated", async (event) => {
  catalogLoadPromise = null;
  adminUsersLoaded = false;
  adminUsersLoadPromise = null;
+ adminFeedbacksLoaded = false;
+ adminFeedbacksCache = [];
  managementDashboardLoaded = false;
  managementDashboardLoading = false;
  managementDashboardData = null;
@@ -4714,6 +5114,7 @@ window.addEventListener("skalee:authenticated", async (event) => {
  reportSelectionInitialized = false;
  showInstallBannerWhenAvailable();
  armNotificationPermissionRequest();
+ scheduleFeedbackCallout(3800);
 
  const registerTab = document.querySelector('[data-page="register"]');
  registerTab.hidden = isViewer;
@@ -4724,10 +5125,12 @@ window.addEventListener("skalee:authenticated", async (event) => {
  els.settingsManagementTab.hidden = !isPlatformAdmin;
  els.settingsUsersTab.hidden = !isPlatformAdmin;
  els.settingsRegistriesTab.hidden = !isPlatformAdmin;
+ if (els.settingsFeedbacksTab) els.settingsFeedbacksTab.hidden = !isPlatformAdmin;
  if (document.querySelector(".settings-tab.active")?.hidden) showSettingsPanel("overview");
  const activeTab = document.querySelector(".tab.active");
  if (isViewer || activeTab?.hidden) document.querySelector('[data-page="products"]').click();
  els.adminUsersSection.hidden = !isPlatformAdmin;
+ if (els.adminFeedbacksSection) els.adminFeedbacksSection.hidden = !isPlatformAdmin;
  els.catalogSettingsSection.hidden = !isPlatformAdmin;
  els.stockImportSettingsSection.hidden = !isPlatformAdmin;
  els.offerImportSettingsSection.hidden = !isPlatformAdmin;
@@ -4808,11 +5211,19 @@ window.addEventListener("skalee:signed-out", () => {
  catalogLoadPromise = null;
  adminUsersLoaded = false;
  adminUsersLoadPromise = null;
+ adminFeedbacksLoaded = false;
+ adminFeedbacksCache = [];
  managementDashboardLoaded = false;
  managementDashboardLoading = false;
  managementDashboardData = null;
  allowedLocations = null;
  allowedSuppliers = null;
+ if (feedbackCalloutTimer) {
+  clearTimeout(feedbackCalloutTimer);
+  feedbackCalloutTimer = null;
+ }
+ if (els.feedbackCallout) els.feedbackCallout.hidden = true;
+ setFeedbackModalOpen(false);
  els.installBanner.hidden = true;
  setIosInstallModalOpen(false);
  els.productLoadToast.hidden = true;
@@ -4834,6 +5245,8 @@ window.addEventListener("skalee:signed-out", () => {
  els.settingsUsersTab.hidden = true;
  els.settingsManagementTab.hidden = true;
  els.settingsRegistriesTab.hidden = true;
+ if (els.settingsFeedbacksTab) els.settingsFeedbacksTab.hidden = true;
+ if (els.adminFeedbackNewBadge) els.adminFeedbackNewBadge.hidden = true;
  els.reportTab.hidden = true;
  if (els.auditTab) els.auditTab.hidden = true;
  els.posterTab.hidden = true;
@@ -4843,10 +5256,12 @@ window.addEventListener("skalee:signed-out", () => {
  updatePersonalPanelIdentity({});
  showSettingsPanel("overview");
  els.adminUsersSection.hidden = true;
+ if (els.adminFeedbacksSection) els.adminFeedbacksSection.hidden = true;
  els.catalogSettingsSection.hidden = true;
  els.stockImportSettingsSection.hidden = true;
  els.offerImportSettingsSection.hidden = true;
  els.userList.replaceChildren();
+ els.adminFeedbackList?.replaceChildren();
  render();
 });
 
@@ -4894,8 +5309,9 @@ document.querySelectorAll(".tab[data-page]").forEach((button) => {
   button.classList.add("active");
   button.setAttribute("aria-current", "page");
   document.getElementById(button.dataset.page)?.classList.add("active");
-  if (button.dataset.page === "report") { renderReport(); void carregarProdutosRelatorio(); }
+  if (button.dataset.page === "report") { void window.skaleeEnsureReportAssets?.(); renderReport(); void carregarProdutosRelatorio(); }
   if (button.dataset.page === "audit") {
+   void window.skaleeEnsureReportAssets?.();
    if (location.hash !== "#audit") history.replaceState(null, "", "#audit");
    if (window.skaleeAuditAccess?.open) void window.skaleeAuditAccess.open();
   }
@@ -5075,6 +5491,191 @@ async function loadManagementDashboard(force = false) {
  }
 }
 
+let adminFeedbacksLoaded = false;
+let adminFeedbacksLoading = false;
+let adminFeedbacksCache = [];
+let adminFeedbackStatusFilter = "all";
+
+function updateAdminFeedbackSummary(rows = []) {
+ const list = Array.isArray(rows) ? rows : [];
+ const novo = list.filter((item) => item.status === "novo").length;
+ const analise = list.filter((item) => item.status === "em_analise").length;
+ const resolvido = list.filter((item) => item.status === "resolvido").length;
+ setAdminMetric(els.feedbackCountTotal, list.length);
+ setAdminMetric(els.feedbackCountNovo, novo);
+ setAdminMetric(els.feedbackCountAnalise, analise);
+ setAdminMetric(els.feedbackCountResolvido, resolvido);
+ if (els.adminFeedbackNewBadge) {
+  els.adminFeedbackNewBadge.textContent = novo.toLocaleString("pt-BR");
+  els.adminFeedbackNewBadge.hidden = novo === 0;
+ }
+}
+
+function renderAdminFeedbacks() {
+ if (!els.adminFeedbackList || !els.adminFeedbackStatus) return;
+ updateAdminFeedbackSummary(adminFeedbacksCache);
+ const categoryFilter = els.adminFeedbackCategoryFilter?.value || "all";
+ const filtered = adminFeedbacksCache.filter((item) => {
+  const matchStatus = adminFeedbackStatusFilter === "all" || item.status === adminFeedbackStatusFilter;
+  const matchCategory = categoryFilter === "all" || item.category === categoryFilter;
+  return matchStatus && matchCategory;
+ });
+
+ if (!filtered.length) {
+  els.adminFeedbackList.replaceChildren();
+  els.adminFeedbackStatus.textContent = adminFeedbacksCache.length
+   ? "Nenhum feedback encontrado com esses filtros."
+   : "Nenhum feedback enviado pelos usuários até o momento.";
+  els.adminFeedbackStatus.className = "user-message";
+  return;
+ }
+
+ els.adminFeedbackStatus.textContent = `${filtered.length.toLocaleString("pt-BR")} feedback(s) exibido(s).`;
+ els.adminFeedbackStatus.className = "user-message";
+
+ const catLabels = {
+  sugestao: "Sugestão",
+  fluxo: "Melhoria de fluxo",
+  bug: "Erro reportado",
+  elogio: "Elogio"
+ };
+ const statusLabels = {
+  novo: "Novo",
+  em_analise: "Em análise",
+  resolvido: "Resolvido"
+ };
+
+ const nodes = filtered.map((item) => {
+  const card = document.createElement("article");
+  card.className = "admin-feedback-card";
+
+  const top = document.createElement("div");
+  top.className = "admin-feedback-card-top";
+
+  const badges = document.createElement("div");
+  badges.className = "admin-feedback-badges";
+
+  const catBadge = document.createElement("span");
+  catBadge.className = `admin-feedback-badge cat-${item.category || "sugestao"}`;
+  catBadge.textContent = catLabels[item.category] || "Sugestão";
+
+  const statusBadge = document.createElement("span");
+  statusBadge.className = `admin-feedback-badge status-${item.status || "novo"}`;
+  statusBadge.textContent = statusLabels[item.status] || "Novo";
+
+  badges.append(catBadge, statusBadge);
+
+  const dateEl = document.createElement("span");
+  dateEl.className = "admin-feedback-date";
+  const created = item.created_at ? new Date(item.created_at) : null;
+  dateEl.textContent = created && !Number.isNaN(created.getTime())
+   ? created.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+   : "--";
+
+  top.append(badges, dateEl);
+
+  const userEl = document.createElement("div");
+  userEl.className = "admin-feedback-user";
+  userEl.textContent = item.user_email || "Usuário Skalee";
+
+  const msgEl = document.createElement("p");
+  msgEl.className = "admin-feedback-message";
+  msgEl.textContent = item.message || "";
+
+  const ctx = item.app_context && typeof item.app_context === "object" ? item.app_context : {};
+  const ctxParts = [ctx.platform, ctx.screen ? `Tela: ${ctx.screen}` : "", ctx.viewport, ctx.theme ? `Tema: ${ctx.theme}` : ""].filter(Boolean);
+  const ctxEl = document.createElement("div");
+  ctxEl.className = "admin-feedback-context";
+  ctxEl.textContent = ctxParts.length ? ctxParts.join(" • ") : "Contexto não informado";
+
+  const actions = document.createElement("div");
+  actions.className = "admin-feedback-actions";
+
+  const makeAction = (label, nextStatus, primary = false) => {
+   const btn = document.createElement("button");
+   btn.type = "button";
+   btn.className = primary ? "btn" : "btn2";
+   btn.textContent = label;
+   btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    try {
+     await window.skaleeDb.updateUserFeedbackStatus(item.id, nextStatus);
+     item.status = nextStatus;
+     renderAdminFeedbacks();
+     showToast(`Feedback marcado como "${statusLabels[nextStatus]}".`, "success", "✓");
+    } catch (err) {
+     els.adminFeedbackStatus.textContent = err?.message || "Não foi possível atualizar o feedback.";
+     els.adminFeedbackStatus.className = "user-message error";
+    } finally {
+     btn.disabled = false;
+    }
+   });
+   return btn;
+  };
+
+  if (item.status !== "em_analise") actions.appendChild(makeAction("Colocar em análise", "em_analise"));
+  if (item.status !== "resolvido") actions.appendChild(makeAction("Marcar resolvido", "resolvido", true));
+  if (item.status === "resolvido") actions.appendChild(makeAction("Reabrir como novo", "novo"));
+
+  card.append(top, userEl, msgEl, ctxEl, actions);
+  return card;
+ });
+
+ els.adminFeedbackList.replaceChildren(...nodes);
+}
+
+async function refreshAdminFeedbackBadge() {
+ if (!isSkaleeAdmin || !window.skaleeDb?.listUserFeedbacks) return;
+ try {
+  const rows = await window.skaleeDb.listUserFeedbacks({ status: "all" });
+  adminFeedbacksCache = rows;
+  adminFeedbacksLoaded = true;
+  updateAdminFeedbackSummary(rows);
+ } catch (_) {}
+}
+
+async function loadAdminFeedbacks(force = false) {
+ if (!isSkaleeAdmin || !window.skaleeDb?.listUserFeedbacks) return;
+ if (adminFeedbacksLoading) return;
+ if (adminFeedbacksLoaded && !force) {
+  renderAdminFeedbacks();
+  return;
+ }
+ adminFeedbacksLoading = true;
+ if (els.refreshAdminFeedbacks) els.refreshAdminFeedbacks.disabled = true;
+ if (els.adminFeedbackStatus) {
+  els.adminFeedbackStatus.textContent = "Carregando feedbacks dos usuários...";
+  els.adminFeedbackStatus.className = "user-message";
+ }
+ try {
+  adminFeedbacksCache = await window.skaleeDb.listUserFeedbacks({ status: "all" });
+  adminFeedbacksLoaded = true;
+  renderAdminFeedbacks();
+ } catch (error) {
+  console.error("Falha ao carregar feedbacks:", error);
+  if (els.adminFeedbackStatus) {
+   els.adminFeedbackStatus.textContent = error?.message || "Não foi possível carregar os feedbacks.";
+   els.adminFeedbackStatus.className = "user-message error";
+  }
+  els.adminFeedbackList?.replaceChildren();
+ } finally {
+  adminFeedbacksLoading = false;
+  if (els.refreshAdminFeedbacks) els.refreshAdminFeedbacks.disabled = false;
+ }
+}
+
+els.refreshAdminFeedbacks?.addEventListener("click", () => loadAdminFeedbacks(true));
+els.adminFeedbackFilters?.addEventListener("click", (event) => {
+ const btn = event.target.closest("[data-feedback-status]");
+ if (!btn) return;
+ adminFeedbackStatusFilter = btn.dataset.feedbackStatus || "all";
+ els.adminFeedbackFilters.querySelectorAll(".admin-feedback-filter").forEach((item) => {
+  item.classList.toggle("active", item === btn);
+ });
+ renderAdminFeedbacks();
+});
+els.adminFeedbackCategoryFilter?.addEventListener("change", renderAdminFeedbacks);
+
 async function loadSettingsPanelData(panelName) {
  if (!appAuthenticated) return;
  if (panelName === "management") {
@@ -5089,9 +5690,14 @@ async function loadSettingsPanelData(panelName) {
   await window.skaleeEnsureRegistriesLoaded();
   return;
  }
+ if (panelName === "feedbacks") {
+  await loadAdminFeedbacks();
+  return;
+ }
  if (panelName === "overview") {
   if (canManageAdminUsers) await ensureAdminUsersLoaded();
   if (typeof window.skaleeEnsureRegistriesLoaded === "function") await window.skaleeEnsureRegistriesLoaded();
+  if (isSkaleeAdmin) void refreshAdminFeedbackBadge();
   return;
  }
  if (isSkaleeAdmin) {
@@ -6519,7 +7125,7 @@ function isNativeAndroidEnvironment() {
  );
 }
 
-function openPdfReport() {
+async function openPdfReport() {
  const scope = askPdfReportScope(Boolean(els.reportStore.value));
  if (!scope) return;
  const items = filteredReportProductsForPdf(scope);
@@ -6537,6 +7143,7 @@ function openPdfReport() {
  const reportTitle = `Relatorio_Validades_Skalee_${fileDate}`;
 
  if (isNativeAndroidEnvironment()) {
+  await window.skaleeEnsureReportAssets?.();
   const htmlContent = generatePdfReportHtml({
    items, storeLabel, userName, activeUserEmail, generatedAt, generatedAtText, fileDate, groups, autoPrint: false
   });
@@ -6555,6 +7162,7 @@ function openPdfReport() {
   els.reportStatus.textContent = "Permita pop-ups para abrir o relatório em PDF.";
   return;
  }
+ await window.skaleeEnsureReportAssets?.();
  const htmlContent = generatePdfReportHtml({
   items, storeLabel, userName, activeUserEmail, generatedAt, generatedAtText, fileDate, groups, autoPrint: true
  });
@@ -12147,8 +12755,8 @@ render();
 <script src="registration-draft-ui.js"></script>
 <script src="native-camera.js"></script>
 <script src="local-query.js"></script>
-<script src="audit-report-generator.js?v=4.2.0"></script>
-<script src="audit-access.js?v=4.2.1"></script>
+<script defer src="audit-report-generator.js?v=4.2.0"></script>
+<script defer src="audit-access.js?v=4.2.1"></script>
 <script src="android-ui.js"></script>
 <script type="module" src="auth.js"></script>
 <script type="module" src="components/tour/SkalitoTour.js"></script>

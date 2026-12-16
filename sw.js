@@ -1,4 +1,4 @@
-const CACHE_VERSION = "skalee-v5.1.0-routine-checklist-and-theme-wallpaper";
+const CACHE_VERSION = "skalee-v5.3.0-feedback";
 const CACHE_NAME = CACHE_VERSION;
 
 const APP_SHELL = [
@@ -6,8 +6,6 @@ const APP_SHELL = [
   "/index.html",
   "/skalee-header-brand.png",
   "/assets/skalee-header-brand.png",
-  "/assets/wallpaper-skalee-dark.jpg",
-  "/assets/wallpaper-skalee-white.jpg",
   "/local-store.js",
   "/product-drafts.js",
   "/registration-draft-ui.js",
@@ -21,7 +19,6 @@ const APP_SHELL = [
   "/product-detail.css",
   "/local-query.js",
   "/report-assets.js",
-  "/skalito-demo.html",
   "/auth.css",
   "/theme-layout.css",
   "/auth.js",

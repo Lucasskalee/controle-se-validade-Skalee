@@ -2,7 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const PORT = process.env.PORT || 3333;
+const PORT = Number(process.env.PORT) || 3000;
 const ROOT = path.resolve(__dirname, "..");
 
 const MIME_TYPES = {
@@ -13,32 +13,66 @@ const MIME_TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
   ".svg": "image/svg+xml; charset=utf-8",
   ".ico": "image/x-icon",
   ".webp": "image/webp",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".wasm": "application/wasm",
   ".webmanifest": "application/manifest+json; charset=utf-8",
   ".mjs": "application/javascript; charset=utf-8"
 };
 
+const REWRITES = {
+  "/": "/index.html",
+  "/portal": "/portal.html"
+};
+
 const server = http.createServer((req, res) => {
-  let reqPath = decodeURIComponent(req.url.split("?")[0]);
-  
-  if (reqPath === "/") {
-    reqPath = "/index.html";
-  } else if (reqPath === "/skalito-svg") {
-    reqPath = "/skalito-svg.html";
+  let reqPath = "/";
+  try {
+    reqPath = decodeURIComponent((req.url || "/").split("?")[0]);
+  } catch {
+    res.writeHead(400);
+    res.end("Requisição inválida");
+    return;
   }
 
-  const filePath = path.join(ROOT, reqPath);
+  if (REWRITES[reqPath]) {
+    reqPath = REWRITES[reqPath];
+  }
+
+  let filePath = path.resolve(ROOT, "." + reqPath);
 
   // Security check: stay within workspace
-  if (!filePath.startsWith(ROOT)) {
+  if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
     res.writeHead(403);
     res.end("Acesso negado");
     return;
   }
 
   fs.stat(filePath, (err, stats) => {
+    if ((err || !stats.isFile()) && !path.extname(filePath)) {
+      const htmlPath = path.resolve(ROOT, "." + reqPath + ".html");
+      if (htmlPath.startsWith(ROOT + path.sep)) {
+        return fs.stat(htmlPath, (htmlErr, htmlStats) => {
+          if (htmlErr || !htmlStats.isFile()) {
+            res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+            res.end(`404: Arquivo não encontrado (${reqPath})`);
+            return;
+          }
+          res.writeHead(200, {
+            "Content-Type": "text/html; charset=utf-8",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "no-cache"
+          });
+          fs.createReadStream(htmlPath).pipe(res);
+        });
+      }
+    }
+
     if (err || !stats.isFile()) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
       res.end(`404: Arquivo não encontrado (${reqPath})`);

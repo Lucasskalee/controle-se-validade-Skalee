@@ -907,6 +907,10 @@
               <span>Central Administrativa</span>
               <span aria-hidden="true">→</span>
             </button>
+            <button type="button" id="androidProfileFeedbackBtn" class="android-profile-action-btn android-profile-feedback-btn">
+              <span>Enviar feedback (Equipe Skalee)</span>
+              <span aria-hidden="true">→</span>
+            </button>
             <button type="button" id="androidProfileTourBtn" class="android-profile-action-btn">
               <span>Como usar o app (Tour Skalito)</span>
               <span aria-hidden="true">→</span>
@@ -1053,6 +1057,12 @@
     profileSection.querySelector('#androidProfileAdminBtn').addEventListener('click', () => {
       if (typeof openAdminCentral === 'function') {
         openAdminCentral('overview');
+      }
+    });
+
+    profileSection.querySelector('#androidProfileFeedbackBtn')?.addEventListener('click', () => {
+      if (typeof window.skaleeOpenFeedbackModal === 'function') {
+        window.skaleeOpenFeedbackModal('mobile_profile');
       }
     });
 

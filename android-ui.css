@@ -3014,6 +3014,26 @@ html.android-app[data-theme="light"] .android-profile-action-btn.danger {
   color: #dc2626;
 }
 
+html.android-app .android-profile-feedback-btn {
+  min-height: 48px;
+  border-color: rgba(0, 217, 255, 0.32);
+  background: linear-gradient(135deg, rgba(0, 119, 255, 0.14), rgba(0, 217, 255, 0.08));
+}
+
+html.android-app[data-theme="light"] .android-profile-feedback-btn {
+  border-color: rgba(29, 78, 216, 0.28);
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.08), rgba(2, 132, 199, 0.06));
+}
+
+html.android-app .feedback-callout {
+  left: 12px;
+  right: 12px;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  width: auto;
+  max-width: 440px;
+  margin-inline: auto;
+}
+
 /* ==========================================================================
    7. RESPONSIVIDADE — Celulares (360px, 390px) e Tablets (600px, 800px, 1024px)
    ========================================================================== */

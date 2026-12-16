@@ -7,8 +7,8 @@ const out = path.join(root, 'dist');
 if (out !== path.resolve(root, 'dist')) throw new Error('Invalid output');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'vendor'), { recursive: true });
-const files = ['index.html', 'poster.html', 'skalito-demo.html', 'skalito-svg.html',
- 'styles.css', 'auth.css', 'theme-layout.css', 'admin-cadastros.css', 'notification-center.css',
+const files = ['index.html', 'poster.html',
+ 'auth.css', 'theme-layout.css', 'admin-cadastros.css', 'notification-center.css',
  'product-detail.css', 'android-ui.css', 'skalee-i.css', 'auth.js', 'admin-cadastros.js', 'audit-access.js', 'audit-report-generator.js',
  'local-store.js', 'local-query.js', 'product-image-service.js', 'product-detail.js', 'product-gallery.js',
  'product-drafts.js', 'registration-draft-ui.js', 'native-camera.js', 'android-ui.js', 'report-assets.js', 'sw.js', 'manifest.webmanifest'];
@@ -31,8 +31,8 @@ async function main() {
  const index = path.join(out, 'index.html');
  fs.writeFileSync(index, fs.readFileSync(index, 'utf8')
   .replace('<head>', '<head>\n<script src="vendor/native-plugins.js"></script>')
-  .replace(/<script src="https:\/\/unpkg.com\/[^>]+><\/script>/, '<script src="vendor/zxing-browser.min.js"></script>')
-  .replace(/<script src="https:\/\/cdnjs.cloudflare.com\/[^>]+><\/script>/, '<script src="vendor/html5-qrcode.min.js"></script>'));
+  .replace(/<script\b[^>]*src="https:\/\/unpkg\.com\/[^"]+"[^>]*><\/script>/, '<script defer src="vendor/zxing-browser.min.js"></script>')
+  .replace(/<script\b[^>]*src="https:\/\/cdnjs\.cloudflare\.com\/[^"]+"[^>]*><\/script>/, '<script defer src="vendor/html5-qrcode.min.js"></script>'));
  const sw = path.join(out, 'sw.js');
  fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace('const APP_SHELL = [', 'const APP_SHELL = ["/vendor/supabase.js", "/vendor/zxing-browser.min.js", "/vendor/html5-qrcode.min.js",'));
  console.log('Web assets built in dist; startup libraries bundled locally.');

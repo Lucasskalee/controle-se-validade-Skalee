@@ -1211,6 +1211,9 @@
    * Abre o relatório estruturado para impressão / PDF nativo no Android ou em nova janela no navegador
    */
   async function openPrintableReportWindow(reportData) {
+    if (typeof window !== 'undefined' && !window.SKALEE_OFFICIAL_LOGO_DATA_URL && typeof window.skaleeEnsureReportAssets === 'function') {
+      await window.skaleeEnsureReportAssets();
+    }
     const htmlDoc = buildExecutiveAuditHtml(reportData);
     const storeName = reportData.store_name || reportData.location_name || 'Loja';
     const auditCode = reportData.audit_code || 'AUDIT';
@@ -1258,6 +1261,9 @@
    * Compartilha o relatório executivo via Capacitor Share nativo no Android
    */
   async function shareAuditReport(reportData) {
+    if (typeof window !== 'undefined' && !window.SKALEE_OFFICIAL_LOGO_DATA_URL && typeof window.skaleeEnsureReportAssets === 'function') {
+      await window.skaleeEnsureReportAssets();
+    }
     const htmlDoc = buildExecutiveAuditHtml(reportData);
     const storeName = reportData.store_name || reportData.location_name || 'Loja';
     const auditCode = reportData.audit_code || 'AUDIT';
