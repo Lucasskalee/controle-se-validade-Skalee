@@ -694,6 +694,7 @@ html.android-app .android-header-right {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
+  gap: 6px !important;
   flex: 0 0 auto !important;
   flex-shrink: 0 !important;
   margin-left: 6px !important;
@@ -718,7 +719,7 @@ html.android-app .android-header-icon-btn {
   cursor: pointer !important;
   padding: 0 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.20) !important;
-  transition: transform 0.15s ease, background 0.15s ease !important;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
 }
 
 /* Expande área de toque mínima para 44x44px conforme diretrizes de acessibilidade */
@@ -739,9 +740,36 @@ html.android-app .android-header-icon-btn:active {
   transform: scale(0.93) !important;
 }
 
+html.android-app .android-header-icon-btn:focus-visible {
+  outline: 2px solid var(--sk-accent-blue, #0077ff) !important;
+  outline-offset: 2px !important;
+}
+
 html.android-app .android-header-icon-btn svg {
   width: 19px !important;
   height: 19px !important;
+}
+
+html.android-app .android-header-urgent-btn.has-urgent {
+  color: #fca5a5 !important;
+}
+
+html.android-app .android-header-urgent-btn.is-active {
+  background: rgba(239, 68, 68, 0.22) !important;
+  border-color: rgba(248, 113, 113, 0.62) !important;
+  color: #fecaca !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18), 0 2px 10px rgba(239, 68, 68, 0.25) !important;
+}
+
+html.android-app[data-theme="light"] .android-header-urgent-btn.has-urgent {
+  color: #dc2626 !important;
+}
+
+html.android-app[data-theme="light"] .android-header-urgent-btn.is-active {
+  background: #fef2f2 !important;
+  border-color: #ef4444 !important;
+  color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.14) !important;
 }
 
 html.android-app .android-header-badge {
@@ -752,15 +780,43 @@ html.android-app .android-header-badge {
   height: 17px !important;
   padding: 0 4px !important;
   border-radius: 999px !important;
-  background: #ef4444 !important;
+  background: var(--sk-status-danger, #ef4444) !important;
   color: #ffffff !important;
   font-size: 10px !important;
   font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   border: 2px solid #080e1c !important;
   box-sizing: border-box !important;
+}
+
+html.android-app .android-header-urgent-btn .android-header-badge.is-pulsing {
+  will-change: transform, box-shadow;
+  animation: skAndroidUrgentBadgePulse 0.72s cubic-bezier(0.22, 1, 0.36, 1) 2 !important;
+}
+
+@keyframes skAndroidUrgentBadgePulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65);
+  }
+  42% {
+    transform: scale(1.26);
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.android-app .android-header-urgent-btn .android-header-badge.is-pulsing {
+    animation: none !important;
+    will-change: auto;
+  }
 }
 
 html.android-app[data-theme="light"] .android-header-badge {

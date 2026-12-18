@@ -919,40 +919,79 @@ html[data-theme="light"] .detail-next-batch{background:#fffbeb;color:#0f172a;bor
 html[data-theme="light"] .detail-verify-btn{background:#ecfdf5;color:#065f46;border-color:#10b981}
 html[data-theme="light"] .detail-verify-btn:hover{background:#d1fae5}
 html[data-theme="light"] .detail-verify-btn.is-verified{background:#059669;color:#fff}
-.action-guard-modal{z-index:2550}
-.action-guard-panel{width:min(460px,100%);padding:22px;border-radius:20px;box-sizing:border-box;margin:0;display:grid;gap:14px}
-.action-guard-head{display:flex;align-items:flex-start;gap:12px}
-.action-guard-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:22px;flex:0 0 auto;background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.4)}
-.action-guard-panel.mode-delete .action-guard-icon{background:rgba(239,68,68,.16);border-color:rgba(248,113,113,.45)}
-.action-guard-head h2{margin:0 0 4px;font-size:18px;line-height:1.25}
-.action-guard-head p{margin:0;font-size:13px;line-height:1.42;color:var(--sk-text-muted,var(--muted))}
-.action-guard-summary{padding:11px 13px;border-radius:12px;border:1px solid var(--sk-border-subtle,var(--line));background:var(--sk-bg-base,#0b1220);font-size:13px;line-height:1.45;color:var(--sk-text-primary,var(--text));font-variant-numeric:tabular-nums}
-html[data-theme="light"] .action-guard-summary{background:#f8fafc;color:#0f172a}
-.action-guard-detour{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid rgba(52,211,153,.48);background:rgba(16,185,129,.12);color:#6ee7b7;font-size:13px;font-weight:800;cursor:pointer;text-align:center;box-sizing:border-box}
-.action-guard-detour:hover{background:rgba(16,185,129,.22)}
-html[data-theme="light"] .action-guard-detour{background:#ecfdf5;color:#047857;border-color:#10b981}
-.action-guard-countdown{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(239,68,68,.14);border:1px solid rgba(248,113,113,.38);color:#fca5a5;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.detail-delete-btn{min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid rgba(248,113,113,.45);background:var(--sk-status-danger-bg,rgba(239,68,68,.12));color:#fca5a5;font-weight:800;font-size:13px;cursor:pointer;box-sizing:border-box;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.detail-delete-btn:hover{background:rgba(239,68,68,.22);border-color:rgba(248,113,113,.72);color:#fecaca}
+html[data-theme="light"] .detail-delete-btn{background:var(--sk-status-danger-bg,#fef2f2);color:var(--sk-status-danger,#b91c1c);border-color:#fca5a5}
+html[data-theme="light"] .detail-delete-btn:hover{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.action-guard-modal{z-index:2550;background:rgba(6,10,18,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.action-guard-panel{position:relative;width:min(432px,100%);padding:26px 24px 22px;border-radius:22px;border:1px solid var(--sk-border-subtle,rgba(148,163,184,.16));background:var(--sk-bg-surface-elevated,#111827);box-shadow:0 24px 56px -12px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06) inset;box-sizing:border-box;margin:0;display:grid;gap:16px}
+html[data-theme="light"] .action-guard-panel{background:var(--sk-bg-surface,#ffffff);border-color:var(--sk-border-subtle,#e2e8f0);box-shadow:0 24px 54px -16px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.04)}
+.action-guard-close{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--sk-text-muted,var(--muted));display:grid;place-items:center;cursor:pointer;transition:background .16s ease,color .16s ease}
+.action-guard-close:hover{background:var(--sk-bg-surface-hover,rgba(148,163,184,.12));color:var(--sk-text-primary,var(--text))}
+.action-guard-close:focus-visible{outline:2px solid var(--sk-accent-blue,#0077ff);outline-offset:2px}
+.action-guard-head{display:grid;gap:12px;padding-right:36px}
+.action-guard-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;flex:0 0 auto;background:var(--sk-status-warning-bg,rgba(245,158,11,.12));color:var(--sk-status-warning,#f59e0b)}
+.action-guard-panel.mode-delete .action-guard-icon{background:rgba(220,38,38,.12);color:#f87171}
+html[data-theme="light"] .action-guard-panel.mode-delete .action-guard-icon{background:#fef2f2;color:#dc2626}
+.action-guard-icon svg{width:20px;height:20px;display:block}
+.action-guard-head h2{margin:0;font-size:18px;font-weight:750;letter-spacing:-.015em;line-height:1.28;color:var(--sk-text-primary,var(--text))}
+.action-guard-head p{margin:4px 0 0;font-size:13.5px;line-height:1.52;color:var(--sk-text-secondary,var(--muted))}
+.action-guard-summary{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--sk-border-subtle,var(--line));border-bottom:1px solid var(--sk-border-subtle,var(--line));background:transparent;font-size:13px;line-height:1.45;color:var(--sk-text-muted,var(--muted));font-variant-numeric:tabular-nums}
+.action-guard-summary-thumb{width:44px;height:44px;flex:0 0 44px;border-radius:10px;overflow:hidden;background:var(--sk-bg-surface,rgba(255,255,255,.04));border:1px solid var(--sk-border-subtle,var(--line))}
+.action-guard-summary-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.action-guard-summary-copy{min-width:0;display:grid;gap:2px}
+.action-guard-summary-copy strong{font-size:14px;font-weight:700;color:var(--sk-text-primary,var(--text));line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.action-guard-summary-copy span{font-size:12.5px;color:var(--sk-text-muted,var(--muted))}
+.action-guard-detour{width:100%;min-height:46px;padding:11px 14px;border-radius:12px;border:1px solid var(--sk-border-subtle,var(--line));background:var(--sk-bg-surface,rgba(255,255,255,.03));color:var(--sk-text-secondary,var(--text));font-size:13px;font-weight:650;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;box-sizing:border-box;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.action-guard-detour:hover{background:var(--sk-bg-surface-hover,rgba(148,163,184,.1));border-color:var(--sk-border-medium,rgba(148,163,184,.28));color:var(--sk-text-primary,var(--text))}
+.action-guard-detour:focus-visible{outline:2px solid var(--sk-accent-blue,#0077ff);outline-offset:2px}
+.action-guard-detour-lead{display:inline-flex;align-items:center;gap:9px;min-width:0}
+.action-guard-detour-lead svg{width:16px;height:16px;flex:0 0 auto;color:var(--sk-status-safe,#10b981)}
+.action-guard-detour-cta{font-size:12.5px;font-weight:750;color:var(--sk-status-safe,#10b981);white-space:nowrap;flex:0 0 auto}
+html[data-theme="light"] .action-guard-detour{background:#f8fafc;border-color:#e2e8f0;color:#334155}
+html[data-theme="light"] .action-guard-detour:hover{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
+.action-guard-countdown{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--sk-status-danger-bg,rgba(239,68,68,.12));color:#fca5a5;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .action-guard-countdown[hidden]{display:none}
-html[data-theme="light"] .action-guard-countdown{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}
-.action-guard-slider{position:relative;height:56px;min-height:56px;border-radius:999px;border:1px solid rgba(251,191,36,.5);background:var(--sk-bg-base,#0b1220);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}
-.action-guard-panel.mode-delete .action-guard-slider{border-color:rgba(248,113,113,.55)}
+html[data-theme="light"] .action-guard-countdown{background:#fef2f2;color:#b91c1c}
+.action-guard-hold-wrap{display:grid;gap:8px}
+.action-guard-hold-wrap[hidden]{display:none}
+.action-guard-hold-btn{position:relative;width:100%;min-height:54px;padding:0 18px;border-radius:14px;border:1px solid rgba(239,68,68,.32);background:rgba(220,38,38,.12);color:#fecaca;font-size:14px;font-weight:700;letter-spacing:-.005em;cursor:pointer;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;transition:transform .16s cubic-bezier(.16,1,.3,1),border-color .16s ease,background-color .16s ease,color .16s ease}
+.action-guard-hold-btn[hidden]{display:none}
+.action-guard-hold-btn:hover:not(:disabled){background:rgba(220,38,38,.18);border-color:rgba(239,68,68,.52);color:#ffffff}
+.action-guard-hold-btn:focus-visible{outline:2px solid var(--sk-accent-blue,#0077ff);outline-offset:2px}
+.action-guard-hold-btn.is-holding{transform:scale(.99);border-color:rgba(239,68,68,.75);color:#ffffff}
+.action-guard-hold-btn.is-confirmed{border-color:#dc2626;color:#ffffff}
+.action-guard-hold-fill{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#dc2626 0%,#b91c1c 100%);transform:scaleX(0);transform-origin:left center;pointer-events:none;transition:transform .22s cubic-bezier(.16,1,.3,1)}
+.action-guard-hold-btn.is-holding .action-guard-hold-fill{transition:none}
+.action-guard-hold-label{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-variant-numeric:tabular-nums}
+.action-guard-hold-label svg{width:16px;height:16px;flex:0 0 auto;opacity:.92}
+html[data-theme="light"] .action-guard-hold-btn{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+html[data-theme="light"] .action-guard-hold-btn:hover:not(:disabled){background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+html[data-theme="light"] .action-guard-hold-btn.is-holding,html[data-theme="light"] .action-guard-hold-btn.is-confirmed{color:#ffffff;border-color:#dc2626}
+.action-guard-hold-hint{font-size:12px;font-weight:500;text-align:center;color:var(--sk-text-muted,var(--muted));font-variant-numeric:tabular-nums;line-height:1.42;margin:0}
+.action-guard-hold-hint[hidden]{display:none}
+.action-guard-hold-hint.is-warn{color:#fca5a5}
+html[data-theme="light"] .action-guard-hold-hint.is-warn{color:var(--sk-status-danger,#b91c1c)}
+.action-guard-slider{position:relative;height:54px;min-height:54px;border-radius:14px;border:1px solid var(--sk-border-medium,rgba(148,163,184,.24));background:var(--sk-bg-base,#0b1220);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}
+.action-guard-slider[hidden]{display:none}
 .action-guard-slider.is-locked{opacity:.58;cursor:not-allowed}
-.action-guard-slider-fill{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,rgba(245,158,11,.28),rgba(245,158,11,.55));pointer-events:none;transition:width .18s ease}
-.action-guard-panel.mode-delete .action-guard-slider-fill{background:linear-gradient(90deg,rgba(239,68,68,.28),rgba(239,68,68,.58))}
+.action-guard-slider-fill{position:absolute;inset:0 auto 0 0;width:0%;background:rgba(245,158,11,.24);pointer-events:none;transition:width .18s ease}
 .action-guard-slider.is-dragging .action-guard-slider-fill{transition:none}
-.action-guard-slider-label{position:absolute;inset:0;display:grid;place-items:center;padding:0 58px;font-size:13.5px;font-weight:850;color:var(--sk-text-primary,var(--text));pointer-events:none;text-align:center;font-variant-numeric:tabular-nums}
-.action-guard-slider-thumb{position:absolute;top:3px;left:3px;width:48px;height:48px;min-width:48px;min-height:48px;border:0;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b1220;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .18s ease;box-sizing:border-box}
-.action-guard-panel.mode-delete .action-guard-slider-thumb{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+.action-guard-slider-label{position:absolute;inset:0;display:grid;place-items:center;padding:0 56px;font-size:13.5px;font-weight:700;color:var(--sk-text-primary,var(--text));pointer-events:none;text-align:center;font-variant-numeric:tabular-nums}
+.action-guard-slider-thumb{position:absolute;top:3px;left:3px;width:46px;height:46px;min-width:46px;min-height:46px;border:0;border-radius:11px;background:var(--sk-status-warning,#f59e0b);color:#1c1917;font-size:18px;font-weight:800;display:grid;place-items:center;cursor:grab;box-shadow:0 2px 8px rgba(0,0,0,.22);transition:transform .18s ease;box-sizing:border-box}
 .action-guard-slider.is-dragging .action-guard-slider-thumb{cursor:grabbing;transition:none}
 .action-guard-slider.is-locked .action-guard-slider-thumb{cursor:not-allowed}
-html[data-theme="light"] .action-guard-slider{background:#f1f5f9}
-.action-guard-cancel{width:100%;min-height:46px;border-radius:12px;font-size:14px;font-weight:800;box-sizing:border-box}
-@media(max-width:768px){.update-modal.action-guard-modal{align-items:flex-end;padding:0}.action-guard-panel{width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0;padding:20px 16px calc(22px + env(safe-area-inset-bottom,0px))}.update-modal.action-guard-modal.show .action-guard-panel{transform:none}.result-bar-group{width:100%;justify-content:space-between}}
+html[data-theme="light"] .action-guard-slider{background:#f8fafc}
+.action-guard-cancel{width:100%;min-height:46px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--sk-text-secondary,var(--muted));font-size:13.5px;font-weight:650;cursor:pointer;box-sizing:border-box;transition:background .16s ease,color .16s ease}
+.action-guard-cancel:hover{background:var(--sk-bg-surface-hover,rgba(148,163,184,.1));color:var(--sk-text-primary,var(--text))}
+html[data-theme="light"] .action-guard-cancel{color:#475569;background:transparent;border-color:transparent}
+html[data-theme="light"] .action-guard-cancel:hover{background:#f1f5f9;color:#0f172a}
+@media(max-width:768px){.update-modal.action-guard-modal{align-items:flex-end;padding:0}.action-guard-panel{width:100%;max-width:none;border-radius:24px 24px 0 0;border-bottom:0;padding:16px 20px calc(22px + env(safe-area-inset-bottom,0px))}.action-guard-panel::before{content:"";display:block;width:36px;height:4px;border-radius:999px;background:var(--sk-border-medium,rgba(148,163,184,.3));margin:0 auto 2px}.update-modal.action-guard-modal.show .action-guard-panel{transform:none}.result-bar-group{width:100%;justify-content:space-between}}
 </style>
-<link rel="stylesheet" href="theme-layout.css?v=5.6.4">
-<link rel="stylesheet" href="product-detail.css?v=5.6.2">
-<link rel="stylesheet" href="android-ui.css?v=5.6.5">
-<link rel="stylesheet" href="skalee-i.css?v=5.6.5">
+<link rel="stylesheet" href="theme-layout.css?v=5.6.10">
+<link rel="stylesheet" href="product-detail.css?v=5.6.10">
+<link rel="stylesheet" href="android-ui.css?v=5.6.9">
+<link rel="stylesheet" href="skalee-i.css?v=5.6.7">
 </head>
 <body class="auth-loading">
 <section id="authScreen" class="auth-screen" aria-labelledby="authTitle">
@@ -990,7 +1029,7 @@ html[data-theme="light"] .action-guard-slider{background:#f1f5f9}
 <main id="protectedApp" class="app" aria-hidden="true">
 <header>
  <div class="app-brand"><img class="app-header-logo" src="assets/skalee-header-brand.png" alt="Skalee" width="54" height="38"><div><h1>Controle de Validade</h1><div class="sub">Acompanhe primeiro o que está mais perto de vencer.</div></div></div>
- <div class="user-area"><span id="syncStatusIndicator" class="sync-status-indicator is-synced" title="Status de Sincronização"><span class="sync-dot"></span><span id="syncStatusText">Sincronizado</span></span><div class="user-copy"><span id="authUser" class="sub"></span><div class="sub" id="today"></div></div><div class="header-checklist-wrapper"><button id="headerChecklistBtn" class="header-checklist-button" type="button" aria-label="Abrir checklist de conferência" aria-haspopup="dialog" aria-controls="personalPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Checklist</span><span id="headerChecklistBadge" class="header-checklist-badge" hidden>0</span></button><div id="checklistFeatureCallout" class="feature-callout-balloon" role="dialog" aria-labelledby="calloutTitle" aria-live="polite" hidden><div class="callout-arrow"></div><div class="callout-content"><div class="callout-header"><span class="callout-tag">NOVIDADE</span><button id="closeCalloutBtn" class="callout-close" type="button" aria-label="Fechar aviso" title="Fechar aviso">×</button></div><strong id="calloutTitle" class="callout-title">Novo Checklist de Conferência</strong><p class="callout-desc">Veja os produtos em <strong>Todos</strong>, <strong>Pendentes</strong> e <strong>Concluídos</strong> e acesse o Inspetor Rápido ao selecionar um item.</p><div class="callout-actions"><button id="openChecklistFromCallout" class="callout-btn-primary" type="button">Abrir Checklist</button><button id="dismissCalloutBtn" class="callout-btn-ghost" type="button">Entendi</button></div></div></div></div><button id="signOut" class="btn2" type="button">Sair</button><button id="adminCentralButton" class="header-admin-button" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 3 20 7v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7l8-4Z"/><path d="M9 12l2 2 4-4"/></svg><span>Central Administrativa</span></button><button id="headerProfileButton" class="header-profile-button" type="button" aria-label="Abrir central de notificações" aria-haspopup="dialog" aria-controls="personalPanel"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="notificationPendingBadge" class="notification-pending-badge" aria-label="0 notificações pendentes" hidden>0</span></button></div>
+ <div class="user-area"><span id="syncStatusIndicator" class="sync-status-indicator is-synced" title="Status de Sincronização"><span class="sync-dot"></span><span id="syncStatusText">Sincronizado</span></span><div class="user-copy"><span id="authUser" class="sub"></span><div class="sub" id="today"></div></div><button id="headerUrgentFilterBtn" class="header-urgent-button" type="button" aria-pressed="false" aria-label="Filtrar itens urgentes (vencidos ou vencendo hoje)" title="Filtrar vencidos ou que vencem hoje"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Urgentes</span><span id="headerUrgentBadge" class="header-urgent-badge" hidden>0</span></button><div class="header-checklist-wrapper"><button id="headerChecklistBtn" class="header-checklist-button" type="button" aria-label="Abrir checklist de conferência" aria-haspopup="dialog" aria-controls="personalPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Checklist</span><span id="headerChecklistBadge" class="header-checklist-badge" hidden>0</span></button><div id="checklistFeatureCallout" class="feature-callout-balloon" role="dialog" aria-labelledby="calloutTitle" aria-live="polite" hidden><div class="callout-arrow"></div><div class="callout-content"><div class="callout-header"><span class="callout-tag">NOVIDADE</span><button id="closeCalloutBtn" class="callout-close" type="button" aria-label="Fechar aviso" title="Fechar aviso">×</button></div><strong id="calloutTitle" class="callout-title">Novo Checklist de Conferência</strong><p class="callout-desc">Veja os produtos em <strong>Todos</strong>, <strong>Pendentes</strong> e <strong>Concluídos</strong> e acesse o Inspetor Rápido ao selecionar um item.</p><div class="callout-actions"><button id="openChecklistFromCallout" class="callout-btn-primary" type="button">Abrir Checklist</button><button id="dismissCalloutBtn" class="callout-btn-ghost" type="button">Entendi</button></div></div></div></div><button id="signOut" class="btn2" type="button">Sair</button><button id="adminCentralButton" class="header-admin-button" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 3 20 7v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7l8-4Z"/><path d="M9 12l2 2 4-4"/></svg><span>Central Administrativa</span></button><button id="headerProfileButton" class="header-profile-button" type="button" aria-label="Abrir central de notificações" aria-haspopup="dialog" aria-controls="personalPanel"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="notificationPendingBadge" class="notification-pending-badge" aria-label="0 notificações pendentes" hidden>0</span></button></div>
 </header>
 
 <nav class="main-nav" aria-label="Navegação principal">
@@ -1054,6 +1093,10 @@ html[data-theme="light"] .action-guard-slider{background:#f1f5f9}
     </button>
     <button id="inspectorDetailBtn" class="btn inspector-btn-detail" type="button" title="Ver detalhes completos (Atalho: Enter)">
      <span>Ver detalhes</span>
+    </button>
+    <button id="inspectorDeleteBtn" class="inspector-btn-delete" type="button" title="Excluir produto (segure 8s para confirmar)" hidden>
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+     <span>Excluir produto</span>
     </button>
    </div>
   </div>
@@ -1862,22 +1905,38 @@ html[data-theme="light"] .action-guard-slider{background:#f1f5f9}
 
 <div id="actionGuardModal" class="update-modal action-guard-modal" role="dialog" aria-modal="true" aria-labelledby="actionGuardTitle">
  <div id="actionGuardPanel" class="update-panel action-guard-panel">
+  <button id="actionGuardCloseX" class="action-guard-close" type="button" aria-label="Fechar janela">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
   <div class="action-guard-head">
-   <span id="actionGuardIcon" class="action-guard-icon" aria-hidden="true">🏆</span>
+   <span id="actionGuardIcon" class="action-guard-icon" aria-hidden="true"></span>
    <div>
     <h2 id="actionGuardTitle">Confirmar ação</h2>
-    <p id="actionGuardDesc">Arraste a barra abaixo para confirmar sem risco de toque acidental.</p>
+    <p id="actionGuardDesc">Revise os dados abaixo antes de continuar.</p>
    </div>
   </div>
   <div id="actionGuardSummary" class="action-guard-summary"></div>
-  <button id="actionGuardVerifyInstead" class="action-guard-detour" type="button">✓ Só conferi na gôndola — Marcar como averiguado</button>
-  <div id="actionGuardCountdown" class="action-guard-countdown" role="status" aria-live="polite" hidden>⏳ Aguarde 3s para liberar...</div>
+  <button id="actionGuardVerifyInstead" class="action-guard-detour" type="button">
+   <span class="action-guard-detour-lead">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span>Só conferiu na gôndola?</span>
+   </span>
+   <span class="action-guard-detour-cta">Marcar averiguado</span>
+  </button>
+  <div id="actionGuardCountdown" class="action-guard-countdown" role="status" aria-live="polite" hidden>Aguarde...</div>
+  <div id="actionGuardHoldWrap" class="action-guard-hold-wrap" hidden>
+   <button id="actionGuardHoldBtn" class="action-guard-hold-btn" type="button" hidden aria-label="Segure por 8 segundos para excluir o produto definitivamente">
+    <span id="actionGuardHoldFill" class="action-guard-hold-fill" aria-hidden="true"></span>
+    <span id="actionGuardHoldLabel" class="action-guard-hold-label">Segurar 8s para excluir</span>
+   </button>
+   <p id="actionGuardHoldHint" class="action-guard-hold-hint" role="status" aria-live="polite" hidden>Pressione e segure sem soltar. Se soltar antes, a contagem recomeça.</p>
+  </div>
   <div id="actionGuardSlider" class="action-guard-slider" role="group" aria-label="Arraste até o fim para confirmar">
    <div id="actionGuardSliderFill" class="action-guard-slider-fill"></div>
-   <span id="actionGuardSliderLabel" class="action-guard-slider-label">Arraste até o fim para confirmar →</span>
-   <button id="actionGuardSliderThumb" class="action-guard-slider-thumb" type="button" aria-label="Arraste para confirmar">➜</button>
+   <span id="actionGuardSliderLabel" class="action-guard-slider-label">Arraste até o fim para confirmar</span>
+   <button id="actionGuardSliderThumb" class="action-guard-slider-thumb" type="button" aria-label="Arraste para confirmar">→</button>
   </div>
-  <button id="actionGuardCancel" class="btn2 action-guard-cancel" type="button">Voltar sem alterar</button>
+  <button id="actionGuardCancel" class="action-guard-cancel" type="button">Voltar</button>
  </div>
 </div>
 
@@ -2313,6 +2372,8 @@ const els = {
  sidebarPinToggle: document.getElementById('sidebarPinToggle'),
  sidebarChecklistTab: document.getElementById('sidebarChecklistTab'),
  sidebarChecklistBadge: document.getElementById('sidebarChecklistBadge'),
+ headerUrgentFilterBtn: document.getElementById('headerUrgentFilterBtn'),
+ headerUrgentBadge: document.getElementById('headerUrgentBadge'),
  headerChecklistBtn: document.getElementById('headerChecklistBtn'),
  headerChecklistBadge: document.getElementById('headerChecklistBadge'),
  desktopQuickInspector: document.getElementById('desktopQuickInspector'),
@@ -2328,6 +2389,7 @@ const els = {
  inspectorDaysRemaining: document.getElementById('inspectorDaysRemaining'),
  inspectorEditBtn: document.getElementById('inspectorEditBtn'),
  inspectorDetailBtn: document.getElementById('inspectorDetailBtn'),
+ inspectorDeleteBtn: document.getElementById('inspectorDeleteBtn'),
  grid: document.getElementById('grid'),
  result: document.getElementById('result'),
  chips: document.querySelectorAll('.chip'),
@@ -2614,6 +2676,10 @@ newUserEmail: document.getElementById('newUserEmail'),
  actionGuardSummary: document.getElementById('actionGuardSummary'),
  actionGuardVerifyInstead: document.getElementById('actionGuardVerifyInstead'),
  actionGuardCountdown: document.getElementById('actionGuardCountdown'),
+ actionGuardHoldBtn: document.getElementById('actionGuardHoldBtn'),
+ actionGuardHoldFill: document.getElementById('actionGuardHoldFill'),
+ actionGuardHoldLabel: document.getElementById('actionGuardHoldLabel'),
+ actionGuardHoldHint: document.getElementById('actionGuardHoldHint'),
  actionGuardSlider: document.getElementById('actionGuardSlider'),
  actionGuardSliderFill: document.getElementById('actionGuardSliderFill'),
  actionGuardSliderLabel: document.getElementById('actionGuardSliderLabel'),
@@ -4271,6 +4337,98 @@ function buildDashboardStatsDelta(beforeStats, afterStats) {
  };
 }
 
+function computeUrgentExpiryCount() {
+ const selectedStore = els.storeFilter?.value || "";
+ const selectedSupplier = els.supplierFilter?.value?.trim().toLowerCase() || "";
+ const scoped = (Array.isArray(products) ? products : []).filter((product) => {
+  if (!product || product.completedAt) return false;
+  if (selectedStore && product.store !== selectedStore) return false;
+  if (selectedSupplier && !productHasSupplier(product, selectedSupplier)) return false;
+  return true;
+ });
+ const expiredInList = scoped.filter((product) => remaining(product.expiry) < 0).length;
+ const todayCount = dashboardStats
+  ? Math.max(0, Number(dashboardStats.today || 0))
+  : scoped.filter((product) => remaining(product.expiry) === 0).length;
+ return expiredInList + todayCount;
+}
+
+const urgentBadgePulseTimers = new WeakMap();
+
+function triggerUrgentBadgePulse(badge) {
+ if (!badge) return;
+ if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  badge.classList.remove("is-pulsing");
+  return;
+ }
+ const existingTimer = urgentBadgePulseTimers.get(badge);
+ if (existingTimer) {
+  clearTimeout(existingTimer);
+  urgentBadgePulseTimers.delete(badge);
+ }
+ badge.classList.remove("is-pulsing");
+ void badge.offsetWidth;
+ badge.classList.add("is-pulsing");
+ const cleanup = () => {
+  badge.classList.remove("is-pulsing");
+  const activeTimer = urgentBadgePulseTimers.get(badge);
+  if (activeTimer) {
+   clearTimeout(activeTimer);
+   urgentBadgePulseTimers.delete(badge);
+  }
+ };
+ badge.addEventListener("animationend", cleanup, { once: true });
+ urgentBadgePulseTimers.set(badge, setTimeout(cleanup, 1650));
+}
+
+function applyUrgentBadgeCount(badge, nextCount, options = {}) {
+ if (!badge) return false;
+ const safeCount = Math.max(0, Number(nextCount) || 0);
+ const hydrated = options.hydrated !== undefined
+  ? Boolean(options.hydrated)
+  : (Boolean(dashboardStats) || (Array.isArray(products) && products.length > 0));
+ const prevRaw = badge.dataset.lastCount;
+ const hasPrev = prevRaw !== undefined && prevRaw !== "";
+ const prevCount = hasPrev ? Number(prevRaw) : null;
+
+ badge.textContent = safeCount > 99 ? "99+" : String(safeCount);
+ badge.hidden = safeCount <= 0;
+
+ if (!hydrated) {
+  return false;
+ }
+
+ badge.dataset.lastCount = String(safeCount);
+ if (hasPrev && Number.isFinite(prevCount) && safeCount > prevCount && safeCount > 0) {
+  triggerUrgentBadgePulse(badge);
+  return true;
+ }
+ return false;
+}
+window.applyUrgentBadgeCount = applyUrgentBadgeCount;
+
+function syncHeaderUrgentFilterUI() {
+ const urgentCount = computeUrgentExpiryCount();
+ const isUrgentActive = activeFilters.expiryRange === "expired_today" && activeFilters.checkStatus !== "completed";
+ const hydrated = Boolean(dashboardStats) || (Array.isArray(products) && products.length > 0);
+ const updateBtn = (btn, badge) => {
+  if (btn) {
+   btn.classList.toggle("is-active", isUrgentActive);
+   btn.classList.toggle("has-urgent", urgentCount > 0);
+   btn.setAttribute("aria-pressed", isUrgentActive ? "true" : "false");
+  }
+  if (badge) {
+   applyUrgentBadgeCount(badge, urgentCount, { hydrated });
+  }
+ };
+ updateBtn(els.headerUrgentFilterBtn, els.headerUrgentBadge);
+ updateBtn(
+  document.getElementById("androidHeaderUrgentBtn"),
+  document.getElementById("androidHeaderUrgentBadge")
+ );
+}
+window.syncHeaderUrgentFilterUI = syncHeaderUrgentFilterUI;
+
 function renderDashboardStats() {
  if (!dashboardStats) return false;
  setDashboardCounter(els.sProducts, dashboardStats.products, dashboardStatsDelta?.products || 0);
@@ -4279,6 +4437,7 @@ function renderDashboardStats() {
  setDashboardCounter(els.s7, dashboardStats.seven, dashboardStatsDelta?.seven || 0);
  setDashboardCounter(els.sOffer, dashboardStats.offer, dashboardStatsDelta?.offer || 0);
  dashboardStatsDelta = null;
+ syncHeaderUrgentFilterUI();
  return true;
 }
 
@@ -4714,23 +4873,49 @@ function handleValidityProductsRealtime(payload) {
  }
 }
 
+let realtimeReconnectAttempt = 0;
+let realtimeReconnectTimer = null;
+
 function startValidityProductsRealtime() {
- if (validityProductsRealtimeChannel || !window.skaleeDb?.subscribeValidityProducts) return;
- validityProductsRealtimeChannel = window.skaleeDb.subscribeValidityProducts(handleValidityProductsRealtime, (status, error) => {
+ if (validityProductsRealtimeChannel || !window.skaleeDb?.subscribeValidityProducts || !appAuthenticated) return;
+ if (realtimeReconnectTimer) {
+  clearTimeout(realtimeReconnectTimer);
+  realtimeReconnectTimer = null;
+ }
+ const pendingChannel = window.skaleeDb.subscribeValidityProducts(handleValidityProductsRealtime, (status, error) => {
   realtimeStats.status = status;
-  if (status === "SUBSCRIBED") console.debug("[REALTIME] CONNECTED");
+  if (status === "SUBSCRIBED") {
+   realtimeReconnectAttempt = 0;
+   console.debug("[REALTIME] CONNECTED");
+   return;
+  }
   if (status === "CLOSED") console.debug("[REALTIME] CHANNEL CLOSED");
   if (error) console.debug("[REALTIME]", status, error);
   if ((status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") && appAuthenticated) {
-   validityProductsRealtimeChannel = null;
-   setTimeout(() => {
+   if (validityProductsRealtimeChannel === pendingChannel) {
+    validityProductsRealtimeChannel = null;
+   }
+   if (typeof window.skaleeDb?.unsubscribeRealtimeChannel === "function") {
+    void window.skaleeDb.unsubscribeRealtimeChannel(pendingChannel).catch?.(() => {});
+   }
+   if (realtimeReconnectTimer) return;
+   const delayMs = Math.min(30000, 1500 * Math.pow(2, realtimeReconnectAttempt));
+   realtimeReconnectAttempt = Math.min(realtimeReconnectAttempt + 1, 5);
+   realtimeReconnectTimer = setTimeout(async () => {
+    realtimeReconnectTimer = null;
+    if (!appAuthenticated || document.hidden || validityProductsRealtimeChannel || navigator.onLine === false) return;
+    if (typeof window.skaleeDb?.ensureFreshSession === "function") {
+     const fresh = await window.skaleeDb.ensureFreshSession({ allowOfflineFallback: true, notifyOnExpired: false });
+     if (!fresh?.user) return;
+    }
     if (!appAuthenticated || document.hidden || validityProductsRealtimeChannel) return;
     realtimeStats.reconnects += 1;
     console.debug("[REALTIME] RECONNECT");
     startValidityProductsRealtime();
-   }, 1500);
+   }, delayMs);
   }
  });
+ validityProductsRealtimeChannel = pendingChannel;
 }
 
 function restartValidityProductsRealtime() {
@@ -4743,6 +4928,11 @@ function restartValidityProductsRealtime() {
 }
 
 function stopValidityProductsRealtime() {
+ if (realtimeReconnectTimer) {
+  clearTimeout(realtimeReconnectTimer);
+  realtimeReconnectTimer = null;
+ }
+ realtimeReconnectAttempt = 0;
  const channel = validityProductsRealtimeChannel;
  validityProductsRealtimeChannel = null;
  if (channel && typeof window.skaleeDb?.unsubscribeRealtimeChannel === "function") {
@@ -4750,7 +4940,12 @@ function stopValidityProductsRealtime() {
  }
 }
 
-function syncDashboardAfterAppResume(reason = "resume") {
+async function syncDashboardAfterAppResume(reason = "resume") {
+ if (!appAuthenticated || document.hidden) return;
+ if (typeof window.skaleeDb?.ensureFreshSession === "function" && navigator.onLine !== false) {
+  const fresh = await window.skaleeDb.ensureFreshSession({ allowOfflineFallback: true, notifyOnExpired: true });
+  if (!fresh?.user) return;
+ }
  if (!appAuthenticated || document.hidden) return;
  realtimeStats.fallbackRefreshes += 1;
  console.debug("[REALTIME] RECONNECT", reason);
@@ -5090,6 +5285,7 @@ async function carregarOpcoesPermitidas() {
    popularFornecedoresPermitidos(suppliers);
   }
  } catch (error) {
+  if (window.skaleeDb?.isSessionExpiredError?.(error) || !appAuthenticated) return;
   console.error("Não foi possível carregar lojas/fornecedores permitidos.", error);
  }
 }
@@ -5220,6 +5416,7 @@ async function carregarFotosProdutosOnline(productIds) {
   aplicarFotosCarregadas(photoById);
  } catch (error) {
   ids.forEach((id) => requestedProductPhotoIds.delete(String(id)));
+  if (window.skaleeDb?.isSessionExpiredError?.(error) || !appAuthenticated) return;
   console.error("Não foi possível carregar as fotos dos produtos.", error);
  }
 }
@@ -8561,6 +8758,7 @@ function render() {
   setDashboardCounter(els.s7, dashboardProducts.filter((product) => remaining(product.expiry) >= 0 && remaining(product.expiry) <= 7).length);
   setDashboardCounter(els.sOffer, dashboardProducts.filter((product) => product.offer).length);
  }
+ syncHeaderUrgentFilterUI();
 
  const query = els.search.value.trim().toLowerCase();
  const isCompletedView = activeFilters.checkStatus === "completed";
@@ -8992,6 +9190,7 @@ function syncFilterUI() {
   card.classList.toggle("is-active", Boolean(active));
   card.setAttribute("aria-pressed", active ? "true" : "false");
  });
+ syncHeaderUrgentFilterUI();
 }
 
 function toggleFilterChip(filterKey) {
@@ -9063,6 +9262,23 @@ bindKpiCardAction(els.sToday, () => toggleFilterChip("today"));
 bindKpiCardAction(els.s7, () => toggleFilterChip("7"));
 bindKpiCardAction(els.sOffer, () => toggleFilterChip("offer"));
 bindKpiCardAction(els.sProducts, () => resetActiveFilters());
+
+els.headerUrgentFilterBtn?.addEventListener("click", () => {
+ const productsPage = document.getElementById("products");
+ const isOnProducts = Boolean(productsPage?.classList.contains("active"));
+ if (isOnProducts && activeFilters.expiryRange === "expired_today" && activeFilters.checkStatus !== "completed") {
+  toggleFilterChip("expired_today");
+  return;
+ }
+ activeFilters.expiryRange = "expired_today";
+ if (activeFilters.checkStatus === "completed") activeFilters.checkStatus = null;
+ if (!isOnProducts) {
+  document.querySelector('nav.main-nav .tab[data-page="products"]')?.click();
+ }
+ syncFilterUI();
+ scheduleProductQueryReload(0);
+ render();
+});
 
 syncFilterUI();
 
@@ -9368,6 +9584,11 @@ function syncUpdateVerifyBoxUI(product) {
  }
 }
 
+function canDeleteProduct(product) {
+ if (!product || isViewer) return false;
+ return Boolean(isSkaleeAdmin || product.canDelete);
+}
+
 function openUpdateModalForProduct(product) {
  if (!product || product.completedAt) return;
  updatingProductId = product.id;
@@ -9379,7 +9600,7 @@ function openUpdateModalForProduct(product) {
 
  els.updateProductName.textContent = `${product.name} · ${product.store} · validade ${new Date(product.expiry + "T00:00:00").toLocaleDateString("pt-BR")}`;
  els.updateQty.value = product.qty;
- els.deleteProduct.hidden = !product.canDelete;
+ els.deleteProduct.hidden = !canDeleteProduct(product);
  syncUpdateVerifyBoxUI(product);
  els.updateUrlPanel.hidden = true;
  els.updateUrlInput.value = "";
@@ -9592,6 +9813,7 @@ function openProductDetailModal(product, sourceCard) {
    <nav class="detail-pagination" aria-label="Selecionar painel">${['Visão geral e validade','Logística e estoque SG','Estatísticas e desempenho'].map((title, i) => `<button type="button" class="detail-dot" aria-label="${title}" aria-current="${i === 0}"></button>`).join('')}</nav>
    <div class="detail-actions">
     <button id="closeDetailAction" class="btn2" type="button">Fechar</button>
+    ${canDeleteProduct(product) ? `<button class="detail-delete-btn" type="button" data-product-id="${escapeHtml(product.id)}" title="Excluir produto (segure 8s para confirmar)">🗑️ Excluir</button>` : ''}
     ${isCompleted
      ? (isViewer ? '' : `<button class="btn register-next-date-from-detail" type="button" data-product-id="${escapeHtml(product.id)}">${iconPlus}<span>Cadastrar nova data</span></button>`)
      : (isViewer ? '' : `<button class="detail-verify-btn${isVerified ? ' is-verified' : ''}" type="button" data-product-id="${escapeHtml(product.id)}">${isVerified ? '✓ Averiguado' : '✓ Averiguar'}</button><button class="btn update-from-detail" type="button" data-product-id="${escapeHtml(product.id)}"${updating ? ' disabled' : ''}>${updating ? 'Atualizando...' : '✎ Atualizar'}</button>`)}
@@ -9981,6 +10203,9 @@ function selectProductForInspector(product, card, shouldFocus = false) {
  if (els.inspectorEditBtn) {
   els.inspectorEditBtn.hidden = Boolean(product.completedAt) || isViewer;
  }
+ if (els.inspectorDeleteBtn) {
+  els.inspectorDeleteBtn.hidden = !canDeleteProduct(product);
+ }
 
  if (els.inspectorPhoto) {
   const normId = String(product.id || "");
@@ -10122,6 +10347,12 @@ els.inspectorEditBtn?.addEventListener('click', () => {
 els.inspectorDetailBtn?.addEventListener('click', () => {
  if (currentSelectedProduct) {
   openProductDetailModal(currentSelectedProduct, currentSelectedCard);
+ }
+});
+
+els.inspectorDeleteBtn?.addEventListener('click', () => {
+ if (canDeleteProduct(currentSelectedProduct)) {
+  openActionGuardModal("delete", currentSelectedProduct);
  }
 });
 
@@ -10301,6 +10532,14 @@ if (els.productDetailModal) {
      void buscarProdutoPorCodigo(lookupCode);
     }
     showToast(`Informe a nova validade para ${product.name}.`, "info", "📅");
+   }
+   return;
+  }
+  const deleteBtn = event.target.closest(".detail-delete-btn");
+  if (deleteBtn) {
+   const product = findProductByIdAny(deleteBtn.dataset.productId);
+   if (canDeleteProduct(product)) {
+    openActionGuardModal("delete", product);
    }
    return;
   }
@@ -10610,6 +10849,8 @@ els.toggleVerifyProduct?.addEventListener("click", async () => {
  }
 });
 
+const DELETE_HOLD_DURATION_MS = 8000;
+
 let actionGuardState = {
  mode: null,
  product: null,
@@ -10621,6 +10862,12 @@ let actionGuardState = {
  startX: 0,
  maxTravel: 0,
  currentX: 0,
+ holding: false,
+ holdPointerId: null,
+ holdPointerType: null,
+ holdKeyboard: false,
+ holdStartTime: 0,
+ holdRafId: null,
  executing: false
 };
 
@@ -10633,11 +10880,56 @@ function resetActionGuardSliderPosition() {
  if (els.actionGuardSliderFill) els.actionGuardSliderFill.style.width = "0%";
 }
 
+const ACTION_GUARD_TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+const ACTION_GUARD_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+const ACTION_GUARD_ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+
+function setActionGuardHoldLabel(text, withIcon = true) {
+ if (!els.actionGuardHoldLabel) return;
+ els.actionGuardHoldLabel.innerHTML = withIcon
+  ? `${ACTION_GUARD_TRASH_SVG}<span>${escapeHtml(text)}</span>`
+  : `<span>${escapeHtml(text)}</span>`;
+}
+
+function stopActionGuardHold(options = {}) {
+ const wasHolding = actionGuardState.holding;
+ if (actionGuardState.holdRafId) {
+  cancelAnimationFrame(actionGuardState.holdRafId);
+  actionGuardState.holdRafId = null;
+ }
+ if (actionGuardState.holdPointerId !== null && els.actionGuardHoldBtn?.hasPointerCapture?.(actionGuardState.holdPointerId)) {
+  try { els.actionGuardHoldBtn.releasePointerCapture(actionGuardState.holdPointerId); } catch {}
+ }
+ actionGuardState.holding = false;
+ actionGuardState.holdPointerId = null;
+ actionGuardState.holdPointerType = null;
+ actionGuardState.holdKeyboard = false;
+ actionGuardState.holdStartTime = 0;
+ els.actionGuardHoldBtn?.classList.remove("is-holding");
+ if (!options.keepConfirmed) {
+  els.actionGuardHoldBtn?.classList.remove("is-confirmed");
+  if (els.actionGuardHoldFill) els.actionGuardHoldFill.style.transform = "scaleX(0)";
+ }
+ if (!actionGuardState.executing && actionGuardState.mode === "delete") {
+  setActionGuardHoldLabel("Segurar 8s para excluir", true);
+  if (els.actionGuardHoldHint) {
+   if (options.earlyRelease && wasHolding) {
+    els.actionGuardHoldHint.textContent = "Você soltou antes do fim — segure novamente por 8 segundos.";
+    els.actionGuardHoldHint.classList.add("is-warn");
+   } else {
+    els.actionGuardHoldHint.textContent = "Pressione e segure sem soltar. Se soltar antes, a contagem recomeça.";
+    els.actionGuardHoldHint.classList.remove("is-warn");
+   }
+  }
+ }
+}
+
 function closeActionGuardModal() {
  if (actionGuardState.countdownTimer) {
   clearInterval(actionGuardState.countdownTimer);
   actionGuardState.countdownTimer = null;
  }
+ stopActionGuardHold();
  actionGuardState.mode = null;
  actionGuardState.product = null;
  actionGuardState.locked = false;
@@ -10647,24 +10939,41 @@ function closeActionGuardModal() {
 }
 
 function updateActionGuardLockUI() {
+ const isDelete = actionGuardState.mode === "delete";
  const isLocked = actionGuardState.locked || actionGuardState.executing;
+ const holdWrap = document.getElementById("actionGuardHoldWrap");
+ if (holdWrap) holdWrap.hidden = !isDelete;
+ if (els.actionGuardSlider) els.actionGuardSlider.hidden = isDelete;
+ if (els.actionGuardHoldBtn) {
+  els.actionGuardHoldBtn.hidden = !isDelete;
+  els.actionGuardHoldBtn.disabled = actionGuardState.executing;
+ }
+ if (els.actionGuardHoldHint) {
+  els.actionGuardHoldHint.hidden = !isDelete;
+ }
  els.actionGuardSlider?.classList.toggle("is-locked", isLocked);
  if (els.actionGuardSliderThumb) els.actionGuardSliderThumb.disabled = isLocked;
  if (els.actionGuardCountdown) {
-  els.actionGuardCountdown.hidden = !actionGuardState.locked;
-  if (actionGuardState.locked) {
-   els.actionGuardCountdown.textContent = `⏳ Aguarde ${actionGuardState.remainingSeconds}s para liberar a barra...`;
+  els.actionGuardCountdown.hidden = isDelete || !actionGuardState.locked;
+  if (!isDelete && actionGuardState.locked) {
+   els.actionGuardCountdown.textContent = `Aguarde ${actionGuardState.remainingSeconds}s para liberar...`;
   }
+ }
+ if (isDelete && els.actionGuardHoldLabel && !actionGuardState.holding) {
+  setActionGuardHoldLabel(
+   actionGuardState.executing ? "Excluindo produto..." : "Segurar 8s para excluir",
+   !actionGuardState.executing
+  );
  }
  if (els.actionGuardSliderLabel) {
   if (actionGuardState.executing) {
    els.actionGuardSliderLabel.textContent = actionGuardState.mode === "delete" ? "Excluindo produto..." : "Concluindo produto...";
   } else if (actionGuardState.locked) {
-   els.actionGuardSliderLabel.textContent = `Bloqueado (${actionGuardState.remainingSeconds}s)...`;
+   els.actionGuardSliderLabel.textContent = `Aguarde (${actionGuardState.remainingSeconds}s)...`;
   } else {
    els.actionGuardSliderLabel.textContent = actionGuardState.mode === "delete"
-    ? "Arraste até o fim para excluir 🗑️"
-    : "Arraste até o fim para concluir 🏆";
+    ? "Arraste até o fim para excluir"
+    : "Arraste até o fim para confirmar";
   }
  }
 }
@@ -10679,46 +10988,88 @@ function openActionGuardModal(mode, product) {
  const isDelete = mode === "delete";
  const expiryStr = new Date(product.expiry + "T00:00:00").toLocaleDateString("pt-BR");
  els.actionGuardPanel?.classList.toggle("mode-delete", isDelete);
- if (els.actionGuardIcon) els.actionGuardIcon.textContent = isDelete ? "⚠️" : "🏆";
+ if (els.actionGuardIcon) {
+  els.actionGuardIcon.innerHTML = isDelete ? ACTION_GUARD_TRASH_SVG : ACTION_GUARD_CHECK_SVG;
+ }
  if (els.actionGuardTitle) {
-  els.actionGuardTitle.textContent = isDelete ? "Excluir produto definitivamente?" : "Marcar que vendeu tudo?";
+  els.actionGuardTitle.textContent = isDelete ? "Remover este produto?" : "Confirmar que vendeu tudo?";
  }
  if (els.actionGuardDesc) {
   els.actionGuardDesc.textContent = isDelete
-   ? "Excluir apaga o produto e todo o histórico dele. Só use em caso de erro de cadastro."
-   : "Ele vai para Concluídos 🏆 com a história salva. Se ainda há unidades e você só conferiu, marque como averiguado.";
+   ? "Isso apaga o registro e o histórico de validade dele. Use apenas se não quiser mais acompanhar este lote."
+   : "O item vai para Concluídos com o histórico preservado. Se ainda há unidades na loja, marque apenas como averiguado.";
  }
  if (els.actionGuardSummary) {
-  els.actionGuardSummary.innerHTML = `<strong>${escapeHtml(product.name)}</strong><br>${escapeHtml(product.store || "Sem loja")} · ${product.qty} un. · Validade ${escapeHtml(expiryStr)}`;
+  const normId = String(product.id || "");
+  const registered = typeof resolvedProductPhotoState !== "undefined" ? resolvedProductPhotoState.get(normId) : null;
+  let thumbUrl = (registered && String(registered.photoPath || "").trim() === String(product.photoPath || "").trim())
+   ? (registered.photo || product.photo || "")
+   : (product.photo || "");
+  if (thumbUrl && typeof window.skaleeIsSignedPhotoUrlExpired === "function" && window.skaleeIsSignedPhotoUrlExpired(thumbUrl)) {
+   thumbUrl = "";
+  }
+  const thumbMarkup = thumbUrl
+   ? `<div class="action-guard-summary-thumb"><img src="${escapeHtml(thumbUrl)}" alt="" onerror="this.parentElement.remove()"></div>`
+   : "";
+  els.actionGuardSummary.innerHTML = `${thumbMarkup}<div class="action-guard-summary-copy"><strong>${escapeHtml(product.name)}</strong><span>${escapeHtml(product.store || "Sem loja")} · ${product.qty} un. · Validade ${escapeHtml(expiryStr)}</span></div>`;
  }
  if (els.actionGuardVerifyInstead) {
-  els.actionGuardVerifyInstead.hidden = isProductVerified(product);
+  els.actionGuardVerifyInstead.hidden = Boolean(product.completedAt) || isProductVerified(product);
  }
  if (els.actionGuardSliderThumb) {
-  els.actionGuardSliderThumb.textContent = isDelete ? "🗑️" : "🏆";
+  els.actionGuardSliderThumb.innerHTML = ACTION_GUARD_ARROW_SVG;
  }
 
- if (isDelete) {
-  actionGuardState.locked = true;
-  actionGuardState.remainingSeconds = 3;
-  actionGuardState.countdownTimer = setInterval(() => {
-   actionGuardState.remainingSeconds -= 1;
-   if (actionGuardState.remainingSeconds <= 0) {
-    clearInterval(actionGuardState.countdownTimer);
-    actionGuardState.countdownTimer = null;
-    actionGuardState.locked = false;
-    actionGuardState.remainingSeconds = 0;
-   }
-   updateActionGuardLockUI();
-  }, 1000);
- } else {
-  actionGuardState.locked = false;
-  actionGuardState.remainingSeconds = 0;
- }
+ actionGuardState.locked = false;
+ actionGuardState.remainingSeconds = 0;
 
  resetActionGuardSliderPosition();
+ stopActionGuardHold();
  updateActionGuardLockUI();
  els.actionGuardModal.classList.add("show");
+}
+
+function startActionGuardHold(source = {}) {
+ if (actionGuardState.mode !== "delete" || actionGuardState.executing || actionGuardState.holding) return;
+ if (!els.actionGuardModal?.classList.contains("show")) return;
+ actionGuardState.holding = true;
+ actionGuardState.holdPointerId = source.pointerId ?? null;
+ actionGuardState.holdPointerType = source.pointerType || null;
+ actionGuardState.holdKeyboard = Boolean(source.keyboard);
+ actionGuardState.holdStartTime = performance.now();
+ els.actionGuardHoldBtn?.classList.remove("is-confirmed");
+ els.actionGuardHoldBtn?.classList.add("is-holding");
+ if (els.actionGuardHoldHint) {
+  els.actionGuardHoldHint.textContent = "Continue segurando até completar...";
+  els.actionGuardHoldHint.classList.remove("is-warn");
+ }
+
+ const tick = (now) => {
+  if (!actionGuardState.holding || actionGuardState.executing || !els.actionGuardModal?.classList.contains("show")) {
+   if (actionGuardState.holding && !actionGuardState.executing) stopActionGuardHold();
+   return;
+  }
+  const elapsed = Math.max(0, now - actionGuardState.holdStartTime);
+  const progress = Math.min(1, elapsed / DELETE_HOLD_DURATION_MS);
+  const remainingSec = Math.max(0, (DELETE_HOLD_DURATION_MS - elapsed) / 1000);
+  if (els.actionGuardHoldFill) {
+   els.actionGuardHoldFill.style.transform = `scaleX(${progress.toFixed(4)})`;
+  }
+  setActionGuardHoldLabel(`Mantenha pressionado · ${remainingSec.toFixed(1).replace(".", ",")}s`, false);
+  if (elapsed >= DELETE_HOLD_DURATION_MS) {
+   stopActionGuardHold({ keepConfirmed: true });
+   els.actionGuardHoldBtn?.classList.add("is-confirmed");
+   if (els.actionGuardHoldFill) els.actionGuardHoldFill.style.transform = "scaleX(1)";
+   if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    try { navigator.vibrate(40); } catch {}
+   }
+   void executeConfirmedGuardedAction();
+   return;
+  }
+  actionGuardState.holdRafId = requestAnimationFrame(tick);
+ };
+
+ actionGuardState.holdRafId = requestAnimationFrame(tick);
 }
 
 async function executeConfirmedGuardedAction() {
@@ -10752,14 +11103,21 @@ async function executeConfirmedGuardedAction() {
    celebrarMissaoCumprida();
   } else if (mode === "delete") {
    await window.skaleeDb.deleteProduct(product.id);
-   applyDashboardStatsDelta(product, null);
+   if (!product.completedAt) {
+    applyDashboardStatsDelta(product, null);
+   }
    removeReportProduct(product.id);
-   products = products.filter((item) => item.id !== product.id);
+   products = products.filter((item) => String(item.id) !== String(product.id));
+   completedProducts = completedProducts.filter((item) => String(item.id) !== String(product.id));
+   if (currentSelectedProduct && String(currentSelectedProduct.id) === String(product.id)) {
+    deselectQuickInspectorProduct();
+   }
    if (window.skaleeLocalStore?.removeProductFromFeedCache) {
     void window.skaleeLocalStore.removeProductFromFeedCache(product.id);
    }
    closeActionGuardModal();
    closeUpdateModal();
+   closeProductDetailModal();
    render();
    showToast(`${product.name} excluído definitivamente.`, "info", "🗑️");
   }
@@ -10767,9 +11125,12 @@ async function executeConfirmedGuardedAction() {
   console.error(`Falha ao ${mode === "delete" ? "excluir" : "concluir"} produto.`, error);
   actionGuardState.executing = false;
   resetActionGuardSliderPosition();
+  stopActionGuardHold();
   updateActionGuardLockUI();
   els.updateError.textContent = mode === "delete"
-   ? "Não foi possível excluir. Verifique sua conexão e tente novamente."
+   ? (error?.code === "RLS_DELETE_DENIED"
+      ? error.message
+      : "Não foi possível excluir. Verifique sua conexão e tente novamente.")
    : "Não foi possível concluir. Verifique sua conexão e tente novamente.";
   showToast(els.updateError.textContent, "error", "!");
  } finally {
@@ -10778,6 +11139,9 @@ async function executeConfirmedGuardedAction() {
 }
 
 els.actionGuardCancel?.addEventListener("click", closeActionGuardModal);
+document.getElementById("actionGuardCloseX")?.addEventListener("click", () => {
+ if (!actionGuardState.executing) closeActionGuardModal();
+});
 els.actionGuardModal?.addEventListener("click", (event) => {
  if (event.target === els.actionGuardModal && !actionGuardState.executing) closeActionGuardModal();
 });
@@ -10788,6 +11152,102 @@ els.actionGuardVerifyInstead?.addEventListener("click", async () => {
  const updated = await toggleProductVerificationState(product, true);
  if (updated) syncUpdateVerifyBoxUI(updated);
  closeUpdateModal();
+});
+
+els.actionGuardHoldBtn?.addEventListener("contextmenu", (event) => {
+ event.preventDefault();
+});
+
+els.actionGuardHoldBtn?.addEventListener("pointerdown", (event) => {
+ if (actionGuardState.mode !== "delete" || actionGuardState.executing) return;
+ if (event.pointerType === "mouse" && event.button !== 0) return;
+ event.preventDefault();
+ try { els.actionGuardHoldBtn.setPointerCapture?.(event.pointerId); } catch {}
+ startActionGuardHold({ pointerId: event.pointerId, pointerType: event.pointerType || "mouse" });
+});
+
+const cancelActionGuardPointerHold = (event) => {
+ if (!actionGuardState.holding || actionGuardState.holdKeyboard) return;
+ if (event && actionGuardState.holdPointerId !== null && event.pointerId !== undefined && event.pointerId !== actionGuardState.holdPointerId) {
+  return;
+ }
+ stopActionGuardHold({ earlyRelease: true });
+};
+
+els.actionGuardHoldBtn?.addEventListener("pointermove", (event) => {
+ if (!actionGuardState.holding || actionGuardState.holdKeyboard) return;
+ if (actionGuardState.holdPointerId !== null && event.pointerId !== actionGuardState.holdPointerId) return;
+ if (event.pointerType === "mouse" && (event.buttons & 1) === 0) {
+  stopActionGuardHold({ earlyRelease: true });
+  return;
+ }
+ const rect = els.actionGuardHoldBtn.getBoundingClientRect();
+ const pad = 16;
+ if (
+  event.clientX < rect.left - pad ||
+  event.clientX > rect.right + pad ||
+  event.clientY < rect.top - pad ||
+  event.clientY > rect.bottom + pad
+ ) {
+  stopActionGuardHold({ earlyRelease: true });
+ }
+});
+
+els.actionGuardHoldBtn?.addEventListener("pointerup", cancelActionGuardPointerHold);
+els.actionGuardHoldBtn?.addEventListener("pointercancel", cancelActionGuardPointerHold);
+els.actionGuardHoldBtn?.addEventListener("lostpointercapture", cancelActionGuardPointerHold);
+
+window.addEventListener("pointerup", cancelActionGuardPointerHold, true);
+window.addEventListener("pointercancel", cancelActionGuardPointerHold, true);
+window.addEventListener("mouseup", () => {
+ if (actionGuardState.holding && !actionGuardState.holdKeyboard) {
+  stopActionGuardHold({ earlyRelease: true });
+ }
+}, true);
+window.addEventListener("touchend", (event) => {
+ if (actionGuardState.holding && !actionGuardState.holdKeyboard && (!event.touches || event.touches.length === 0)) {
+  stopActionGuardHold({ earlyRelease: true });
+ }
+}, true);
+window.addEventListener("touchcancel", () => {
+ if (actionGuardState.holding && !actionGuardState.holdKeyboard) {
+  stopActionGuardHold({ earlyRelease: true });
+ }
+}, true);
+
+els.actionGuardHoldBtn?.addEventListener("keydown", (event) => {
+ if (actionGuardState.mode !== "delete" || actionGuardState.executing) return;
+ if (event.key === "Enter" || event.key === " ") {
+  event.preventDefault();
+  if (event.repeat) return;
+  startActionGuardHold({ keyboard: true });
+ }
+});
+
+els.actionGuardHoldBtn?.addEventListener("keyup", (event) => {
+ if (!actionGuardState.holding || !actionGuardState.holdKeyboard) return;
+ if (event.key === "Enter" || event.key === " ") {
+  event.preventDefault();
+  stopActionGuardHold({ earlyRelease: true });
+ }
+});
+
+els.actionGuardHoldBtn?.addEventListener("blur", () => {
+ if (actionGuardState.holding) {
+  stopActionGuardHold({ earlyRelease: true });
+ }
+});
+
+window.addEventListener("blur", () => {
+ if (actionGuardState.holding) {
+  stopActionGuardHold({ earlyRelease: true });
+ }
+});
+
+document.addEventListener("visibilitychange", () => {
+ if (document.hidden && actionGuardState.holding) {
+  stopActionGuardHold({ earlyRelease: true });
+ }
 });
 
 els.actionGuardSliderThumb?.addEventListener("pointerdown", (event) => {
@@ -10848,8 +11308,8 @@ els.completeProduct.addEventListener("click", () => {
 });
 
 els.deleteProduct.addEventListener("click", () => {
- const product = products.find((item) => item.id === updatingProductId);
- if (!product) return;
+ const product = findProductByIdAny(updatingProductId);
+ if (!canDeleteProduct(product)) return;
  openActionGuardModal("delete", product);
 });
 
@@ -11361,6 +11821,7 @@ async function carregarSituacaoCargasEstoque() {
    }).join("") : "<div>Nenhuma loja ativa disponível.</div>");
  } catch (error) {
   if (generation !== stockImportStatusGeneration || !isSkaleeAdmin) return;
+  if (window.skaleeDb?.isSessionExpiredError?.(error) || !appAuthenticated) return;
   els.stockImportStatus.innerHTML = `<span style="color:#e11d48">Não foi possível consultar as cargas do dia (${escapeHtml(error.message || "tabela de cargas indisponível")}). Altere a data ou confirme a aplicação da migration no Supabase.</span>`;
   console.error("Falha ao consultar cargas por loja.", error);
  }

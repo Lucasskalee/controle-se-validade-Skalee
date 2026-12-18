@@ -299,6 +299,13 @@ html.android-app[data-theme="skalee-i"] .android-header-icon-btn {
   -webkit-backdrop-filter: blur(12px) !important;
 }
 
+html.android-app[data-theme="skalee-i"] .android-header-urgent-btn.is-active,
+html[data-theme="skalee-i"] .header-urgent-button.is-active {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.24) 0%, rgba(16, 24, 46, 0.76) 100%) !important;
+  border-color: rgba(248, 113, 113, 0.60) !important;
+  color: #fecaca !important;
+}
+
 /* Superfície Contínua da Saudação */
 html[data-theme="skalee-i"] .android-home-greeting {
   background: var(--sk-i-glass-bg) !important;

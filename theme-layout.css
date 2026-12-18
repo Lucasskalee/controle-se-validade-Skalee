@@ -528,6 +528,109 @@ header {
   line-height: 1;
   box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
 }
+.header-urgent-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--sk-border-subtle, rgba(148, 163, 184, 0.22));
+  border-radius: 10px;
+  background: var(--sk-bg-surface, rgba(16, 25, 46, 0.65));
+  color: var(--sk-text-primary, #ffffff);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.header-urgent-button svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--sk-text-muted, #94a3b8);
+  transition: color 0.16s ease;
+}
+.header-urgent-button.has-urgent svg {
+  color: #f87171;
+}
+.header-urgent-button:hover {
+  background: var(--sk-bg-surface-hover, rgba(239, 68, 68, 0.12));
+  border-color: rgba(248, 113, 113, 0.44);
+  transform: translateY(-1px);
+}
+.header-urgent-button:focus-visible {
+  outline: 2px solid var(--sk-accent-blue, #0077ff);
+  outline-offset: 2px;
+}
+.header-urgent-button.is-active {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border-color: rgba(248, 113, 113, 0.56) !important;
+  color: #fecaca !important;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.20) !important;
+}
+.header-urgent-button.is-active svg {
+  color: #f87171 !important;
+}
+.header-urgent-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--sk-status-danger, #ef4444);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.header-urgent-badge.is-pulsing {
+  will-change: transform, box-shadow;
+  animation: skUrgentBadgePulse 0.72s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+@keyframes skUrgentBadgePulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65);
+  }
+  42% {
+    transform: scale(1.26);
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-urgent-badge.is-pulsing {
+    animation: none;
+    will-change: auto;
+  }
+}
+html[data-theme="light"]:not(.android-app) .header-urgent-button {
+  color: #0f172a;
+}
+html[data-theme="light"]:not(.android-app) .header-urgent-button.has-urgent svg {
+  color: #dc2626;
+}
+html[data-theme="light"]:not(.android-app) .header-urgent-button:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+html[data-theme="light"]:not(.android-app) .header-urgent-button.is-active {
+  background: #fef2f2 !important;
+  border-color: #ef4444 !important;
+  color: #b91c1c !important;
+  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.12) !important;
+}
+html[data-theme="light"]:not(.android-app) .header-urgent-button.is-active svg {
+  color: #dc2626 !important;
+}
 .sidebar-checklist-badge {
   display: inline-flex;
   align-items: center;
@@ -896,7 +999,7 @@ html[data-theme="light"] nav.main-nav {
 }
 
 /* Ícones e ações flutuantes do cabeçalho — somente web; a navegação permanece intacta. */
-html:not(.android-app) :is(.header-profile-button, .header-admin-button, .header-checklist-button) {
+html:not(.android-app) :is(.header-profile-button, .header-admin-button, .header-checklist-button, .header-urgent-button) {
   background: var(--sk-frosted-glass-bg, rgba(21, 39, 71, 0.3));
   border-color: var(--sk-frosted-glass-border, rgba(255, 255, 255, 0.18));
   backdrop-filter: blur(var(--sk-frosted-glass-blur, 20px)) saturate(160%);
@@ -904,9 +1007,9 @@ html:not(.android-app) :is(.header-profile-button, .header-admin-button, .header
   box-shadow: inset 0 1px 1px rgba(255,255,255,.24), 0 8px 20px rgba(0,0,0,.16);
 }
 html:not(.android-app) .header-profile-button { width: 44px; height: 44px; }
-html:not(.android-app) :is(.header-admin-button, .header-checklist-button) { min-height: 44px; }
+html:not(.android-app) :is(.header-admin-button, .header-checklist-button, .header-urgent-button) { min-height: 44px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html:not(.android-app) :is(.header-profile-button, .header-admin-button, .header-checklist-button) { background: var(--sk-bg-surface-elevated, rgba(16,24,39,.94)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html:not(.android-app) :is(.header-profile-button, .header-admin-button, .header-checklist-button, .header-urgent-button) { background: var(--sk-bg-surface-elevated, rgba(16,24,39,.94)); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 /* Frosted Glass 20px aplicado somente aos cards de produtos web.
@@ -3033,6 +3136,45 @@ html[data-theme="light"] .visual-themes-modal .update-panel {
   html:not(.android-app):not(.capacitor-android) .inspector-btn-detail:hover {
     background: var(--sk-bg-surface-hover, rgba(255, 255, 255, 0.08)) !important;
     color: var(--sk-text-primary, #ffffff) !important;
+  }
+
+  html:not(.android-app):not(.capacitor-android) .inspector-btn-delete {
+    width: 100% !important;
+    min-height: 44px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    background: var(--sk-status-danger-bg, rgba(239, 68, 68, 0.12)) !important;
+    border: 1px solid rgba(248, 113, 113, 0.36) !important;
+    color: #fca5a5 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease !important;
+  }
+
+  html:not(.android-app):not(.capacitor-android) .inspector-btn-delete[hidden] {
+    display: none !important;
+  }
+
+  html:not(.android-app):not(.capacitor-android) .inspector-btn-delete:hover {
+    background: rgba(239, 68, 68, 0.22) !important;
+    border-color: rgba(248, 113, 113, 0.65) !important;
+    color: #fecaca !important;
+  }
+
+  html[data-theme="light"]:not(.android-app):not(.capacitor-android) .inspector-btn-delete {
+    background: var(--sk-status-danger-bg, #fef2f2) !important;
+    border-color: #fca5a5 !important;
+    color: var(--sk-status-danger, #b91c1c) !important;
+  }
+
+  html[data-theme="light"]:not(.android-app):not(.capacitor-android) .inspector-btn-delete:hover {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
   }
 
   /* Destaque do Card Selecionado */

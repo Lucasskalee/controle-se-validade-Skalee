@@ -70,6 +70,7 @@
 .detail-footer .update-from-detail,.detail-footer .register-next-date-from-detail{flex:1;min-height:46px;background:linear-gradient(135deg, var(--sk-accent-blue, #0077ff) 0%, var(--sk-accent-blue-hover, #1d4ed8) 100%);color:#ffffff;border:1px solid rgba(56, 189, 248, 0.32);box-shadow:0 6px 18px rgba(0, 119, 255, 0.28)}
 .detail-footer .update-from-detail:hover:not(:disabled),.detail-footer .register-next-date-from-detail:hover:not(:disabled){filter:brightness(1.08)}
 .detail-footer .btn2{width:auto;min-height:44px;padding:10px 18px}
+.detail-footer .detail-delete-btn{width:auto;min-height:44px;padding:10px 14px}
 .detail-action-icon{width:15px;height:15px;flex:none}
 #updateModal{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
 #updateModal .update-panel{position:relative;max-height:100%;overflow-y:auto;overscroll-behavior:contain;width:min(480px,100%);padding:20px;background:var(--card)}

@@ -1,4 +1,4 @@
-const CACHE_VERSION = "skalee-v5.6.6-daily-verified";
+const CACHE_VERSION = "skalee-v5.6.14-cozy-delete-modal";
 const CACHE_NAME = CACHE_VERSION;
 
 const APP_SHELL = [
@@ -81,33 +81,27 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Development / Localhost bypass: Network-first to prevent stale cache during evaluation
-  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+  // Development / Localhost / Preview bypass: Network-first to prevent stale cache during evaluation
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname.endsWith(".run.app")) {
     event.respondWith(
       fetch(request).catch(() => caches.match(request))
     );
     return;
   }
 
-  // 1. Navigation requests (App Shell)
+  // 1. Navigation requests (App Shell) — Network-first with offline fallback
   if (request.mode === "navigate") {
     event.respondWith(
-      caches.match(request)
-        .then((cachedResponse) => {
-          const fetchPromise = fetch(request)
-            .then((networkResponse) => {
-              if (networkResponse && networkResponse.ok) {
-                const copy = networkResponse.clone();
-                const cacheKey = url.pathname === "/" ? "/index.html" : request;
-                caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
-              }
-              return networkResponse;
-            })
-            .catch(() => cachedResponse || caches.match("/index.html"));
-
-          // If we have a cached response, return it immediately for instant load, while revalidating
-          return cachedResponse || fetchPromise;
+      fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.ok) {
+            const copy = networkResponse.clone();
+            const cacheKey = url.pathname === "/" ? "/index.html" : request;
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
+          }
+          return networkResponse;
         })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match("/index.html")))
     );
     return;
   }

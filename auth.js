@@ -452,7 +452,7 @@ function fromDatabase(row) {
   retailLocationName: row.retail_locations?.name || row.store,
   stockMovement: cachedMovement || null,
   canEdit: true,
-  canDelete: row.user_id === activeUserId
+  canDelete: activeAccessRole !== "viewer" && (activeAccessRole === "platform_admin" || row.user_id === activeUserId)
  };
 }
 
@@ -820,19 +820,20 @@ async function getProductPhotoUrl(photoPath) {
  console.debug("[PHOTO CACHE] MISS", normalizedPath);
  const requestGeneration = photoCacheGeneration;
  const requestUser = activeUserId;
- const request = supabase
-  .storage
-  .from(VALIDITY_PHOTO_BUCKET)
-  .createSignedUrl(normalizedPath, SIGNED_PHOTO_URL_TTL_SECONDS)
-  .then(({ data, error }) => {
-   if (error) throw error;
-   if (requestGeneration !== photoCacheGeneration || requestUser !== activeUserId) return "";
-   const url = data?.signedUrl || "";
-   if (!url) throw new Error("Não foi possível gerar URL assinada da foto.");
-   photoUrlCacheStats.signed += 1;
-   console.debug("[PHOTO URL] SIGNED", normalizedPath);
-   return rememberSignedPhotoUrl(normalizedPath, url).url;
-  })
+ const request = withFreshSessionRetry(async () => {
+  const { data, error } = await supabase
+   .storage
+   .from(VALIDITY_PHOTO_BUCKET)
+   .createSignedUrl(normalizedPath, SIGNED_PHOTO_URL_TTL_SECONDS);
+  if (error) throw error;
+  if (requestGeneration !== photoCacheGeneration || requestUser !== activeUserId) return "";
+  const url = data?.signedUrl || "";
+  if (!url) throw new Error("Não foi possível gerar URL assinada da foto.");
+  photoUrlCacheStats.signed += 1;
+  console.debug("[PHOTO URL] SIGNED", normalizedPath);
+  return rememberSignedPhotoUrl(normalizedPath, url).url;
+ }, { allowNullOnExpired: true })
+  .then((url) => url || "")
   .finally(() => pendingSignedPhotoUrlRequests.delete(normalizedPath));
  pendingSignedPhotoUrlRequests.set(normalizedPath, request);
  return request;
@@ -1558,13 +1559,28 @@ window.skaleeDb = {
  mapValidityProductRow(row) {
   return fromDatabase(row || {});
  },
+ ensureFreshSession(options = {}) {
+  return ensureFreshActiveSession(null, options);
+ },
+ isSessionExpiredError(error) {
+  return isAuthOrJwtExpiredError(error);
+ },
  subscribeValidityProducts(onChange, onStatus) {
   const channel = supabase
    .channel("validity-products-realtime")
    .on("postgres_changes", { event: "*", schema: "public", table: "validity_products" }, onChange)
    .subscribe((status, error) => {
     if (typeof onStatus === "function") onStatus(status, error);
-    if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") console.error("[REALTIME]", status, error);
+    if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+     console.warn("[REALTIME]", status, error?.message || error || "");
+     if (activeUserId && navigator.onLine !== false) {
+      void ensureFreshActiveSession(null, {
+       allowOfflineFallback: true,
+       notifyOnExpired: false,
+       forceRefresh: status === "CHANNEL_ERROR"
+      });
+     }
+    }
    });
   return channel;
  },
@@ -1615,25 +1631,27 @@ window.skaleeDb = {
     if (cached && cached.length) return cached;
    }
    try {
-    const access = await this.currentPromoterAccess();
-    if (!access) return null;
-    if (!access.supplierCodes.length) return [];
-    const { data, error } = await supabase
-     .from("suppliers")
-     .select("code,name,active")
-     .in("code", access.supplierCodes)
-     .eq("active", true)
-     .order("name");
-    if (error) throw error;
-    const rows = data || [];
-    const foundCodes = new Set(rows.map((item) => item.code));
-    access.supplierCodes.forEach((code) => {
-     if (!foundCodes.has(code)) rows.push({ code, name: "", active: true });
+    return await withFreshSessionRetry(async () => {
+     const access = await this.currentPromoterAccess();
+     if (!access) return null;
+     if (!access.supplierCodes.length) return [];
+     const { data, error } = await supabase
+      .from("suppliers")
+      .select("code,name,active")
+      .in("code", access.supplierCodes)
+      .eq("active", true)
+      .order("name");
+     if (error) throw error;
+     const rows = data || [];
+     const foundCodes = new Set(rows.map((item) => item.code));
+     access.supplierCodes.forEach((code) => {
+      if (!foundCodes.has(code)) rows.push({ code, name: "", active: true });
+     });
+     if (window.skaleeLocalStore) {
+      void window.skaleeLocalStore.saveAllowedSuppliers(rows);
+     }
+     return rows;
     });
-    if (window.skaleeLocalStore) {
-     void window.skaleeLocalStore.saveAllowedSuppliers(rows);
-    }
-    return rows;
    } catch (err) {
     if (window.skaleeLocalStore) {
      const cached = await window.skaleeLocalStore.getAllowedSuppliers();
@@ -2294,18 +2312,20 @@ window.skaleeDb = {
   },
   async loadStockImportBatches(snapshotDate) {
     if (!snapshotDate) return [];
-    const rows = [];
-    for (let offset = 0; ; offset += 500) {
-      const { data, error } = await supabase.from("stock_import_batches")
-        .select("id,retail_location_id,snapshot_date,status,valid_rows,invalid_rows,original_filename,imported_at")
-        .eq("snapshot_date", snapshotDate)
-        .order("imported_at", { ascending: false })
-        .order("id", { ascending: false })
-        .range(offset, offset + 499);
-      if (error) throw error;
-      rows.push(...(data || []));
-      if (!data || data.length < 500) return rows;
-    }
+    return withFreshSessionRetry(async () => {
+      const rows = [];
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await supabase.from("stock_import_batches")
+          .select("id,retail_location_id,snapshot_date,status,valid_rows,invalid_rows,original_filename,imported_at")
+          .eq("snapshot_date", snapshotDate)
+          .order("imported_at", { ascending: false })
+          .order("id", { ascending: false })
+          .range(offset, offset + 499);
+        if (error) throw error;
+        rows.push(...(data || []));
+        if (!data || data.length < 500) return rows;
+      }
+    });
   },
   async loadMonitoredStockProducts(retailLocationId, locationName = "") {
     if (!retailLocationId) return [];
@@ -2968,9 +2988,16 @@ window.skaleeDb = {
      .eq("id", id);
     const { data, error } = expectedUpdatedAt
      ? await deleteQuery.eq("updated_at", expectedUpdatedAt).select("id").maybeSingle()
-     : await deleteQuery.select("id").single();
+     : await deleteQuery.select("id").maybeSingle();
    if (error) throw error;
-    if (!data) throw createOfflineConflictError("updated_at_mismatch", "O produto mudou durante a sincronização; a exclusão offline não foi aplicada.");
+    if (!data) {
+     if (expectedUpdatedAt) {
+      throw createOfflineConflictError("updated_at_mismatch", "O produto mudou durante a sincronização; a exclusão offline não foi aplicada.");
+     }
+     const permissionError = new Error("Sem permissão no banco para excluir produto cadastrado por outro usuário. Aplique a migração RLS de exclusão para administrador no Supabase.");
+     permissionError.code = "RLS_DELETE_DENIED";
+     throw permissionError;
+    }
     if (existing?.photo_path) {
      const isShared = await checkIfPhotoPathIsShared(existing.photo_path, id);
      if (!isShared) {
@@ -3008,25 +3035,27 @@ window.skaleeDb = {
  },
  async loadAuditAccessContext() {
   if (!navigator.onLine) throw new Error("A Auditoria requer conexão com a internet.");
-  let currentUserId = activeUserId;
-  if (!currentUserId) {
-    try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      currentUserId = sessionData?.session?.user?.id || null;
-    } catch (_) {}
-  }
-  if (!currentUserId) return null;
-  const { data, error } = await supabase.rpc("get_audit_access_context");
-  if (error) throw error;
-  if (!data || (currentUserId && data.user_id !== currentUserId)) throw new Error("Sessão alterada. Atualize o acesso.");
-  if (!activeUserId && data.user_id) activeUserId = data.user_id;
-  if (data.is_admin || data.access_role === "platform_admin") {
-   activeAccessRole = "platform_admin";
-  } else if (data.access_role && data.access_role !== "postgres") {
-   activeAccessRole = data.access_role;
-  }
-  window.dispatchEvent(new CustomEvent("skalee:permissions-updated", { detail: { accessRole: activeAccessRole, audit: data } }));
-  return data;
+  return withFreshSessionRetry(async () => {
+   let currentUserId = activeUserId;
+   if (!currentUserId) {
+     try {
+       const { data: sessionData } = await supabase.auth.getSession();
+       currentUserId = sessionData?.session?.user?.id || null;
+     } catch (_) {}
+   }
+   if (!currentUserId) return null;
+   const { data, error } = await supabase.rpc("get_audit_access_context");
+   if (error) throw error;
+   if (!data || (currentUserId && data.user_id !== currentUserId)) throw new Error("Sessão alterada. Atualize o acesso.");
+   if (!activeUserId && data.user_id) activeUserId = data.user_id;
+   if (data.is_admin || data.access_role === "platform_admin") {
+    activeAccessRole = "platform_admin";
+   } else if (data.access_role && data.access_role !== "postgres") {
+    activeAccessRole = data.access_role;
+   }
+   window.dispatchEvent(new CustomEvent("skalee:permissions-updated", { detail: { accessRole: activeAccessRole, audit: data } }));
+   return data;
+  }, { allowNullOnExpired: true });
  },
  async listAuditAssignments() {
   if (!navigator.onLine) throw new Error("A gestão de Auditoria requer conexão com a internet.");
@@ -3706,38 +3735,39 @@ async listCatalogProducts(options = {}) {
   return data || [];
  },
  async listAllowedRetailLocationsForCurrentUser() {
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError) throw userError;
-  if (!user) return [];
-  const email = user.email || activeUserEmail || "";
-  if (activeAccessRole === "platform_admin") return this.listRetailLocations();
-  const access = await this.currentPromoterAccess();
-  if (!access) return this.listRetailLocations();
-  const { data: assignments, error: assignmentsError } = await supabase
-   .from("promoter_location_assignments")
-   .select("location_id")
-   .eq("promoter_user_id", user.id)
-   .eq("active", true);
-  if (assignmentsError) throw assignmentsError;
-  const locationIds = [...new Set((assignments || []).map((item) => item.location_id).filter(Boolean))];
-  if (!locationIds.length) return [];
-  try {
+  return withFreshSessionRetry(async () => {
+   const freshSession = await ensureFreshActiveSession(null, { allowOfflineFallback: true });
+   const user = freshSession?.user || (await supabase.auth.getUser()).data?.user || null;
+   if (!user) return [];
+   if (activeAccessRole === "platform_admin") return this.listRetailLocations();
+   const access = await this.currentPromoterAccess();
+   if (!access) return this.listRetailLocations();
+   const { data: assignments, error: assignmentsError } = await supabase
+    .from("promoter_location_assignments")
+    .select("location_id")
+    .eq("promoter_user_id", user.id)
+    .eq("active", true);
+   if (assignmentsError) throw assignmentsError;
+   const locationIds = [...new Set((assignments || []).map((item) => item.location_id).filter(Boolean))];
+   if (!locationIds.length) return [];
+   try {
+    const { data, error } = await supabase
+     .from("retail_locations")
+     .select("id,retailer_organization_id,code,name,address_line,city,state,postal_code,active,created_at,organizations(name)")
+     .in("id", locationIds)
+     .eq("active", true)
+     .order("name");
+    if (!error && Array.isArray(data)) return data;
+   } catch (_) {}
    const { data, error } = await supabase
     .from("retail_locations")
-    .select("id,retailer_organization_id,code,name,address_line,city,state,postal_code,active,created_at,organizations(name)")
+    .select("id,retailer_organization_id,code,name,address_line,city,state,postal_code,active,created_at")
     .in("id", locationIds)
     .eq("active", true)
     .order("name");
-   if (!error && Array.isArray(data)) return data;
-  } catch (_) {}
-  const { data, error } = await supabase
-   .from("retail_locations")
-   .select("id,retailer_organization_id,code,name,address_line,city,state,postal_code,active,created_at")
-   .in("id", locationIds)
-   .eq("active", true)
-   .order("name");
-  if (error) throw error;
-  return data || [];
+   if (error) throw error;
+   return data || [];
+  });
  },
  async listPromoterLocationAssignments() {
   const { data, error } = await supabase.from("promoter_location_assignments").select("promoter_user_id,location_id,active");
@@ -4365,29 +4395,104 @@ signOutButton.addEventListener("click", async () => {
  }
 });
 let authBootCompleted = false;
+let inFlightSessionRefreshPromise = null;
 
-async function ensureFreshActiveSession(candidateSession, { allowOfflineFallback = true, notifyOnExpired = false } = {}) {
- if (!candidateSession?.user) return null;
- const expiresAtMs = Number(candidateSession.expires_at || 0) * 1000;
- const needsRefresh = Boolean(expiresAtMs && expiresAtMs <= Date.now() + 90_000);
- if (!needsRefresh) return candidateSession;
+function isAuthOrJwtExpiredError(error) {
+ if (!error) return false;
+ if (error.isSessionExpired === true) return true;
+ const code = String(error.code || error.error_code || "").toUpperCase();
+ const status = Number(error.status || error.statusCode || 0);
+ const message = String(error.message || error.error_description || error.details || "").toLowerCase();
+ if (code === "PGRST303" || code === "PGRST301" || status === 401) return true;
+ return /jwt expired|invalid jwt|bad_jwt|token is expired|auth session missing|session_not_found|refresh_token_not_found|invalid refresh token|unauthorized/i.test(message);
+}
+
+function createSessionExpiredError() {
+ const err = new Error("Sua sessão expirou. Entre novamente para continuar.");
+ err.code = "PGRST303";
+ err.status = 401;
+ err.isSessionExpired = true;
+ return err;
+}
+
+function syncRealtimeAuthToken(session) {
+ const token = session?.access_token;
+ if (token && typeof supabase?.realtime?.setAuth === "function") {
+  try {
+   supabase.realtime.setAuth(token);
+  } catch (_) {}
+ }
+}
+
+async function ensureFreshActiveSession(candidateSession = null, { allowOfflineFallback = true, notifyOnExpired = false, forceRefresh = false } = {}) {
+ let currentSession = candidateSession;
+ if (!currentSession) {
+  try {
+   const { data } = await supabase.auth.getSession();
+   currentSession = data?.session || null;
+  } catch (_) {
+   currentSession = null;
+  }
+ }
+ if (!currentSession?.user) return null;
+ const expiresAtMs = Number(currentSession.expires_at || 0) * 1000;
+ const needsRefresh = Boolean(forceRefresh || (expiresAtMs && expiresAtMs <= Date.now() + 120_000));
+ if (!needsRefresh) {
+  syncRealtimeAuthToken(currentSession);
+  return currentSession;
+ }
  if (allowOfflineFallback && typeof navigator !== "undefined" && navigator.onLine === false) {
-  return candidateSession;
+  return currentSession;
+ }
+ if (inFlightSessionRefreshPromise) {
+  return inFlightSessionRefreshPromise;
+ }
+ inFlightSessionRefreshPromise = (async () => {
+  try {
+   const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+   if (!refreshError && refreshed?.session?.user) {
+    syncRealtimeAuthToken(refreshed.session);
+    return refreshed.session;
+   }
+  } catch (_) {}
+  await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+  showSession(null);
+  if (notifyOnExpired) {
+   showMessage("Sua sessão expirou. Entre novamente para continuar.", "error");
+  }
+  return null;
+ })().finally(() => {
+  inFlightSessionRefreshPromise = null;
+ });
+ return inFlightSessionRefreshPromise;
+}
+
+async function withFreshSessionRetry(operation, { allowNullOnExpired = false } = {}) {
+ const preSession = await ensureFreshActiveSession(null, { allowOfflineFallback: true, notifyOnExpired: false });
+ if (!preSession?.user && activeUserId) {
+  if (allowNullOnExpired) return null;
+  throw createSessionExpiredError();
  }
  try {
-  const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
-  if (!refreshError && refreshed?.session?.user) {
-   return refreshed.session;
+  return await operation();
+ } catch (error) {
+  if (!isAuthOrJwtExpiredError(error)) throw error;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) throw error;
+  const refreshed = await ensureFreshActiveSession(null, {
+   allowOfflineFallback: false,
+   notifyOnExpired: true,
+   forceRefresh: true
+  });
+  if (!refreshed?.user) {
+   if (allowNullOnExpired) return null;
+   throw createSessionExpiredError();
   }
- } catch (_) {}
- await supabase.auth.signOut({ scope: "local" }).catch(() => {});
- if (notifyOnExpired) {
-  showMessage("Sua sessão expirou. Entre novamente para continuar.", "error");
+  return await operation();
  }
- return null;
 }
 
 supabase.auth.onAuthStateChange((event, session) => {
+ if (session?.access_token) syncRealtimeAuthToken(session);
  if (manualAuthInProgress) return;
  if (!authBootCompleted && event === "INITIAL_SESSION") return;
  showSession(session);
@@ -4396,11 +4501,7 @@ supabase.auth.onAuthStateChange((event, session) => {
 document.addEventListener("visibilitychange", () => {
  if (document.visibilityState !== "visible" || !activeUserId) return;
  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
- supabase.auth.getSession().then(async ({ data: { session: current } }) => {
-  if (!current?.user) return;
-  const fresh = await ensureFreshActiveSession(current, { allowOfflineFallback: true, notifyOnExpired: true });
-  if (!fresh) showSession(null);
- }).catch(() => {});
+ void ensureFreshActiveSession(null, { allowOfflineFallback: true, notifyOnExpired: true });
 });
 
 const { data: { session }, error } = await supabase.auth.getSession();

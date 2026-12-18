@@ -1538,6 +1538,10 @@
         }
         return applyAuditContext(result);
       } catch (err) {
+        if (window.skaleeDb?.isSessionExpiredError?.(err) || !signedIn) {
+          clear();
+          return null;
+        }
         console.error('Erro ao carregar contexto de auditoria:', err);
         return null;
       } finally {

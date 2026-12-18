@@ -404,6 +404,14 @@
         </label>
       </div>
       <div class="android-header-actions android-header-right">
+        <button type="button" id="androidHeaderUrgentBtn" class="android-header-icon-btn android-header-urgent-btn" aria-pressed="false" aria-label="Filtrar itens urgentes (vencidos ou hoje)" title="Urgentes (vencidos ou hoje)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span id="androidHeaderUrgentBadge" class="android-header-badge" hidden>0</span>
+        </button>
         <button type="button" id="androidHeaderNotificationBtn" class="android-header-icon-btn" aria-label="Notificações de validade">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -429,8 +437,28 @@
       }
     });
 
+    const urgentBtn = header.querySelector('#androidHeaderUrgentBtn');
+    urgentBtn.addEventListener('click', () => {
+      const productsActive = Boolean(document.getElementById('products')?.classList.contains('active'));
+      if (typeof activeFilters !== 'undefined' && productsActive && activeFilters.expiryRange === 'expired_today' && activeFilters.checkStatus !== 'completed') {
+        activeFilters.expiryRange = null;
+        if (typeof syncFilterUI === 'function') syncFilterUI();
+        if (typeof scheduleProductQueryReload === 'function') scheduleProductQueryReload(0);
+        if (typeof render === 'function') render();
+        return;
+      }
+      const nextFilters = { expiryRange: 'expired_today' };
+      if (typeof activeFilters !== 'undefined' && activeFilters.checkStatus === 'completed') {
+        nextFilters.checkStatus = null;
+      }
+      applyQuickFilterAndOpenProducts(nextFilters);
+    });
+
     const notifBtn = header.querySelector('#androidHeaderNotificationBtn');
     notifBtn.addEventListener('click', openNotificationsCenter);
+    if (typeof root.syncHeaderUrgentFilterUI === 'function') {
+      root.syncHeaderUrgentFilterUI();
+    }
   }
 
   function buildAndroidHomePage() {
@@ -1618,7 +1646,22 @@
     const kpiOfferVal = document.getElementById('androidKpiOfferValue');
     const trackingCountEl = document.getElementById('androidHomeTrackingCount');
 
-    if (kpiExpiredVal) kpiExpiredVal.textContent = (expiredInList + todayCount).toLocaleString('pt-BR');
+    const urgentTotal = expiredInList + todayCount;
+    if (kpiExpiredVal) kpiExpiredVal.textContent = urgentTotal.toLocaleString('pt-BR');
+    const urgentHeaderBadge = document.getElementById('androidHeaderUrgentBadge');
+    const urgentHeaderBtn = document.getElementById('androidHeaderUrgentBtn');
+    if (urgentHeaderBadge) {
+      const hydrated = (typeof dashboardStats !== 'undefined' && Boolean(dashboardStats)) || scopedProducts.length > 0;
+      if (typeof root.applyUrgentBadgeCount === 'function') {
+        root.applyUrgentBadgeCount(urgentHeaderBadge, urgentTotal, { hydrated });
+      } else {
+        urgentHeaderBadge.textContent = urgentTotal > 99 ? '99+' : String(urgentTotal);
+        urgentHeaderBadge.hidden = urgentTotal <= 0;
+      }
+    }
+    if (urgentHeaderBtn) {
+      urgentHeaderBtn.classList.toggle('has-urgent', urgentTotal > 0);
+    }
     if (kpiExpiringVal) kpiExpiringVal.textContent = sevenCount.toLocaleString('pt-BR');
     if (kpiOfferVal) kpiOfferVal.textContent = offerCount.toLocaleString('pt-BR');
     if (trackingCountEl) {
