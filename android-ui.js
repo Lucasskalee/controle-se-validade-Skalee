@@ -1684,7 +1684,9 @@
       const offerBadges = typeof renderOfferBadgesMarkup === 'function'
         ? renderOfferBadgesMarkup(product)
         : (product.offer ? '<span class="badge blue">EM OFERTA</span>' : '');
-      const isVerified = Boolean(!product.completedAt && (product.isVerified === true || product.verifiedAt));
+      const isVerified = typeof window.isProductVerified === 'function'
+        ? window.isProductVerified(product)
+        : Boolean(!product.completedAt && product.isVerified === true && product.verifiedAt);
       const verifiedBadge = isVerified ? '<span class="badge verified">✓ Averiguado</span>' : '';
 
       return `

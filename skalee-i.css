@@ -346,92 +346,92 @@ html[data-theme="skalee-i"] .android-home-store-pill {
    4. REGIÃO 2 — INDICADORES E AÇÕES RÁPIDAS
    ========================================================================== */
 
-/* Grid de Indicadores (KPIs) com Profundidade Óptica */
+/* Grid de Indicadores (KPIs) — Live Glass sereno com borda hairline 1px */
 html[data-theme="skalee-i"] .android-kpi-card {
-  background: var(--sk-i-glass-bg) !important;
+  background: var(--sk-i-glass-bg-card) !important;
   backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
   -webkit-backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
-  border: var(--sk-i-border) !important;
-  border-top: var(--sk-i-border-zenital) !important;
-  border-left: var(--sk-i-border-lateral) !important;
-  border-radius: 20px !important;
-  box-shadow: var(--sk-i-bevel-shadow) !important;
-  padding: 16px 14px !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.24), var(--sk-i-bevel-shadow) !important;
+  padding: 14px 13px !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-card:active {
-  border-color: rgba(0, 217, 255, 0.40) !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-card.kpi-offer {
-  padding: 10px 14px !important;
+  padding: 11px 14px !important;
+  border-radius: 16px !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-card.kpi-offer .android-kpi-value {
   margin: 0 !important;
 }
 
-/* Ícones dos Indicadores */
+/* Ícones dos Indicadores (tint suave sem bordas pesadas) */
 html[data-theme="skalee-i"] .android-kpi-icon {
-  width: 30px !important;
-  height: 30px !important;
-  border-radius: 10px !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border: none !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-card.kpi-expired .android-kpi-icon {
-  background: rgba(239, 68, 68, 0.18) !important;
+  background: rgba(239, 68, 68, 0.15) !important;
   color: #fca5a5 !important;
-  border-color: rgba(239, 68, 68, 0.35) !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-card.kpi-expiring .android-kpi-icon {
-  background: rgba(245, 158, 11, 0.18) !important;
+  background: rgba(245, 158, 11, 0.15) !important;
   color: #fcd34d !important;
-  border-color: rgba(245, 158, 11, 0.35) !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-card.kpi-offer .android-kpi-icon {
-  background: rgba(59, 130, 246, 0.18) !important;
-  color: #93c5fd !important;
-  border-color: rgba(59, 130, 246, 0.35) !important;
+  background: rgba(0, 119, 255, 0.16) !important;
+  color: #7dd3fc !important;
 }
 
-/* Tipografia Tabular dos KPIs */
+/* Tipografia Tabular dos KPIs com leitura semântica imediata */
 html[data-theme="skalee-i"] .android-kpi-value {
-  font-size: 30px !important;
+  font-size: 28px !important;
   font-weight: 800 !important;
   font-variant-numeric: tabular-nums !important;
   color: #ffffff !important;
-  line-height: 1.1 !important;
-  margin: 4px 0 !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.40);
+  line-height: 1.08 !important;
+  letter-spacing: -0.025em !important;
+  margin: 2px 0 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
 }
 
 html[data-theme="skalee-i"] .android-kpi-card.kpi-expired .android-kpi-value {
-  color: #ffffff !important;
+  color: #fca5a5 !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-card.kpi-expiring .android-kpi-value {
-  color: #ffffff !important;
+  color: #fcd34d !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-card.kpi-offer .android-kpi-value {
-  color: #ffffff !important;
+  color: #7dd3fc !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-label {
-  font-size: 13px !important;
-  font-weight: 750 !important;
-  color: var(--sk-text-secondary) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--sk-text-primary) !important;
 }
 
 html[data-theme="skalee-i"] .android-kpi-sub {
   font-size: 11px !important;
+  font-weight: 500 !important;
   color: var(--sk-text-muted) !important;
 }
 
@@ -595,7 +595,7 @@ html[data-theme="skalee-i"] .android-home-card-badges {
   margin-top: 3px !important;
 }
 
-html[data-theme="skalee-i"] :is(.android-home-card-badges, .badges, .detail-badges) .badge {
+html[data-theme="skalee-i"] :is(.android-home-card-badges, .detail-badges) .badge {
   font-size: 11px !important;
   font-weight: 750 !important;
   padding: 3px 9px !important;
@@ -764,11 +764,10 @@ html.android-app:is([data-theme="skalee-i"], [data-theme="light"]) :is(
   outline-offset: 2px;
 }
 
-/* Cadastro, Relatórios, Produtos e Auditoria: Shell óptico Live Glass unificado no SKALEE I */
+/* Cadastro, Relatórios e Auditoria: Shell óptico Live Glass unificado no SKALEE I */
 html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) :is(
   #register .form,
   #report .report,
-  #products .stats .stat,
   #audit .audit-shell,
   #audit .audit-wrap,
   #audit .audit-kpi-card,
@@ -790,41 +789,81 @@ html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) :is(
   color: var(--sk-text-primary) !important;
 }
 
-/* Cards de produtos no SKALEE I: Live Glass refinado com borda semântica 1px de precisão */
+/* Dashboard KPIs no SKALEE I (#products .stats .stat): Live Glass hairline 1px + estados ativos */
+html[data-theme="skalee-i"] #products .stats .stat {
+  background: var(--sk-i-glass-bg-card) !important;
+  backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
+  -webkit-backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.24), var(--sk-i-bevel-shadow) !important;
+  border-radius: 14px !important;
+  color: var(--sk-text-primary) !important;
+}
+
+html[data-theme="skalee-i"]:not(.android-app) #products .stats .stat.stat-interactive:hover {
+  border-color: rgba(56, 189, 248, 0.36) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), var(--sk-i-bevel-shadow) !important;
+}
+
+html[data-theme="skalee-i"] #products .stats .stat.stat-interactive.is-active {
+  border-color: rgba(56, 189, 248, 0.46) !important;
+  background: linear-gradient(135deg, rgba(0, 119, 255, 0.16) 0%, rgba(12, 22, 42, 0.72) 100%) !important;
+}
+
+html[data-theme="skalee-i"] #products .stats .stat[data-kpi="today"].is-active {
+  border-color: rgba(248, 113, 113, 0.50) !important;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(12, 22, 42, 0.72) 100%) !important;
+}
+
+html[data-theme="skalee-i"] #products .stats .stat[data-kpi="soon"].is-active {
+  border-color: rgba(251, 191, 36, 0.48) !important;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(12, 22, 42, 0.72) 100%) !important;
+}
+
+html[data-theme="skalee-i"] #products .stats .stat[data-kpi="offer"].is-active {
+  border-color: rgba(56, 189, 248, 0.50) !important;
+  background: linear-gradient(135deg, rgba(0, 119, 255, 0.18) 0%, rgba(12, 22, 42, 0.72) 100%) !important;
+}
+
+/* Cards de produtos no SKALEE I: Live Glass sereno com borda neutra 1px de precisão */
 html[data-theme="skalee-i"] .product-card-glow {
   background: transparent !important;
   padding: 0 !important;
   box-shadow: none !important;
-  border-radius: 18px !important;
+  border-radius: 16px !important;
   transition: transform 0.18s cubic-bezier(0.2, 0, 0.2, 1) !important;
 }
 
 html[data-theme="skalee-i"]:not(.android-app) .product-card-glow:hover,
 html[data-theme="skalee-i"]:not(.android-app) .product-card-glow:focus-within {
-  transform: translateY(-3px) !important;
+  transform: translateY(-2px) !important;
 }
 
 html[data-theme="skalee-i"] .product-card-glow > .card {
   background: var(--sk-i-glass-bg-card) !important;
   backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
   -webkit-backdrop-filter: blur(var(--sk-i-blur)) saturate(var(--sk-i-saturation)) !important;
-  border: 1px solid color-mix(in srgb, var(--glow-c1, var(--sk-border-medium)) 58%, rgba(255, 255, 255, 0.14)) !important;
-  border-top: 1px solid color-mix(in srgb, var(--glow-c2, var(--glow-c1, var(--sk-border-highlight))) 72%, rgba(255, 255, 255, 0.28)) !important;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28), 0 0 12px color-mix(in srgb, var(--glow-shadow, transparent) 55%, transparent), var(--sk-i-bevel-shadow) !important;
-  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.24), var(--sk-i-bevel-shadow) !important;
+  border-radius: 16px !important;
   color: var(--sk-text-primary) !important;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
 }
 
 html[data-theme="skalee-i"]:not(.android-app) .product-card-glow:hover > .card,
+html[data-theme="skalee-i"]:not(.android-app) .product-card-glow:focus-within > .card,
 html[data-theme="skalee-i"] .product-card-glow:active > .card {
-  border-color: color-mix(in srgb, var(--glow-c2, var(--sk-accent-cyan)) 82%, rgba(255, 255, 255, 0.24)) !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), 0 0 18px var(--glow-shadow-hover, var(--glow-shadow, transparent)), var(--sk-i-bevel-shadow) !important;
+  border-color: rgba(56, 189, 248, 0.36) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), var(--sk-i-bevel-shadow) !important;
 }
 
 html[data-theme="skalee-i"]:not(.android-app) #products #grid[data-view="list"] .product-card-glow,
 html[data-theme="skalee-i"]:not(.android-app) #products #grid[data-view="list"] .product-card-glow > .card {
-  border-radius: 15px !important;
+  border-radius: 14px !important;
 }
 
 html[data-theme="skalee-i"]:not(.android-app) #products .searchrow:not(.with-layout) {

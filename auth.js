@@ -95,13 +95,29 @@ function readLocalProductVerifications() {
  }
 }
 
+function getVerificationDateKey(dateInput) {
+ const d = dateInput ? new Date(dateInput) : new Date();
+ if (Number.isNaN(d.getTime())) return "";
+ const year = d.getFullYear();
+ const month = String(d.getMonth() + 1).padStart(2, "0");
+ const day = String(d.getDate()).padStart(2, "0");
+ return `${year}-${month}-${day}`;
+}
+
+function isVerifiedTimestampToday(verifiedAt, referenceDate = new Date()) {
+ if (!verifiedAt) return false;
+ const verifiedKey = getVerificationDateKey(verifiedAt);
+ const todayKey = getVerificationDateKey(referenceDate);
+ return Boolean(verifiedKey && todayKey && verifiedKey === todayKey);
+}
+
 function writeLocalProductVerification(id, isVerified, verifiedAt, verifiedByEmail) {
  try {
   const map = readLocalProductVerifications();
   const key = String(id || "");
   if (!key) return;
-  if (isVerified || verifiedAt) {
-   map[key] = { isVerified: true, verifiedAt: verifiedAt || null, verifiedByEmail: verifiedByEmail || "" };
+  if (isVerified && verifiedAt) {
+   map[key] = { isVerified: true, verifiedAt, verifiedByEmail: verifiedByEmail || "" };
   } else {
    delete map[key];
   }
@@ -398,9 +414,7 @@ function fromDatabase(row) {
   const resolvedVerifiedBy = hasVerifiedByCol
    ? (row.verified_by_email || "")
    : (localVerification?.verifiedByEmail || "");
-  const resolvedIsVerified = hasIsVerifiedCol
-   ? (row.is_verified === true || Boolean(resolvedVerifiedAt))
-   : (hasVerifiedAtCol ? Boolean(resolvedVerifiedAt) : Boolean(localVerification?.isVerified || localVerification?.verifiedAt));
+  const resolvedIsVerified = isVerifiedTimestampToday(resolvedVerifiedAt);
   return {
    id: row.id,
    barcode: row.barcode,
@@ -2899,9 +2913,7 @@ window.skaleeDb = {
    }
    validityVerificationSchemaTier = tier;
    const savedVerifiedAt = data?.verified_at || null;
-   const savedIsVerified = Object.prototype.hasOwnProperty.call(data || {}, "is_verified")
-    ? (data.is_verified === true || Boolean(savedVerifiedAt))
-    : Boolean(savedVerifiedAt);
+   const savedIsVerified = isVerifiedTimestampToday(savedVerifiedAt);
    const savedByEmail = data?.verified_by_email || "";
    writeLocalProductVerification(id, savedIsVerified, savedVerifiedAt, savedByEmail);
    return {

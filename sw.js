@@ -1,4 +1,4 @@
-const CACHE_VERSION = "skalee-v5.6.1-products-verified-sync";
+const CACHE_VERSION = "skalee-v5.6.6-daily-verified";
 const CACHE_NAME = CACHE_VERSION;
 
 const APP_SHELL = [

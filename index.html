@@ -142,11 +142,11 @@ input:focus,select:focus{border-color:#9dbbf9;box-shadow:0 0 0 3px #e8f0ff}
  --glow-shadow:rgba(16,185,129,.18);
  --glow-shadow-hover:rgba(0,229,168,.36);
  position:relative;
- border-radius:18px;
- padding:1.5px;
- background:linear-gradient(160deg,var(--glow-c1),var(--glow-c2));
- box-shadow:0 0 12px var(--glow-shadow);
-  transition:transform .22s cubic-bezier(.2,0,.2,1),box-shadow .22s cubic-bezier(.2,0,.2,1);
+ border-radius:16px;
+ padding:0;
+ background:transparent;
+ box-shadow:none;
+ transition:transform .18s cubic-bezier(.2,0,.2,1);
  z-index:1;
  display:flex;
  flex-direction:column;
@@ -157,10 +157,10 @@ input:focus,select:focus{border-color:#9dbbf9;box-shadow:0 0 0 3px #e8f0ff}
  z-index:1;
  height:100%;
  background:#fff;
- border:0;
- border-radius:16.5px;
+ border:1px solid var(--sk-border-subtle,var(--line));
+ border-radius:16px;
  overflow:hidden;
- box-shadow:0 4px 16px rgba(20,30,50,.04);
+ box-shadow:0 2px 10px rgba(15,23,42,.04);
  cursor:pointer;
  user-select:none;
  -webkit-user-select:none;
@@ -169,32 +169,27 @@ input:focus,select:focus{border-color:#9dbbf9;box-shadow:0 0 0 3px #e8f0ff}
  -webkit-tap-highlight-color:transparent;
  display:flex;
  flex-direction:column;
- transition:transform 220ms ease;
+ transition:transform 180ms ease,border-color 180ms ease,box-shadow 180ms ease;
  will-change:transform;
 }
 html[data-theme="dark"] .card{
  background:var(--card);
 }
-.card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.card:focus-visible{outline:2px solid var(--sk-accent-blue,var(--blue));outline-offset:2px}
 
 @media (hover:hover) and (pointer:fine){
  .product-card-glow:hover{
   z-index:10;
   transform:translateY(-2px);
-  box-shadow:0 0 20px var(--glow-shadow-hover),0 10px 24px rgba(0,0,0,.25);
-  animation-duration:3.2s;
  }
- .product-card-glow:hover .photo img{transform:scale(1.04)}
+ .product-card-glow:hover .photo img{transform:scale(1.03)}
 }
 .product-card-glow:focus-within{
  z-index:10;
  transform:translateY(-2px);
- box-shadow:0 0 20px var(--glow-shadow-hover),0 10px 24px rgba(0,0,0,.25);
- animation-duration:3.2s;
 }
 .product-card-glow:active{
- animation-duration:2.5s;
- transform:scale(0.985);
+ transform:scale(0.99);
 }
 
 @media (hover: none) and (pointer: coarse){
@@ -882,8 +877,8 @@ html[data-theme="light"] .feedback-lightbox-caption{color:#334155}
 html[data-theme="light"] .badge.verified{background:#ecfdf5;color:#047857;border-color:#6ee7b7}
 .badge.completed-trophy{background:rgba(245,158,11,.2);color:#fde68a;border:1px solid rgba(251,191,36,.48)}
 html[data-theme="light"] .badge.completed-trophy{background:#fffbeb;color:#b45309;border-color:#fcd34d}
-.card.is-verified-card{border-color:rgba(52,211,153,.38)}
-.card.is-completed-card{border-color:rgba(251,191,36,.44)}
+.card.is-verified-card{border-color:var(--sk-border-subtle,var(--line))}
+.card.is-completed-card{border-color:var(--sk-border-subtle,var(--line))}
 .card-next-date-bar{margin-top:8px;padding:6px 9px;border-radius:9px;border:1px solid rgba(251,191,36,.28);background:rgba(245,158,11,.1);color:var(--sk-text-secondary,#cbd5e1);font-size:11.5px;line-height:1.35;font-variant-numeric:tabular-nums}
 .card-next-date-bar strong{color:#fde68a}
 html[data-theme="light"] .card-next-date-bar{background:#fffbeb;color:#475569;border-color:#fde68a}
@@ -904,23 +899,25 @@ html[data-theme="light"] .hide-verified-toggle.active{background:#ecfdf5;color:#
 html[data-theme="light"] .update-verify-box{background:#ecfdf5;border-color:#6ee7b7}
 html[data-theme="light"] .update-verify-btn{background:#d1fae5;color:#065f46;border-color:#10b981}
 html[data-theme="light"] .update-verify-btn.is-verified{background:#059669;color:#fff}
-.detail-history-card{margin-top:14px;padding:13px 14px;border-radius:14px;border:1px solid var(--sk-border-subtle,var(--line));background:var(--sk-bg-base,rgba(11,18,32,.6));display:grid;gap:10px}
-html[data-theme="light"] .detail-history-card{background:#f8fafc}
-.detail-history-card h4{margin:0;font-size:13px;font-weight:850;color:var(--sk-text-primary,var(--text));display:flex;align-items:center;gap:6px}
+.detail-history-card{margin-top:14px;padding:13px 14px;border-radius:12px;border:1px solid var(--sk-border-subtle,var(--line));background:rgba(6,11,20,.42);display:grid;gap:11px}
+html[data-theme="light"] .detail-history-card{background:#f8fafc;border-color:#e2e8f0}
+.detail-history-card h4{margin:0;font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--sk-text-secondary,var(--text));display:flex;align-items:center;gap:7px}
 .detail-timeline{display:grid;gap:10px;position:relative;padding-left:20px}
-.detail-timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;border-radius:99px;background:var(--sk-border-subtle,var(--line))}
+.detail-timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;border-radius:99px;background:var(--sk-border-medium,var(--line))}
 .detail-timeline-item{position:relative;display:grid;gap:2px}
-.detail-timeline-dot{position:absolute;left:-19px;top:4px;width:10px;height:10px;border-radius:999px;background:var(--sk-accent-blue,#3b82f6);border:2px solid var(--sk-bg-surface,#0f172a)}
+.detail-timeline-dot{position:absolute;left:-19px;top:4px;width:10px;height:10px;border-radius:999px;background:var(--sk-accent-blue,#0077ff);border:2px solid var(--sk-bg-surface,#0b1220)}
 .detail-timeline-item.tone-verified .detail-timeline-dot{background:#10b981}
 .detail-timeline-item.tone-trophy .detail-timeline-dot{background:#f59e0b}
 .detail-timeline-item.tone-pending .detail-timeline-dot{background:var(--sk-text-muted,#64748b)}
-.detail-timeline-item strong{font-size:12.5px;color:var(--sk-text-primary,var(--text))}
-.detail-timeline-item span{font-size:12px;color:var(--sk-text-muted,var(--muted));line-height:1.35;font-variant-numeric:tabular-nums}
-.detail-next-batch{margin-top:4px;padding:9px 11px;border-radius:10px;border:1px dashed rgba(251,191,36,.48);background:rgba(245,158,11,.1);font-size:12.5px;color:var(--sk-text-primary,var(--text));font-variant-numeric:tabular-nums}
-html[data-theme="light"] .detail-next-batch{background:#fffbeb;color:#0f172a;border-color:#f59e0b}
-.detail-verify-btn{min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid rgba(52,211,153,.5);background:rgba(16,185,129,.16);color:#6ee7b7;font-weight:800;font-size:13px;cursor:pointer;box-sizing:border-box}
+.detail-timeline-item strong{font-size:12.5px;font-weight:750;color:var(--sk-text-primary,var(--text))}
+.detail-timeline-item span{font-size:11.5px;color:var(--sk-text-muted,var(--muted));line-height:1.38;font-variant-numeric:tabular-nums}
+.detail-next-batch{margin-top:2px;padding:10px 12px;border-radius:10px;border:1px solid rgba(251,191,36,.32);border-left:3px solid #f59e0b;background:rgba(245,158,11,.1);font-size:12px;line-height:1.4;color:var(--sk-text-primary,var(--text));font-variant-numeric:tabular-nums}
+html[data-theme="light"] .detail-next-batch{background:#fffbeb;color:#0f172a;border-color:#fde68a;border-left-color:#d97706}
+.detail-verify-btn{min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.14);color:#6ee7b7;font-weight:800;font-size:13px;cursor:pointer;box-sizing:border-box;transition:background .16s ease,border-color .16s ease,filter .16s ease}
+.detail-verify-btn:hover{background:rgba(16,185,129,.22);border-color:rgba(52,211,153,.7)}
 .detail-verify-btn.is-verified{background:#10b981;color:#03140d;border-color:#10b981}
 html[data-theme="light"] .detail-verify-btn{background:#ecfdf5;color:#065f46;border-color:#10b981}
+html[data-theme="light"] .detail-verify-btn:hover{background:#d1fae5}
 html[data-theme="light"] .detail-verify-btn.is-verified{background:#059669;color:#fff}
 .action-guard-modal{z-index:2550}
 .action-guard-panel{width:min(460px,100%);padding:22px;border-radius:20px;box-sizing:border-box;margin:0;display:grid;gap:14px}
@@ -952,10 +949,10 @@ html[data-theme="light"] .action-guard-slider{background:#f1f5f9}
 .action-guard-cancel{width:100%;min-height:46px;border-radius:12px;font-size:14px;font-weight:800;box-sizing:border-box}
 @media(max-width:768px){.update-modal.action-guard-modal{align-items:flex-end;padding:0}.action-guard-panel{width:100%;max-width:none;border-radius:22px 22px 0 0;border-bottom:0;padding:20px 16px calc(22px + env(safe-area-inset-bottom,0px))}.update-modal.action-guard-modal.show .action-guard-panel{transform:none}.result-bar-group{width:100%;justify-content:space-between}}
 </style>
-<link rel="stylesheet" href="theme-layout.css?v=5.6.0">
-<link rel="stylesheet" href="product-detail.css?v=5.6.0">
-<link rel="stylesheet" href="android-ui.css?v=5.6.0">
-<link rel="stylesheet" href="skalee-i.css?v=5.6.0">
+<link rel="stylesheet" href="theme-layout.css?v=5.6.4">
+<link rel="stylesheet" href="product-detail.css?v=5.6.2">
+<link rel="stylesheet" href="android-ui.css?v=5.6.5">
+<link rel="stylesheet" href="skalee-i.css?v=5.6.5">
 </head>
 <body class="auth-loading">
 <section id="authScreen" class="auth-screen" aria-labelledby="authTitle">
@@ -1173,12 +1170,57 @@ html[data-theme="light"] .action-guard-slider{background:#f1f5f9}
  </div>
 </section>
 <section class="page active" id="products">
- <div class="stats">
-  <div class="stat"><small>Produtos ativos</small><b id="sProducts">0</b></div>
-  <div class="stat"><small>Unidades</small><b id="sUnits">0</b></div>
-  <div class="stat"><small>Vence hoje</small><b id="sToday">0</b></div>
-  <div class="stat"><small>Até 7 dias</small><b id="s7">0</b></div>
-  <div class="stat"><small>Em oferta</small><b id="sOffer">0</b></div>
+ <div class="stats" role="region" aria-label="Resumo operacional de validades">
+  <div class="stat stat-interactive" data-kpi="active" role="button" tabindex="0" aria-pressed="false" aria-label="Mostrar todos os produtos ativos">
+   <div class="stat-head">
+    <small>Produtos ativos</small>
+    <span class="stat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg></span>
+   </div>
+   <div class="stat-body">
+    <b id="sProducts">0</b>
+    <span class="stat-hint">catálogo</span>
+   </div>
+  </div>
+  <div class="stat" data-kpi="units">
+   <div class="stat-head">
+    <small>Unidades</small>
+    <span class="stat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h18"/></svg></span>
+   </div>
+   <div class="stat-body">
+    <b id="sUnits">0</b>
+    <span class="stat-hint">monitoradas</span>
+   </div>
+  </div>
+  <div class="stat stat-interactive" data-kpi="today" role="button" tabindex="0" aria-pressed="false" aria-label="Filtrar produtos que vencem hoje">
+   <div class="stat-head">
+    <small>Vence hoje</small>
+    <span class="stat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></span>
+   </div>
+   <div class="stat-body">
+    <b id="sToday">0</b>
+    <span class="stat-hint">urgente</span>
+   </div>
+  </div>
+  <div class="stat stat-interactive" data-kpi="soon" role="button" tabindex="0" aria-pressed="false" aria-label="Filtrar produtos que vencem em até 7 dias">
+   <div class="stat-head">
+    <small>Até 7 dias</small>
+    <span class="stat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+   </div>
+   <div class="stat-body">
+    <b id="s7">0</b>
+    <span class="stat-hint">próx. semana</span>
+   </div>
+  </div>
+  <div class="stat stat-interactive" data-kpi="offer" role="button" tabindex="0" aria-pressed="false" aria-label="Filtrar produtos em oferta">
+   <div class="stat-head">
+    <small>Em oferta</small>
+    <span class="stat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></svg></span>
+   </div>
+   <div class="stat-body">
+    <b id="sOffer">0</b>
+    <span class="stat-hint">em promoção</span>
+   </div>
+  </div>
  </div>
 
  <div class="searchrow with-layout">
@@ -4425,10 +4467,15 @@ function findProductByIdAny(productId) {
  return products.find((item) => String(item.id) === idStr) || completedProducts.find((item) => String(item.id) === idStr) || null;
 }
 
-function isProductVerified(product) {
+function isProductVerified(product, referenceDate = new Date()) {
  if (!product || product.completedAt) return false;
- return product.isVerified === true || Boolean(product.verifiedAt);
+ const verifiedAt = product.verifiedAt || null;
+ if (!verifiedAt) return false;
+ const verifiedKey = getNotificationChecklistDateKey(verifiedAt);
+ const todayKey = getNotificationChecklistDateKey(referenceDate);
+ return Boolean(verifiedKey && todayKey && verifiedKey === todayKey);
 }
+window.isProductVerified = isProductVerified;
 
 async function toggleProductVerificationState(product, nextVerified = null) {
  if (!product || product.completedAt || !window.skaleeDb?.setProductVerified) return null;
@@ -4471,8 +4518,8 @@ async function toggleProductVerificationState(product, nextVerified = null) {
    maybeCelebrateNotificationCompletion(eligible, verifiedCount);
    showToast(
     res?.syncedToDb === false
-     ? `${product.name} marcado localmente (sem sincronização com o banco).`
-     : `${product.name} marcado como averiguado para toda a equipe!`,
+     ? `${product.name} marcado localmente hoje (sem sincronização com o banco).`
+     : `${product.name} marcado como averiguado hoje para toda a equipe!`,
     res?.syncedToDb === false ? "info" : "success",
     "✓"
    );
@@ -4728,6 +4775,7 @@ function checkRoutineDayRollover() {
   console.debug(`[ROTINA CHECKLIST] Virada de dia detectada: ${lastSeenRoutineDayKey} -> ${todayKey}`);
   lastSeenRoutineDayKey = todayKey;
   if (els.today) els.today.textContent = new Date().toLocaleDateString("pt-BR");
+  if (typeof render === "function") render();
   if (typeof renderNotificationCenter === "function") renderNotificationCenter();
   if (typeof scheduleNotificationCenterReload === "function") scheduleNotificationCenterReload(0);
   scheduleDashboardStatsReload(0);
@@ -8932,6 +8980,18 @@ function syncFilterUI() {
    chip.textContent = baseLabel;
   }
  });
+
+ const kpiStates = [
+  [els.sProducts?.closest(".stat"), !hasFilters],
+  [els.sToday?.closest(".stat"), activeFilters.expiryRange === "today"],
+  [els.s7?.closest(".stat"), activeFilters.expiryRange === "7"],
+  [els.sOffer?.closest(".stat"), activeFilters.offerStatus === "offer"]
+ ];
+ kpiStates.forEach(([card, active]) => {
+  if (!card) return;
+  card.classList.toggle("is-active", Boolean(active));
+  card.setAttribute("aria-pressed", active ? "true" : "false");
+ });
 }
 
 function toggleFilterChip(filterKey) {
@@ -8988,10 +9048,21 @@ els.hideVerifiedToggle?.addEventListener("click", () => {
  render();
 });
 
-els.sToday?.closest(".stat")?.addEventListener("click", () => toggleFilterChip("today"));
-els.s7?.closest(".stat")?.addEventListener("click", () => toggleFilterChip("7"));
-els.sOffer?.closest(".stat")?.addEventListener("click", () => toggleFilterChip("offer"));
-els.sProducts?.closest(".stat")?.addEventListener("click", () => resetActiveFilters());
+const bindKpiCardAction = (el, handler) => {
+ const card = el?.closest(".stat");
+ if (!card) return;
+ card.addEventListener("click", handler);
+ card.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+   event.preventDefault();
+   handler();
+  }
+ });
+};
+bindKpiCardAction(els.sToday, () => toggleFilterChip("today"));
+bindKpiCardAction(els.s7, () => toggleFilterChip("7"));
+bindKpiCardAction(els.sOffer, () => toggleFilterChip("offer"));
+bindKpiCardAction(els.sProducts, () => resetActiveFilters());
 
 syncFilterUI();
 
@@ -9284,14 +9355,16 @@ function syncUpdateVerifyBoxUI(product) {
  els.toggleVerifyProduct.classList.toggle("is-verified", isVerified);
  els.toggleVerifyProduct.textContent = isVerified ? "✓ Averiguado (desmarcar)" : "✓ Marcar averiguado";
  if (els.updateVerifyTitle) {
-  els.updateVerifyTitle.textContent = isVerified ? "Produto averiguado na gôndola" : "Conferência na gôndola";
+  els.updateVerifyTitle.textContent = isVerified ? "Produto averiguado hoje na gôndola" : "Conferência diária na gôndola";
  }
  if (els.updateVerifyMeta) {
   els.updateVerifyMeta.textContent = isVerified
    ? (product.verifiedAt
-      ? `Conferido em ${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}.`
-      : `Conferido${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : " pela equipe"}.`)
-   : "Apenas conferiu? Marque como averiguado sem precisar excluir.";
+      ? `Conferido hoje em ${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}.`
+      : `Conferido hoje${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : " pela equipe"}.`)
+   : (product.verifiedAt
+      ? `Última conferência em ${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}. Marque novamente na ronda de hoje.`
+      : "Apenas conferiu? Marque como averiguado na ronda de hoje sem precisar excluir.");
  }
 }
 
@@ -9425,20 +9498,31 @@ function openProductDetailModal(product, sourceCard) {
   title: "📦 Cadastrado no controle",
   meta: `${formatDateTime(product.createdAt)} · ${product.qty} un. com validade ${expiryText}`
  });
- if (isVerified || product.verifiedAt) {
+ if (isVerified) {
   timelineItems.push({
    tone: "tone-verified",
-   title: "✓ Averiguado na gôndola",
+   title: "✓ Averiguado hoje na gôndola",
    meta: product.verifiedAt
     ? `${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}`
     : (product.verifiedByEmail ? `Conferido por ${displayUserName(product.verifiedByEmail)}` : "Conferido pela equipe")
   });
- } else if (!isCompleted) {
-  timelineItems.push({
-   tone: "tone-pending",
-   title: "⏳ Aguardando averiguação",
-   meta: "Ainda não foi marcado como conferido nesta ronda"
-  });
+ } else {
+  if (product.verifiedAt) {
+   timelineItems.push({
+    tone: "",
+    title: "✓ Última averiguação",
+    meta: `${formatDateTime(product.verifiedAt)}${product.verifiedByEmail ? ` por ${displayUserName(product.verifiedByEmail)}` : ""}`
+   });
+  }
+  if (!isCompleted) {
+   timelineItems.push({
+    tone: "tone-pending",
+    title: "⏳ Aguardando averiguação de hoje",
+    meta: product.verifiedAt
+     ? "Rotina diária reiniciada — ainda não conferido hoje"
+     : "Ainda não foi marcado como conferido hoje"
+   });
+  }
  }
  if (product.updatedAt && product.updatedAt !== product.createdAt && product.updatedAt !== product.completedAt) {
   timelineItems.push({
@@ -9454,13 +9538,18 @@ function openProductDetailModal(product, sourceCard) {
    meta: `${formatDateTime(product.completedAt)}${product.updatedByEmail ? ` por ${displayUserName(product.updatedByEmail)}` : ""}`
   });
  }
+ const iconClock = `<svg class="detail-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+ const iconOverview = `<svg class="detail-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
+ const iconLogistics = `<svg class="detail-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>`;
+ const iconStats = `<svg class="detail-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`;
+ const iconPlus = `<svg class="detail-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
  const historyMarkup = `
   <section class="detail-history-card" aria-label="História do produto">
-   <h4>📜 História deste produto</h4>
+   <h4>${iconClock} História deste produto</h4>
    <div class="detail-timeline">
     ${timelineItems.map((step) => `<div class="detail-timeline-item ${step.tone}"><span class="detail-timeline-dot" aria-hidden="true"></span><strong>${step.title}</strong><span>${escapeHtml(step.meta)}</span></div>`).join("")}
    </div>
-   ${isCompleted ? `<div class="detail-next-batch">${nextBatch ? `📅 <strong>Próxima validade ativa:</strong> ${escapeHtml(nextBatchExpiry)} (${nextBatch.qty} un. em ${escapeHtml(nextBatch.store || product.store)})` : `📅 Nenhuma outra validade ativa cadastrada para este produto nesta loja.`}</div>` : ""}
+   ${isCompleted ? `<div class="detail-next-batch">${nextBatch ? `<strong>Próxima validade ativa:</strong> ${escapeHtml(nextBatchExpiry)} (${nextBatch.qty} un. em ${escapeHtml(nextBatch.store || product.store)})` : `Nenhuma outra validade ativa cadastrada para este produto nesta loja.`}</div>` : ""}
   </section>`;
 
  els.productDetailBody.innerHTML = `
@@ -9473,12 +9562,12 @@ function openProductDetailModal(product, sourceCard) {
    </div>
    <button type="button" class="detail-photo detail-gallery-trigger" aria-label="Abrir galeria de fotos do produto">${photoMarkup}<span class="detail-gallery-hint">⤢ Ver fotos</span></button>
    <h2 id="productDetailTitle" class="detail-title" title="${escapeHtml(product.name)}">${escapeHtml(product.name)}</h2>
-   <div class="detail-codes">Int: ${escapeHtml(firstCode)} | Barras: ${escapeHtml(firstBarcode)} | Forn: ${escapeHtml(firstSupplierCode)}</div>
+   <div class="detail-codes">Int: ${escapeHtml(firstCode)} · Barras: ${escapeHtml(firstBarcode)} · Forn: ${escapeHtml(firstSupplierCode)}</div>
    ${product.brandName ? `<div class="detail-brand">Marca: ${escapeHtml(product.brandName)}</div>` : ''}
   </header>
   <div class="detail-carousel" tabindex="0" role="region" aria-roledescription="carrossel" aria-label="Detalhes do produto; use as setas para navegar">
    <section class="detail-slide" role="group" aria-label="1 de 3: Visão geral e validade">
-    <h3>▤ Visão Geral &amp; Validade <small>1 de 3</small></h3>
+    <h3><span class="detail-slide-heading">${iconOverview}<span>Visão Geral &amp; Validade</span></span><small>1 de 3</small></h3>
     <div class="detail-rows">
      ${row('Loja', product.store)}
      ${row(isCompleted ? 'Quantidade do lote concluído' : 'Quantidade com validade curta', `${product.qty} un.`)}
@@ -9493,10 +9582,10 @@ function openProductDetailModal(product, sourceCard) {
     ${!isCompleted ? renderProductSgOfferDetailMarkup(product) : ''}
    </section>
    <section class="detail-slide" role="group" aria-label="2 de 3: Logística e estoque SG">
-    <h3>▥ Logística &amp; Estoque SG <small>2 de 3</small></h3><div id="detailSgContent"></div>
+    <h3><span class="detail-slide-heading">${iconLogistics}<span>Logística &amp; Estoque SG</span></span><small>2 de 3</small></h3><div id="detailSgContent"></div>
    </section>
    <section class="detail-slide" role="group" aria-label="3 de 3: Estatísticas e desempenho">
-    <h3>▥ Estatísticas &amp; Desempenho <small>3 de 3</small></h3><div id="detailStatsContent"></div>
+    <h3><span class="detail-slide-heading">${iconStats}<span>Estatísticas &amp; Desempenho</span></span><small>3 de 3</small></h3><div id="detailStatsContent"></div>
    </section>
   </div>
   <footer class="detail-footer">
@@ -9504,7 +9593,7 @@ function openProductDetailModal(product, sourceCard) {
    <div class="detail-actions">
     <button id="closeDetailAction" class="btn2" type="button">Fechar</button>
     ${isCompleted
-     ? (isViewer ? '' : `<button class="btn register-next-date-from-detail" type="button" data-product-id="${escapeHtml(product.id)}">➕ Cadastrar nova data</button>`)
+     ? (isViewer ? '' : `<button class="btn register-next-date-from-detail" type="button" data-product-id="${escapeHtml(product.id)}">${iconPlus}<span>Cadastrar nova data</span></button>`)
      : (isViewer ? '' : `<button class="detail-verify-btn${isVerified ? ' is-verified' : ''}" type="button" data-product-id="${escapeHtml(product.id)}">${isVerified ? '✓ Averiguado' : '✓ Averiguar'}</button><button class="btn update-from-detail" type="button" data-product-id="${escapeHtml(product.id)}"${updating ? ' disabled' : ''}>${updating ? 'Atualizando...' : '✎ Atualizar'}</button>`)}
    </div>
   </footer>`;

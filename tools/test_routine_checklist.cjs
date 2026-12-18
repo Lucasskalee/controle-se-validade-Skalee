@@ -206,3 +206,69 @@ assert.equal(
 );
 
 console.log("PASS: Modo Rotina Diária do Checklist validado com sucesso.");
+
+// ----------------------------------------------------
+// TESTE 3: Averiguados em Modo Rotina Diária (reinicia automaticamente no outro dia)
+// ----------------------------------------------------
+console.log("Testando Rotina Diária de Averiguados...");
+
+function isProductVerified(product, referenceDate = new Date()) {
+  if (!product || product.completedAt) return false;
+  const verifiedAt = product.verifiedAt || null;
+  if (!verifiedAt) return false;
+  const verifiedKey = getNotificationChecklistDateKey(verifiedAt);
+  const todayKey = getNotificationChecklistDateKey(referenceDate);
+  return Boolean(verifiedKey && todayKey && verifiedKey === todayKey);
+}
+
+const produtoAveriguadoDia1 = {
+  id: "prod-av-1",
+  name: "Iogurte Natural",
+  isVerified: true,
+  verifiedAt: new Date("2026-11-14T09:15:00").toISOString(),
+  completedAt: null
+};
+
+assert.equal(
+  isProductVerified(produtoAveriguadoDia1, new Date("2026-11-14T18:30:00")),
+  true,
+  "Produto averiguado hoje deve permanecer marcado ao longo do mesmo dia"
+);
+
+assert.equal(
+  isProductVerified(produtoAveriguadoDia1, new Date("2026-11-15T00:05:00")),
+  false,
+  "No dia seguinte, o status de averiguado deve sumir automaticamente mesmo com isVerified=true no banco"
+);
+
+const produtoReaveriguadoDia2 = {
+  ...produtoAveriguadoDia1,
+  verifiedAt: new Date("2026-11-15T08:20:00").toISOString()
+};
+
+assert.equal(
+  isProductVerified(produtoReaveriguadoDia2, new Date("2026-11-15T14:00:00")),
+  true,
+  "Ao averiguar novamente no segundo dia, volta a constar como averiguado naquele dia"
+);
+
+assert.equal(
+  isProductVerified(produtoReaveriguadoDia2, new Date("2026-11-16T07:00:00")),
+  false,
+  "No terceiro dia, reinicia novamente para nova conferência diária"
+);
+
+assert.equal(
+  isProductVerified({ ...produtoReaveriguadoDia2, completedAt: new Date("2026-11-15T10:00:00").toISOString() }, new Date("2026-11-15T14:00:00")),
+  false,
+  "Produto concluído nunca deve aparecer como averiguado ativo"
+);
+
+assert.equal(
+  isProductVerified({ id: "prod-legado", isVerified: true, verifiedAt: null }, new Date("2026-11-15T10:00:00")),
+  false,
+  "Registro legado sem data verifiedAt não deve travar como averiguado eternamente"
+);
+
+console.log("PASS: Rotina Diária de Averiguados validada com sucesso.");
+

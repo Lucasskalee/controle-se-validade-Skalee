@@ -37,11 +37,27 @@
   if (a.points.length < 2) return '<p class="detail-note">Dados insuficientes: são necessárias duas cargas em datas distintas.</p>';
   const points = a.points;
   const min = Math.min(...points.map(p => p.stock)), max = Math.max(...points.map(p => p.stock));
-  const start = day(points[0].date), duration = day(points.at(-1).date) - start;
-  const coords = points.map(p => ({ x: 28 + (day(p.date) - start) / duration * 264, y: 68 - (p.stock - min) / (max - min || 1) * 42 }));
-  return `<svg class="detail-chart" viewBox="0 0 320 106" role="img" aria-label="Histórico de estoque SG: ${points.map(p => `${date(p.date)}: ${fmt(p.stock)} unidades`).join('; ')}">
-   <polyline points="${coords.map(p => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5"/>
-   ${coords.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="3" fill="currentColor"/>${points.length <= 5 || i === 0 || i === points.length - 1 ? `<text x="${p.x}" y="${p.y - 9}" text-anchor="middle">${fmt(points[i].stock)}</text><text x="${p.x}" y="96" text-anchor="middle">${date(points[i].date).slice(0, 5)}</text>` : ''}`).join('')}
+  const start = day(points[0].date), duration = day(points.at(-1).date) - start || 1;
+  const coords = points.map(p => ({ x: 26 + (day(p.date) - start) / duration * 268, y: 70 - (p.stock - min) / (max - min || 1) * 42 }));
+  const areaPoints = `${coords[0].x},82 ${coords.map(p => `${p.x},${p.y}`).join(' ')} ${coords.at(-1).x},82`;
+  const lastIdx = coords.length - 1;
+  const showDate = coords.map((_, i) => i === 0 || i === lastIdx);
+  let lastShownX = coords[0].x;
+  for (let i = 1; i < lastIdx; i++) {
+   if (points.length <= 5 && coords[i].x - lastShownX >= 36 && coords[lastIdx].x - coords[i].x >= 36) {
+    showDate[i] = true;
+    lastShownX = coords[i].x;
+   }
+  }
+  return `<svg class="detail-chart" viewBox="0 0 320 108" role="img" aria-label="Histórico de estoque SG: ${points.map(p => `${date(p.date)}: ${fmt(p.stock)} unidades`).join('; ')}">
+   <line x1="20" y1="82" x2="300" y2="82" class="detail-chart-axis"/>
+   <polygon points="${areaPoints}" fill="currentColor" fill-opacity="0.11"/>
+   <polyline points="${coords.map(p => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+   ${coords.map((p, i) => {
+    const showVal = points.length <= 5 || i === 0 || i === lastIdx;
+    const valY = Math.max(13, p.y - 10);
+    return `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="currentColor"/>${showVal ? `<text x="${p.x}" y="${valY}" text-anchor="middle" class="detail-chart-val">${fmt(points[i].stock)}</text>` : ''}${showDate[i] ? `<text x="${p.x}" y="99" text-anchor="middle" class="detail-chart-date">${date(points[i].date).slice(0, 5)}</text>` : ''}`;
+   }).join('')}
   </svg><p class="detail-note">${a.complete ? 'Cargas diárias disponíveis no período consultado.' : 'Pontos disponíveis: primeira, anterior e atual; histórico completo indisponível.'}</p>`;
  }
  function statistics(a, qty, days) {

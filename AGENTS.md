@@ -18,3 +18,13 @@ A modernização mobile está em validação local. A instrução atual do usuá
 ## Skill local de QA visual
 
 Quando solicitado um ciclo de inspeção visual, utilize `.agents/skills/skalee-visual-qa/SKILL.md`. A skill usa o Chrome Headless/CDP existente, captura telas reais em `.tmp/skalee-visual-qa/`, inspeciona visualmente os PNGs e registra geometria, overflow, safe areas e áreas de toque. Correções devem ser pequenas, justificadas por evidência e limitadas à interface.
+
+## Skills instaladas no projeto (`skills/`)
+
+As seguintes skills estão instaladas localmente em `skills/` (cada pasta contém seu próprio `SKILL.md`):
+- **Anti-UI-Slop** (`skills/anti-ui-slop`): criação, polimento, simplificação e auditoria de interface.
+- **UI/UX Pro Max** (`skills/ui-ux-pro-max`, `skills/design`, `skills/design-system`, `skills/ui-styling`, `skills/brand`, `skills/banner-design`, `skills/slides`): catálogo de padrões, tipografia, acessibilidade e sistemas de design.
+- **Taste Skill Classics** (`skills/taste-skill-v1`, `skills/taste-skill-v2-experimental`, `skills/gpt-tasteskill`, `skills/minimalist-skill`, `skills/soft-skill`, `skills/stitch-skill`, `skills/brutalist-skill`): direções visuais e refinamento estético.
+- **Vercel Agent Skills & Find Skills** (`skills/web-design-guidelines`, `skills/writing-guidelines`, `skills/composition-patterns`, `skills/deploy-to-vercel`, `skills/vercel-optimize`, `skills/vercel-cli-with-tokens`, `skills/react-best-practices`, `skills/react-native-skills`, `skills/react-view-transitions`, `skills/find-skills`): diretrizes web, escrita de interface, deploy e descoberta de skills.
+
+**Hierarquia obrigatória:** ao aplicar qualquer skill externa acima, as regras deste `AGENTS.md` e do [DESIGN.md](DESIGN.md) prevalecem sempre (identidade Dark-First Skalee, tokens oficiais `--sk-*` e stack HTML/CSS/JS Vanilla sem instalar Tailwind, Bootstrap ou frameworks externos de UI).
