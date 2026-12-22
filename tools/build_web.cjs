@@ -7,7 +7,7 @@ const out = path.join(root, 'dist');
 if (out !== path.resolve(root, 'dist')) throw new Error('Invalid output');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'vendor'), { recursive: true });
-const files = ['index.html', 'poster.html',
+const files = ['index.html', 'poster.html', 'conquistas-lab.html', 'boot-lab.html', 'cloud-lab.html',
  'auth.css', 'theme-layout.css', 'admin-cadastros.css', 'notification-center.css',
  'product-detail.css', 'android-ui.css', 'skalee-i.css', 'auth.js', 'admin-cadastros.js', 'audit-access.js', 'audit-report-generator.js',
  'local-store.js', 'local-query.js', 'product-image-service.js', 'product-detail.js', 'product-gallery.js',
@@ -24,9 +24,13 @@ async function main() {
   bundle: true, format: 'esm', platform: 'browser', target: 'es2020', outfile: path.join(out, 'vendor/supabase.js') });
  fs.copyFileSync(path.join(root, 'node_modules/@zxing/browser/umd/zxing-browser.min.js'), path.join(out, 'vendor/zxing-browser.min.js'));
  fs.copyFileSync(path.join(root, 'node_modules/html5-qrcode/html5-qrcode.min.js'), path.join(out, 'vendor/html5-qrcode.min.js'));
- for (const file of ['auth.js', 'poster.html']) {
+ for (const [file, vendorPath] of [
+  ['auth.js', './vendor/supabase.js'],
+  ['poster.html', './vendor/supabase.js'],
+  ['components/conquistas-lab/conquistasIdentityService.js', '../../vendor/supabase.js']
+ ]) {
   const target = path.join(out, file);
-  fs.writeFileSync(target, fs.readFileSync(target, 'utf8').replace('https://esm.sh/@supabase/supabase-js@2.55.0', './vendor/supabase.js'));
+  fs.writeFileSync(target, fs.readFileSync(target, 'utf8').replace('https://esm.sh/@supabase/supabase-js@2.55.0', vendorPath));
  }
  const index = path.join(out, 'index.html');
  fs.writeFileSync(index, fs.readFileSync(index, 'utf8')

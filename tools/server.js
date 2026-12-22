@@ -27,7 +27,10 @@ const MIME_TYPES = {
 
 const REWRITES = {
   "/": "/index.html",
-  "/portal": "/portal.html"
+  "/portal": "/portal.html",
+  "/conquistas-lab": "/conquistas-lab.html",
+  "/boot-lab": "/boot-lab.html",
+  "/cloud-lab": "/cloud-lab.html"
 };
 
 const server = http.createServer((req, res) => {

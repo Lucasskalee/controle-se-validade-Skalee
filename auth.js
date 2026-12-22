@@ -85,9 +85,17 @@ async function runValidityProductSelectWithFallback(buildQuery) {
  return attempt(validityVerificationSchemaTier);
 }
 
+function getScopedLocalVerificationsKey() {
+ if (!activeUserId) return null;
+ const orgSegment = activeOrganizationId ? String(activeOrganizationId).trim() : "default_org";
+ return `skalee.product.verifications.v2:${activeUserId}:${orgSegment}`;
+}
+
 function readLocalProductVerifications() {
  try {
-  const raw = localStorage.getItem(LOCAL_PRODUCT_VERIFICATIONS_KEY);
+  const key = getScopedLocalVerificationsKey();
+  if (!key) return {};
+  const raw = localStorage.getItem(key);
   const parsed = raw ? JSON.parse(raw) : {};
   return parsed && typeof parsed === "object" ? parsed : {};
  } catch (_) {
@@ -113,6 +121,8 @@ function isVerifiedTimestampToday(verifiedAt, referenceDate = new Date()) {
 
 function writeLocalProductVerification(id, isVerified, verifiedAt, verifiedByEmail) {
  try {
+  const storageKey = getScopedLocalVerificationsKey();
+  if (!storageKey) return;
   const map = readLocalProductVerifications();
   const key = String(id || "");
   if (!key) return;
@@ -121,7 +131,7 @@ function writeLocalProductVerification(id, isVerified, verifiedAt, verifiedByEma
   } else {
    delete map[key];
   }
-  localStorage.setItem(LOCAL_PRODUCT_VERIFICATIONS_KEY, JSON.stringify(map));
+  localStorage.setItem(storageKey, JSON.stringify(map));
  } catch (_) {}
 }
 
@@ -356,10 +366,23 @@ async function resolveRetailLocation(input) {
 let mode = "sign-in";
 let activeUserId;
 let activeUserEmail = "";
+let activeOrganizationId = null;
 let activeAccessRole = "editor";
 let manualAuthInProgress = false;
 let hasDispatchedAuthenticated = false;
 let syncSessionGeneration = 0;
+
+function syncActiveOrganizationScope(orgId) {
+ const normalized = typeof orgId === "string" && orgId.trim() ? orgId.trim() : null;
+ activeOrganizationId = normalized;
+ if (window.skaleeLocalStore?.setActiveCacheScope && activeUserId) {
+  window.skaleeLocalStore.setActiveCacheScope({
+   userId: activeUserId,
+   organizationId: activeOrganizationId
+  });
+ }
+ return activeOrganizationId;
+}
 
 function getAdminPermissions() {
  const isPlatformAdmin = activeAccessRole === "platform_admin";
@@ -375,6 +398,15 @@ function getAdminPermissions() {
 }
 
 window.skaleeAdminPermissions = getAdminPermissions;
+window.skaleeAuth = {
+ getActiveUserContext: () => ({
+  userId: activeUserId || null,
+  email: activeUserEmail || "",
+  accessRole: activeAccessRole || "editor",
+  organizationId: activeOrganizationId || null
+ }),
+ setActiveOrganizationId: (orgId) => syncActiveOrganizationScope(orgId)
+};
 
 async function getCurrentUser() {
  const { data: { user }, error } = await supabase.auth.getUser();
@@ -442,7 +474,10 @@ function fromDatabase(row) {
    isVerified: resolvedIsVerified,
    verifiedAt: resolvedVerifiedAt,
    verifiedByEmail: resolvedVerifiedBy,
+   verifiedByUserId: row.verified_by_user_id || null,
    ownerId: row.user_id,
+   organizationId: row.organization_id || null,
+   sectorId: row.sector_id || null,
    updatedByEmail: row.updated_by_email || "",
   catalogProductId: row.catalog_product_id,
   brandId: row.brand_id,
@@ -1281,18 +1316,42 @@ function isNetworkError(error) {
 }
 
 let isProcessingSyncQueue = false;
+const inFlightVerificationOps = new Map();
+
+function generateOperationUuid() {
+ try {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+   return crypto.randomUUID();
+  }
+ } catch (_) {}
+ return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+  const r = (Math.random() * 16) | 0;
+  const v = c === "x" ? r : (r & 0x3) | 0x8;
+  return v.toString(16);
+ });
+}
+
+function isActivityRpcMissingError(error) {
+ const code = String(error?.code || "").toUpperCase();
+ const msg = String(error?.message || error?.details || "").toLowerCase();
+ return code === "PGRST202" || code === "42883" || msg.includes("could not find the function") || msg.includes("does not exist");
+}
 
 function getOfflineQueueContext(product = {}, fallback = {}) {
  const locationId = product.retailLocationId || product.retail_location_id || fallback.retailLocationId || null;
  const locationName = product.retailLocationName || product.retail_location_name || product.store || fallback.retailLocationName || fallback.store || null;
+ const organizationId = product.organizationId || product.organization_id || fallback.organizationId || activeOrganizationId || null;
  const baseUpdatedAt = product.updatedAt || product.updated_at || fallback.baseProductUpdatedAt || null;
  const baseProductId = product.id || fallback.baseProductId || null;
+ const operationId = fallback.operationId || generateOperationUuid();
  return {
   ownerUserId: activeUserId || null,
+  organizationId,
   retailLocationId: locationId,
   retailLocationName: locationName,
   baseProductUpdatedAt: baseUpdatedAt,
-  baseProductId
+  baseProductId,
+  operationId
  };
 }
 
@@ -1310,7 +1369,7 @@ function createOfflineConflictError(reason, message) {
 }
 
 function isOfflineConflictError(error) {
- return error?.code === "OFFLINE_CONFLICT" || error?.conflictReason === "updated_at_mismatch" || error?.conflictReason === "missing_base_version";
+ return error?.code === "OFFLINE_CONFLICT" || error?.conflictReason === "updated_at_mismatch" || error?.conflictReason === "missing_base_version" || error?.conflictReason === "lot_already_completed";
 }
 
 function createOfflineOperationError(kind, message, cause = null) {
@@ -1324,7 +1383,7 @@ function createOfflineOperationError(kind, message, cause = null) {
 function classifySupabaseOperationError(error) {
  const code = String(error?.code || "").toUpperCase();
  const status = Number(error?.status || error?.statusCode || 0);
- if (code === "PGRST116" || status === 404) return "product_not_found";
+ if (code === "PGRST116" || code === "P0002" || status === 404) return "product_not_found";
  if (code === "42501" || status === 401 || status === 403) return "permission_denied";
  return null;
 }
@@ -1332,6 +1391,7 @@ function classifySupabaseOperationError(error) {
 async function processOfflineSyncQueue() {
  if (isProcessingSyncQueue || !navigator.onLine || !activeUserId || !window.skaleeLocalStore) return;
  const queueUserId = activeUserId;
+ const queueOrgId = activeOrganizationId;
  const queueGeneration = syncSessionGeneration;
  const sessionChanged = () => queueUserId !== activeUserId || queueGeneration !== syncSessionGeneration;
  const blockAfterSessionChange = async (item) => {
@@ -1344,7 +1404,9 @@ async function processOfflineSyncQueue() {
  };
  isProcessingSyncQueue = true;
  try {
-  const queue = await window.skaleeLocalStore.getPendingSyncQueue();
+  const queue = window.skaleeLocalStore.getPendingSyncQueueForScope
+   ? await window.skaleeLocalStore.getPendingSyncQueueForScope({ ownerUserId: queueUserId, organizationId: queueOrgId })
+   : await window.skaleeLocalStore.getPendingSyncQueue();
   if (window.skaleePerformanceStats) window.skaleePerformanceStats.offlineQueue = queue.length;
   if (!queue.length) {
    isProcessingSyncQueue = false;
@@ -1355,7 +1417,8 @@ async function processOfflineSyncQueue() {
     if (sessionChanged()) break;
     if (!item.ownerUserId || item.status === "blocked" || item.status === "conflict") continue;
     if (item.ownerUserId !== queueUserId) continue;
-    if (["update", "complete", "delete"].includes(item.operation) && !item.baseProductUpdatedAt) {
+    if (item.organizationId && queueOrgId && item.organizationId !== queueOrgId) continue;
+    if (["update", "complete", "reopen", "verify", "delete"].includes(item.operation) && !item.baseProductUpdatedAt) {
      await window.skaleeLocalStore.updateSyncQueueItem(item.id, {
       status: "conflict",
       blockedReason: "missing_base_version",
@@ -1378,11 +1441,18 @@ async function processOfflineSyncQueue() {
       await blockAfterSessionChange(item);
       continue;
      }
+    const replayOpts = {
+     skipOfflineQueue: true,
+     operationId: item.operationId || item.operationKey || generateOperationUuid(),
+     clientExecutedAt: item.capturedAt || item.createdAt || new Date().toISOString(),
+     sourceChannel: "offline",
+     expectedUpdatedAt: item.baseProductUpdatedAt || null
+    };
     if (item.operation === "create") {
      const saved = item.payload.draftUserId && item.payload.recoveryProductId
-      ? await window.skaleeDb.updateProduct(item.payload.recoveryProductId, { processedPhoto: item.payload.processedPhoto, imageSource: item.payload.imageSource }, { skipOfflineQueue: true })
+      ? await window.skaleeDb.updateProduct(item.payload.recoveryProductId, { processedPhoto: item.payload.processedPhoto, imageSource: item.payload.imageSource }, replayOpts)
       : await window.skaleeDb.saveProduct(item.payload, {
-         skipOfflineQueue: true,
+         ...replayOpts,
          onCreated: item.payload.draftUserId ? async id => {
           item.payload.recoveryProductId = id;
           await window.skaleeLocalStore.updateSyncQueueItem(item.id, { payload: item.payload });
@@ -1398,21 +1468,59 @@ async function processOfflineSyncQueue() {
      await window.skaleeLocalStore.saveProduct(saved);
      await window.skaleeRegistrationDraft?.synced(item.payload.temporaryId, { ...saved, draftStoreId: item.payload.draftStoreId }, item.payload.draftUserId);
     } else if (item.operation === "update") {
-      const updated = await window.skaleeDb.updateProduct(item.payload.id, item.payload.changes, { skipOfflineQueue: true, expectedUpdatedAt: item.baseProductUpdatedAt });
+      const updated = await window.skaleeDb.updateProduct(item.payload.id, item.payload.changes, replayOpts);
       if (sessionChanged()) {
        await blockAfterSessionChange(item);
        continue;
       }
      await window.skaleeLocalStore.saveProduct(updated);
     } else if (item.operation === "complete") {
-      await window.skaleeDb.completeProduct(item.payload.id, { skipOfflineQueue: true, expectedUpdatedAt: item.baseProductUpdatedAt });
+      await window.skaleeDb.completeProduct(item.payload.id, replayOpts);
       if (sessionChanged()) {
        await blockAfterSessionChange(item);
        continue;
       }
      await window.skaleeLocalStore.deleteProduct(item.payload.id);
+    } else if (item.operation === "reopen") {
+      await window.skaleeDb.reopenProduct(item.payload.id, { ...replayOpts, changeReason: item.payload?.changeReason || null });
+      if (sessionChanged()) {
+       await blockAfterSessionChange(item);
+       continue;
+      }
+    } else if (item.operation === "verify") {
+      const verifiedRes = await window.skaleeDb.setProductVerified(item.payload.id, Boolean(item.payload.verified), {
+       ...replayOpts,
+       changeReason: item.payload?.changeReason || null
+      });
+      if (sessionChanged()) {
+       await blockAfterSessionChange(item);
+       continue;
+      }
+      const cachedProduct = await window.skaleeLocalStore.getProduct(item.payload.id);
+      if (cachedProduct && verifiedRes) {
+       await window.skaleeLocalStore.saveProduct({
+        ...cachedProduct,
+        isVerified: Boolean(verifiedRes.isVerified),
+        verifiedAt: verifiedRes.verifiedAt || null,
+        verifiedByEmail: verifiedRes.verifiedByEmail || "",
+        verifiedByUserId: verifiedRes.verifiedByUserId || null,
+        updatedAt: verifiedRes.updatedAt || cachedProduct.updatedAt,
+        isOffline: false
+       });
+      }
+    } else if (item.operation === "checklist") {
+      await window.skaleeDb.recordChecklistTransition(item.payload.retailLocationId, item.payload.action, {
+       ...replayOpts,
+       windowDays: item.payload?.windowDays,
+       eligibleLotCount: item.payload?.eligibleLotCount,
+       changeReason: item.payload?.changeReason || null
+      });
+      if (sessionChanged()) {
+       await blockAfterSessionChange(item);
+       continue;
+      }
     } else if (item.operation === "delete") {
-      await window.skaleeDb.deleteProduct(item.payload.id, { skipOfflineQueue: true, expectedUpdatedAt: item.baseProductUpdatedAt });
+      await window.skaleeDb.deleteProduct(item.payload.id, replayOpts);
       if (sessionChanged()) {
        await blockAfterSessionChange(item);
        continue;
@@ -2589,6 +2697,7 @@ window.skaleeDb = {
   if (!navigator.onLine && !options.skipOfflineQueue && window.skaleeLocalStore) {
     if (!activeUserId) throw new Error("Não é possível salvar offline sem usuário autenticado.");
    const tempId = `offline_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+   const opId = options.operationId || (typeof generateOperationUuid === "function" ? generateOperationUuid() : null);
    const localProduct = {
     ...product,
     id: tempId,
@@ -2600,7 +2709,7 @@ window.skaleeDb = {
     isOffline: true
    };
    await window.skaleeLocalStore.saveProduct(localProduct);
-   await enqueueOfflineProductOperation("create", { ...product, temporaryId: tempId }, product, { baseProductId: tempId });
+   await enqueueOfflineProductOperation("create", { ...product, temporaryId: tempId }, product, { baseProductId: tempId, operationId: opId });
    await options.onQueued?.(tempId);
    return localProduct;
   }
@@ -2610,16 +2719,46 @@ window.skaleeDb = {
    photo: product.processedPhoto ? "" : product.photo || "",
    photoPath: product.processedPhoto ? "" : (product.photoPath || "")
   };
+  const opId = options.operationId || (typeof generateOperationUuid === "function" ? generateOperationUuid() : null);
+  const executedAt = options.clientExecutedAt || new Date().toISOString();
+  const sourceChannel = options.sourceChannel === "offline" ? "offline" : "online";
 
   let data;
   try {
-   const res = await supabase
-    .from("validity_products")
-    .insert(toDatabase(productForInsert))
-    .select(VALIDITY_PRODUCT_BASE_SELECT)
-    .single();
-   if (res.error) throw res.error;
-   data = res.data;
+   let rpcRes = null;
+   if (typeof supabase?.rpc === "function") {
+    const orgId = product.organizationId || (typeof activeOrganizationId !== "undefined" ? activeOrganizationId : null) || null;
+    const dbRowPayload = {
+     ...toDatabase(productForInsert),
+     organization_id: orgId,
+     sector_id: product.sectorId || null
+    };
+    rpcRes = await supabase.rpc("record_lot_creation", {
+     p_payload: dbRowPayload,
+     p_operation_id: opId,
+     p_client_executed_at: executedAt,
+     p_source_channel: sourceChannel
+    });
+   }
+   if (rpcRes && !rpcRes.error && rpcRes.data?.lot_id) {
+    const fetched = await runValidityProductSelectWithFallback((selectCols) => supabase
+     .from("validity_products")
+     .select(selectCols)
+     .eq("id", rpcRes.data.lot_id)
+     .single());
+    if (fetched.error) throw fetched.error;
+    data = fetched.data;
+   } else if (rpcRes?.error && !(typeof isActivityRpcMissingError === "function" && isActivityRpcMissingError(rpcRes.error))) {
+    throw rpcRes.error;
+   } else {
+    const res = await supabase
+     .from("validity_products")
+     .insert(toDatabase(productForInsert))
+     .select(VALIDITY_PRODUCT_BASE_SELECT)
+     .single();
+    if (res.error) throw res.error;
+    data = res.data;
+   }
   } catch (error) {
    if (!product.draftUserId && !options.skipOfflineQueue && window.skaleeLocalStore && isNetworkError(error)) {
     console.warn("[DB] Falha de conexão ao salvar produto online. Salvando offline:", error);
@@ -2635,7 +2774,7 @@ window.skaleeDb = {
      isOffline: true
     };
     await window.skaleeLocalStore.saveProduct(localProduct);
-    await enqueueOfflineProductOperation("create", { ...product, temporaryId: tempId }, product, { baseProductId: tempId });
+    await enqueueOfflineProductOperation("create", { ...product, temporaryId: tempId }, product, { baseProductId: tempId, operationId: opId });
     await options.onQueued?.(tempId);
     return localProduct;
    }
@@ -2688,6 +2827,9 @@ window.skaleeDb = {
  },
  async updateProduct(id, changes = {}, options = {}) {
   productGalleryCache.clear();
+  const opId = options.operationId || generateOperationUuid();
+  const executedAt = options.clientExecutedAt || new Date().toISOString();
+  const sourceChannel = options.sourceChannel === "offline" ? "offline" : "online";
   const localPhotoChanges = changes.removePhoto
    ? { photo: "", photoPath: "", ownPhotoPath: "", imageUrl: null, photoLoaded: true }
    : changes.processedPhoto?.previewUrl ? { photo: changes.processedPhoto.previewUrl, photoLoaded: true } : {};
@@ -2703,7 +2845,7 @@ window.skaleeDb = {
     isOffline: true
    };
    await window.skaleeLocalStore.saveProduct(updatedLocal);
-   await enqueueOfflineProductOperation("update", { id, changes }, existing || { id });
+   await enqueueOfflineProductOperation("update", { id, changes }, existing || { id }, { operationId: opId });
    return updatedLocal;
   }
 
@@ -2764,6 +2906,40 @@ window.skaleeDb = {
     if (window.skaleeLocalStore) void window.skaleeLocalStore.saveProduct(res);
     return res;
    }
+
+   const rpcSupportedKeys = new Set(["quantity", "expiry_date", "offer", "name", "product_code", "barcode", "photo_path"]);
+   const canUseMutationRpc = Object.keys(updatePayload).every((key) => rpcSupportedKeys.has(key));
+   if (canUseMutationRpc) {
+    const rpcRes = await supabase.rpc("record_lot_mutation", {
+     p_lot_id: id,
+     p_changes: updatePayload,
+     p_operation_id: opId,
+     p_client_executed_at: executedAt,
+     p_source_channel: sourceChannel,
+     p_expected_updated_at: expectedUpdatedAt,
+     p_change_reason: options.changeReason || null
+    });
+    if (!rpcRes.error && rpcRes.data) {
+     if (rpcRes.data.status === "conflict") {
+      throw createOfflineConflictError(rpcRes.data.conflict_reason || "updated_at_mismatch", "O produto foi alterado por outra sessão; a atualização offline não foi aplicada.");
+     }
+     const fetched = await runValidityProductSelectWithFallback((selectCols) => supabase
+      .from("validity_products")
+      .select(selectCols)
+      .eq("id", id)
+      .single());
+     if (fetched.error) throw fetched.error;
+     const resolved = await resolveProductPhoto(fetched.data);
+     if (newPhotoPath) void updateCatalogProductPhoto(existingData.catalog_product_id || { barcode: existingData.barcode, code: existingData.product_code }, newPhotoPath, changes.imageSource || "upload");
+     const finalResult = fromDatabase({ ...fetched.data, photo: resolved.photo });
+     if (window.skaleeLocalStore) void window.skaleeLocalStore.saveProduct(finalResult);
+     return finalResult;
+    }
+    if (rpcRes.error && !isActivityRpcMissingError(rpcRes.error)) {
+     throw rpcRes.error;
+    }
+   }
+
     updatePayload.updated_at = new Date().toISOString();
 
     if (expectedUpdatedAt) {
@@ -2815,7 +2991,7 @@ window.skaleeDb = {
      isOffline: true
     };
     await window.skaleeLocalStore.saveProduct(updatedLocal);
-    const queued = await enqueueOfflineProductOperation("update", { id, changes, unresolvedPhotoPath: uploadedPhotoPath || null }, existing || { id });
+    const queued = await enqueueOfflineProductOperation("update", { id, changes, unresolvedPhotoPath: uploadedPhotoPath || null }, existing || { id }, { operationId: opId });
     if (uploadedPhotoPath) {
      await window.skaleeLocalStore.updateSyncQueueItem(queued.id, {
       status: "blocked",
@@ -2829,16 +3005,39 @@ window.skaleeDb = {
   }
  },
  async completeProduct(id, options = {}) {
+  const opId = options.operationId || generateOperationUuid();
+  const executedAt = options.clientExecutedAt || new Date().toISOString();
+  const sourceChannel = options.sourceChannel === "offline" ? "offline" : "online";
   if (!navigator.onLine && !options.skipOfflineQueue && window.skaleeLocalStore) {
    if (!activeUserId) throw new Error("Não é possível concluir offline sem usuário autenticado.");
     const existing = await window.skaleeLocalStore.getProduct(id);
-   await enqueueOfflineProductOperation("complete", { id }, existing || { id });
+   await enqueueOfflineProductOperation("complete", { id }, existing || { id }, { operationId: opId });
     await window.skaleeLocalStore.deleteProduct(id);
    return id;
   }
 
   try {
     const expectedUpdatedAt = options.expectedUpdatedAt || null;
+    const rpcRes = await supabase.rpc("record_lot_mutation", {
+     p_lot_id: id,
+     p_changes: { mark_completed: true },
+     p_operation_id: opId,
+     p_client_executed_at: executedAt,
+     p_source_channel: sourceChannel,
+     p_expected_updated_at: expectedUpdatedAt,
+     p_change_reason: options.changeReason || null
+    });
+    if (!rpcRes.error && rpcRes.data) {
+     if (rpcRes.data.status === "conflict") {
+      throw createOfflineConflictError(rpcRes.data.conflict_reason || "updated_at_mismatch", "O produto foi alterado ou concluído por outra sessão; a conclusão offline não foi aplicada.");
+     }
+     if (window.skaleeLocalStore) void window.skaleeLocalStore.deleteProduct(id);
+     return rpcRes.data.lot_id || id;
+    }
+    if (rpcRes.error && !isActivityRpcMissingError(rpcRes.error)) {
+     throw rpcRes.error;
+    }
+
     if (expectedUpdatedAt) {
      const { data, error } = await supabase
       .from("validity_products")
@@ -2865,61 +3064,234 @@ window.skaleeDb = {
    if (window.skaleeLocalStore) void window.skaleeLocalStore.deleteProduct(id);
    return data.id;
    } catch (err) {
+    if (isOfflineConflictError(err)) throw err;
     const operationKind = classifySupabaseOperationError(err);
     if (operationKind) throw createOfflineOperationError(operationKind, "Não foi possível localizar ou autorizar o produto para conclusão.", err);
     if (!options.skipOfflineQueue && window.skaleeLocalStore && isNetworkError(err)) {
     console.warn("[DB] Falha ao concluir produto online. Enfileirando offline:", err);
      const currentLocal = await window.skaleeLocalStore.getProduct(id);
-    await enqueueOfflineProductOperation("complete", { id }, currentLocal || { id });
+    await enqueueOfflineProductOperation("complete", { id }, currentLocal || { id }, { operationId: opId });
      await window.skaleeLocalStore.deleteProduct(id);
     return id;
    }
    throw err;
   }
  },
- async setProductVerified(id, verified = true) {
-  const isVerifiedTarget = Boolean(verified);
-  const nowIso = new Date().toISOString();
-  const verifiedAt = isVerifiedTarget ? nowIso : null;
-  const verifiedByEmail = isVerifiedTarget ? (activeUserEmail || "") : null;
-  writeLocalProductVerification(id, isVerifiedTarget, verifiedAt, verifiedByEmail);
-
-  if (!navigator.onLine || validityVerificationSchemaTier === "none") {
-   return {
-    id,
-    isVerified: isVerifiedTarget,
-    verifiedAt,
-    verifiedByEmail: verifiedByEmail || "",
-    syncedToDb: false
-   };
+ async reopenProduct(id, options = {}) {
+  const opId = options.operationId || generateOperationUuid();
+  const executedAt = options.clientExecutedAt || new Date().toISOString();
+  const sourceChannel = options.sourceChannel === "offline" ? "offline" : "online";
+  if (!navigator.onLine && !options.skipOfflineQueue && window.skaleeLocalStore) {
+   if (!activeUserId) throw new Error("Não é possível reabrir offline sem usuário autenticado.");
+   const existing = await window.skaleeLocalStore.getProduct(id);
+   await enqueueOfflineProductOperation("reopen", { id, changeReason: options.changeReason || null }, existing || { id }, {
+    baseProductId: id,
+    baseProductUpdatedAt: options.expectedUpdatedAt || existing?.updatedAt || null,
+    operationId: opId
+   });
+   return { id, reopened: true, queuedOffline: true, operationId: opId };
   }
-
-  const performDbUpdate = async (tier) => {
-   const payload = tier === "full"
-    ? { is_verified: isVerifiedTarget, verified_at: verifiedAt, verified_by_email: verifiedByEmail, updated_at: nowIso }
-    : { verified_at: verifiedAt, verified_by_email: verifiedByEmail, updated_at: nowIso };
-   const selectCols = tier === "full"
-    ? "id,is_verified,verified_at,verified_by_email"
-    : "id,verified_at,verified_by_email";
-   return supabase
-    .from("validity_products")
-    .update(payload)
-    .eq("id", id)
-    .select(selectCols)
-    .single();
-  };
 
   try {
    await ensureFreshActiveSession();
-   let tier = validityVerificationSchemaTier === "legacy" ? "legacy" : "full";
-   let { data, error } = await performDbUpdate(tier);
-   if (error && tier === "full" && isMissingIsVerifiedColumnError(error)) {
-    validityVerificationSchemaTier = "legacy";
-    tier = "legacy";
-    ({ data, error } = await performDbUpdate("legacy"));
+   const expectedUpdatedAt = options.expectedUpdatedAt || null;
+   const rpcRes = await supabase.rpc("record_lot_reopen", {
+    p_lot_id: id,
+    p_operation_id: opId,
+    p_client_executed_at: executedAt,
+    p_source_channel: sourceChannel,
+    p_expected_updated_at: expectedUpdatedAt,
+    p_change_reason: options.changeReason || null
+   });
+   if (!rpcRes.error && rpcRes.data) {
+    if (rpcRes.data.status === "conflict") {
+     throw createOfflineConflictError(rpcRes.data.conflict_reason || "updated_at_mismatch", "O produto foi alterado por outra sessão; a reabertura não foi aplicada.");
+    }
+    return {
+     id: rpcRes.data.lot_id || id,
+     reopened: true,
+     updatedAt: rpcRes.data.updated_at || null,
+     idempotentReplay: Boolean(rpcRes.data.idempotent_replay)
+    };
    }
-   if (error) {
-    if (isMissingVerificationColumnError(error)) {
+   if (rpcRes.error && !isActivityRpcMissingError(rpcRes.error)) {
+    throw rpcRes.error;
+   }
+   const { data, error } = await supabase
+    .from("validity_products")
+    .update({ completed_at: null, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("id,updated_at")
+    .single();
+   if (error) throw error;
+   return { id: data?.id || id, reopened: true, updatedAt: data?.updated_at || null, idempotentReplay: false };
+  } catch (err) {
+   if (isOfflineConflictError(err)) throw err;
+   const operationKind = classifySupabaseOperationError(err);
+   if (operationKind) throw createOfflineOperationError(operationKind, "Não foi possível localizar ou autorizar o produto para reabertura.", err);
+   if (!options.skipOfflineQueue && window.skaleeLocalStore && isNetworkError(err)) {
+    const existing = await window.skaleeLocalStore.getProduct(id);
+    await enqueueOfflineProductOperation("reopen", { id, changeReason: options.changeReason || null }, existing || { id }, {
+     baseProductId: id,
+     baseProductUpdatedAt: options.expectedUpdatedAt || existing?.updatedAt || null,
+     operationId: opId
+    });
+    return { id, reopened: true, queuedOffline: true, operationId: opId };
+   }
+   throw err;
+  }
+ },
+ async setProductVerified(id, verified = true, options = {}) {
+  const isVerifiedTarget = Boolean(verified);
+  const dedupeKey = `${String(id)}:${isVerifiedTarget ? "1" : "0"}`;
+  if (!options.skipDedupe && inFlightVerificationOps.has(dedupeKey)) {
+   return inFlightVerificationOps.get(dedupeKey);
+  }
+
+  const runVerification = async () => {
+   const opId = options.operationId || generateOperationUuid();
+   const nowIso = new Date().toISOString();
+   const executedAt = options.clientExecutedAt || nowIso;
+   const sourceChannel = options.sourceChannel === "offline" ? "offline" : "online";
+   const expectedUpdatedAt = options.expectedUpdatedAt || null;
+   const verifiedAt = isVerifiedTarget ? executedAt : null;
+   const verifiedByEmail = isVerifiedTarget ? (activeUserEmail || "") : null;
+   writeLocalProductVerification(id, isVerifiedTarget, verifiedAt, verifiedByEmail);
+
+   if (!navigator.onLine) {
+    if (!options.skipOfflineQueue && window.skaleeLocalStore && activeUserId) {
+     const existing = await window.skaleeLocalStore.getProduct(id);
+     await enqueueOfflineProductOperation(
+      "verify",
+      { id, verified: isVerifiedTarget, changeReason: options.changeReason || null },
+      existing || { id },
+      {
+       baseProductId: id,
+       baseProductUpdatedAt: expectedUpdatedAt || existing?.updatedAt || null,
+       operationId: opId
+      }
+     );
+    }
+    return {
+     id,
+     isVerified: isVerifiedTarget,
+     verifiedAt,
+     verifiedByUserId: isVerifiedTarget ? (activeUserId || null) : null,
+     verifiedByEmail: verifiedByEmail || "",
+     syncedToDb: false,
+     queuedOffline: true,
+     operationId: opId
+    };
+   }
+
+   if (validityVerificationSchemaTier === "none") {
+    return {
+     id,
+     isVerified: isVerifiedTarget,
+     verifiedAt,
+     verifiedByEmail: verifiedByEmail || "",
+     syncedToDb: false
+    };
+   }
+
+   const performDbUpdate = async (tier) => {
+    const payload = tier === "full"
+     ? { is_verified: isVerifiedTarget, verified_at: verifiedAt, verified_by_email: verifiedByEmail, updated_at: nowIso }
+     : { verified_at: verifiedAt, verified_by_email: verifiedByEmail, updated_at: nowIso };
+    const selectCols = tier === "full"
+     ? "id,is_verified,verified_at,verified_by_email,updated_at"
+     : "id,verified_at,verified_by_email,updated_at";
+    return supabase
+     .from("validity_products")
+     .update(payload)
+     .eq("id", id)
+     .select(selectCols)
+     .single();
+   };
+
+   try {
+    await ensureFreshActiveSession();
+    const rpcRes = await supabase.rpc("record_lot_verification", {
+     p_lot_id: id,
+     p_verified: isVerifiedTarget,
+     p_operation_id: opId,
+     p_client_executed_at: executedAt,
+     p_source_channel: sourceChannel,
+     p_expected_updated_at: expectedUpdatedAt,
+     p_change_reason: options.changeReason || null
+    });
+
+    if (!rpcRes.error && rpcRes.data) {
+     const rpcData = rpcRes.data;
+     if (rpcData.status === "conflict") {
+      throw createOfflineConflictError(
+       rpcData.conflict_reason || "updated_at_mismatch",
+       rpcData.conflict_reason === "lot_already_completed"
+        ? "Este lote já foi concluído por outra sessão."
+        : "Este lote foi alterado ou conferido por outra sessão; a ação offline não sobrescreveu o estado mais recente."
+      );
+     }
+     const savedVerifiedAt = rpcData.verified_at || null;
+     const savedIsVerified = Boolean(rpcData.is_verified && isVerifiedTimestampToday(savedVerifiedAt));
+     const savedByEmail = rpcData.verified_by_email || "";
+     writeLocalProductVerification(id, savedIsVerified, savedVerifiedAt, savedByEmail);
+     return {
+      id: rpcData.lot_id || id,
+      isVerified: savedIsVerified,
+      verifiedAt: savedVerifiedAt,
+      verifiedByUserId: rpcData.verified_by_user_id || null,
+      verifiedByEmail: savedByEmail,
+      updatedAt: rpcData.updated_at || null,
+      status: rpcData.status || "ok",
+      idempotentReplay: Boolean(rpcData.idempotent_replay),
+      operationId: rpcData.operation_id || opId,
+      syncedToDb: true
+     };
+    }
+
+    if (rpcRes.error && !isActivityRpcMissingError(rpcRes.error)) {
+     const opKind = classifySupabaseOperationError(rpcRes.error);
+     if (opKind) throw createOfflineOperationError(opKind, "Não foi possível localizar ou autorizar o lote para conferência.", rpcRes.error);
+     throw rpcRes.error;
+    }
+
+    let tier = validityVerificationSchemaTier === "legacy" ? "legacy" : "full";
+    let { data, error } = await performDbUpdate(tier);
+    if (error && tier === "full" && isMissingIsVerifiedColumnError(error)) {
+     validityVerificationSchemaTier = "legacy";
+     tier = "legacy";
+     ({ data, error } = await performDbUpdate("legacy"));
+    }
+    if (error) {
+     if (isMissingVerificationColumnError(error)) {
+      validityVerificationSchemaTier = "none";
+      return {
+       id,
+       isVerified: isVerifiedTarget,
+       verifiedAt,
+       verifiedByEmail: verifiedByEmail || "",
+       syncedToDb: false
+      };
+     }
+     throw error;
+    }
+    validityVerificationSchemaTier = tier;
+    const savedVerifiedAt = data?.verified_at || null;
+    const savedIsVerified = isVerifiedTimestampToday(savedVerifiedAt);
+    const savedByEmail = data?.verified_by_email || "";
+    writeLocalProductVerification(id, savedIsVerified, savedVerifiedAt, savedByEmail);
+    return {
+     id: data?.id || id,
+     isVerified: savedIsVerified,
+     verifiedAt: savedVerifiedAt,
+     verifiedByUserId: activeUserId || null,
+     verifiedByEmail: savedByEmail,
+     updatedAt: data?.updated_at || null,
+     syncedToDb: true
+    };
+   } catch (err) {
+    if (isOfflineConflictError(err)) throw err;
+    if (isMissingVerificationColumnError(err)) {
      validityVerificationSchemaTier = "none";
      return {
       id,
@@ -2929,47 +3301,152 @@ window.skaleeDb = {
       syncedToDb: false
      };
     }
-    throw error;
+    if (!options.skipOfflineQueue && window.skaleeLocalStore && activeUserId && isNetworkError(err)) {
+     console.warn("[DB] Falha de conexão ao sincronizar averiguação. Enfileirando offline:", err);
+     const existing = await window.skaleeLocalStore.getProduct(id);
+     await enqueueOfflineProductOperation(
+      "verify",
+      { id, verified: isVerifiedTarget, changeReason: options.changeReason || null },
+      existing || { id },
+      {
+       baseProductId: id,
+       baseProductUpdatedAt: expectedUpdatedAt || existing?.updatedAt || null,
+       operationId: opId
+      }
+     );
+     return {
+      id,
+      isVerified: isVerifiedTarget,
+      verifiedAt,
+      verifiedByUserId: isVerifiedTarget ? (activeUserId || null) : null,
+      verifiedByEmail: verifiedByEmail || "",
+      syncedToDb: false,
+      queuedOffline: true,
+      operationId: opId
+     };
+    }
+    console.warn("[DB] Falha ao sincronizar averiguação no banco:", err);
+    throw err;
    }
-   validityVerificationSchemaTier = tier;
-   const savedVerifiedAt = data?.verified_at || null;
-   const savedIsVerified = isVerifiedTimestampToday(savedVerifiedAt);
-   const savedByEmail = data?.verified_by_email || "";
-   writeLocalProductVerification(id, savedIsVerified, savedVerifiedAt, savedByEmail);
-   return {
-    id: data?.id || id,
-    isVerified: savedIsVerified,
-    verifiedAt: savedVerifiedAt,
-    verifiedByEmail: savedByEmail,
-    syncedToDb: true
-   };
+  };
+
+  const promise = runVerification().finally(() => {
+   inFlightVerificationOps.delete(dedupeKey);
+  });
+  inFlightVerificationOps.set(dedupeKey, promise);
+  return promise;
+ },
+ async recordChecklistTransition(retailLocationId, action = "complete", options = {}) {
+  if (!retailLocationId) return { status: "skipped", reason: "missing_location" };
+  const normalizedAction = action === "reopen" ? "reopen" : "complete";
+  const opId = options.operationId || generateOperationUuid();
+  const executedAt = options.clientExecutedAt || new Date().toISOString();
+  const sourceChannel = options.sourceChannel === "offline" ? "offline" : "online";
+  const windowDays = Number.isFinite(Number(options.windowDays)) ? Number(options.windowDays) : 7;
+  const eligibleLotCount = Number.isFinite(Number(options.eligibleLotCount)) ? Number(options.eligibleLotCount) : null;
+
+  if (!navigator.onLine) {
+   if (!options.skipOfflineQueue && window.skaleeLocalStore && activeUserId) {
+    await enqueueOfflineProductOperation(
+     "checklist",
+     {
+      retailLocationId,
+      action: normalizedAction,
+      windowDays,
+      eligibleLotCount,
+      changeReason: options.changeReason || null
+     },
+     { retailLocationId },
+     { retailLocationId, operationId: opId }
+    );
+   }
+   return { status: "queued_offline", operationId: opId };
+  }
+
+  try {
+   await ensureFreshActiveSession();
+   const rpcRes = await supabase.rpc("record_checklist_transition", {
+    p_retail_location_id: retailLocationId,
+    p_action: normalizedAction,
+    p_operation_id: opId,
+    p_client_executed_at: executedAt,
+    p_source_channel: sourceChannel,
+    p_window_days: windowDays,
+    p_eligible_lot_count: eligibleLotCount,
+    p_change_reason: options.changeReason || null
+   });
+   if (!rpcRes.error && rpcRes.data) {
+    return rpcRes.data;
+   }
+   if (rpcRes.error && isActivityRpcMissingError(rpcRes.error)) {
+    return { status: "skipped", reason: "rpc_unavailable" };
+   }
+   throw rpcRes.error;
   } catch (err) {
-   if (isMissingVerificationColumnError(err)) {
-    validityVerificationSchemaTier = "none";
-    return {
-     id,
-     isVerified: isVerifiedTarget,
-     verifiedAt,
-     verifiedByEmail: verifiedByEmail || "",
-     syncedToDb: false
-    };
+   if (!options.skipOfflineQueue && window.skaleeLocalStore && activeUserId && isNetworkError(err)) {
+    await enqueueOfflineProductOperation(
+     "checklist",
+     {
+      retailLocationId,
+      action: normalizedAction,
+      windowDays,
+      eligibleLotCount,
+      changeReason: options.changeReason || null
+     },
+     { retailLocationId },
+     { retailLocationId, operationId: opId }
+    );
+    return { status: "queued_offline", operationId: opId };
    }
-   console.warn("[DB] Falha ao sincronizar averiguação no banco:", err);
-   throw err;
+   console.warn("[DB] Aviso ao registrar transição de checklist:", err);
+   return { status: "error", message: err?.message || "Falha ao registrar evento de checklist." };
   }
  },
  async deleteProduct(id, options = {}) {
   productGalleryCache.clear();
+  const opId = options.operationId || generateOperationUuid();
+  const executedAt = options.clientExecutedAt || new Date().toISOString();
+  const sourceChannel = options.sourceChannel === "offline" ? "offline" : "online";
   if (!navigator.onLine && !options.skipOfflineQueue && window.skaleeLocalStore) {
    if (!activeUserId) throw new Error("Não é possível excluir offline sem usuário autenticado.");
     const existing = await window.skaleeLocalStore.getProduct(id);
-   await enqueueOfflineProductOperation("delete", { id }, existing || { id });
+   await enqueueOfflineProductOperation("delete", { id }, existing || { id }, { operationId: opId });
     await window.skaleeLocalStore.deleteProduct(id);
    return id;
   }
 
   try {
     const expectedUpdatedAt = options.expectedUpdatedAt || null;
+    const rpcRes = await supabase.rpc("record_lot_deletion", {
+     p_lot_id: id,
+     p_operation_id: opId,
+     p_client_executed_at: executedAt,
+     p_source_channel: sourceChannel,
+     p_expected_updated_at: expectedUpdatedAt,
+     p_change_reason: options.changeReason || null
+    });
+    if (!rpcRes.error && rpcRes.data) {
+     if (rpcRes.data.status === "conflict") {
+      throw createOfflineConflictError(rpcRes.data.conflict_reason || "updated_at_mismatch", "O produto foi alterado ou concluído por outra sessão; a exclusão offline não foi aplicada.");
+     }
+     const removedPhotoPath = rpcRes.data.photo_path || null;
+     if (removedPhotoPath) {
+      const isShared = await checkIfPhotoPathIsShared(removedPhotoPath, id);
+      if (!isShared) {
+       try {
+        await removeStoredPhoto(removedPhotoPath);
+       } catch (removeErr) {
+        console.warn("[PHOTO] Aviso ao remover foto do storage:", removeErr);
+       }
+      }
+     }
+     if (window.skaleeLocalStore) void window.skaleeLocalStore.deleteProduct(id);
+     return rpcRes.data.lot_id || id;
+    }
+    if (rpcRes.error && !isActivityRpcMissingError(rpcRes.error)) {
+     throw rpcRes.error;
+    }
+
     const { data: existing, error: findError } = await supabase
     .from("validity_products")
      .select("id,photo_path,updated_at")
@@ -2981,7 +3458,7 @@ window.skaleeDb = {
    }
     if (expectedUpdatedAt && (!existing?.updated_at || existing.updated_at !== expectedUpdatedAt)) {
      throw createOfflineConflictError("updated_at_mismatch", "O produto foi alterado ou concluído por outra sessão; a exclusão offline não foi aplicada.");
-   }
+    }
     let deleteQuery = supabase
      .from("validity_products")
      .delete()
@@ -3011,12 +3488,13 @@ window.skaleeDb = {
    if (window.skaleeLocalStore) void window.skaleeLocalStore.deleteProduct(id);
    return data.id;
   } catch (err) {
+   if (isOfflineConflictError(err)) throw err;
    const operationKind = classifySupabaseOperationError(err);
    if (operationKind) throw createOfflineOperationError(operationKind, "Não foi possível localizar ou autorizar o produto para exclusão.", err);
    if (!options.skipOfflineQueue && window.skaleeLocalStore && isNetworkError(err)) {
     console.warn("[DB] Falha ao excluir produto online. Enfileirando offline:", err);
     const currentLocal = await window.skaleeLocalStore.getProduct(id);
-    const queued = await enqueueOfflineProductOperation("delete", { id, uncertainResult: true }, currentLocal || { id });
+    const queued = await enqueueOfflineProductOperation("delete", { id, uncertainResult: true }, currentLocal || { id }, { operationId: opId });
     await window.skaleeLocalStore.updateSyncQueueItem(queued.id, {
      status: "blocked",
      blockedReason: "unknown_after_send",
@@ -3739,9 +4217,17 @@ async listCatalogProducts(options = {}) {
    const freshSession = await ensureFreshActiveSession(null, { allowOfflineFallback: true });
    const user = freshSession?.user || (await supabase.auth.getUser()).data?.user || null;
    if (!user) return [];
-   if (activeAccessRole === "platform_admin") return this.listRetailLocations();
+   const finish = (rows) => {
+    const list = Array.isArray(rows) ? rows : [];
+    const firstOrgId = list.find((item) => item?.retailer_organization_id)?.retailer_organization_id || null;
+    if (firstOrgId && !activeOrganizationId) {
+     syncActiveOrganizationScope(firstOrgId);
+    }
+    return list;
+   };
+   if (activeAccessRole === "platform_admin") return finish(await this.listRetailLocations());
    const access = await this.currentPromoterAccess();
-   if (!access) return this.listRetailLocations();
+   if (!access) return finish(await this.listRetailLocations());
    const { data: assignments, error: assignmentsError } = await supabase
     .from("promoter_location_assignments")
     .select("location_id")
@@ -3757,7 +4243,7 @@ async listCatalogProducts(options = {}) {
      .in("id", locationIds)
      .eq("active", true)
      .order("name");
-    if (!error && Array.isArray(data)) return data;
+    if (!error && Array.isArray(data)) return finish(data);
    } catch (_) {}
    const { data, error } = await supabase
     .from("retail_locations")
@@ -3766,7 +4252,7 @@ async listCatalogProducts(options = {}) {
     .eq("active", true)
     .order("name");
    if (error) throw error;
-   return data || [];
+   return finish(data || []);
   });
  },
  async listPromoterLocationAssignments() {
@@ -4296,16 +4782,40 @@ function showSession(session) {
  const authenticated = Boolean(session?.user);
  const nextUserId = session?.user?.id || null;
  const previousUserId = activeUserId;
+ const previousUserEmail = activeUserEmail;
+ const previousOrganizationId = activeOrganizationId;
  const previousAccessRole = activeAccessRole;
+ const accountSwitched = Boolean(previousUserId && previousUserId !== nextUserId);
  if (previousUserId !== nextUserId) syncSessionGeneration += 1;
  body.classList.remove("auth-loading", "auth-anonymous", "auth-authenticated");
  body.classList.add(authenticated ? "auth-authenticated" : "auth-anonymous");
  app.setAttribute("aria-hidden", String(!authenticated));
  const accessRole = session?.user?.app_metadata?.access_role || "editor";
- if ((previousUserId && previousUserId !== nextUserId) || !nextUserId) clearPhotoUrlCache();
+ const tokenOrgId = session?.user?.app_metadata?.organization_id || session?.user?.user_metadata?.organization_id || null;
+
+ // Etapa 2.1: Limpeza estrita de caches de sessão em logout, expiração ou troca de conta,
+ // preservando integralmente a fila offline (sync_queue) vinculada ao usuário e empresa de origem.
+ if (accountSwitched || !authenticated) {
+  clearPhotoUrlCache();
+  stockMovementCache.clear();
+  activeOrganizationId = null;
+  if (window.skaleeLocalStore?.clearSessionCaches) {
+   void window.skaleeLocalStore.clearSessionCaches({
+    previousUserId: previousUserId || null,
+    previousUserEmail: previousUserEmail || null,
+    previousOrganizationId: previousOrganizationId || null,
+    preserveSyncQueue: true
+   });
+  }
+ }
+
  activeUserId = nextUserId;
  activeUserEmail = session?.user?.email || "";
  activeAccessRole = accessRole;
+ if (authenticated) {
+  syncActiveOrganizationScope(tokenOrgId || (accountSwitched ? null : activeOrganizationId));
+ }
+
  const roleLabels = { viewer: "Visualizador", platform_admin: "Administrador Skalee" };
  userLabel.textContent = authenticated ? `${session.user.email}${roleLabels[accessRole] ? ` · ${roleLabels[accessRole]}` : ""}` : "";
  if (!authenticated) {
@@ -4315,7 +4825,13 @@ function showSession(session) {
  if (previousUserId !== nextUserId || previousAccessRole !== accessRole || (authenticated && !hasDispatchedAuthenticated)) {
   hasDispatchedAuthenticated = authenticated;
   window.dispatchEvent(new CustomEvent(authenticated ? "skalee:authenticated" : "skalee:signed-out", {
-   detail: { userId: nextUserId, email: session?.user?.email || "", accessRole }
+   detail: {
+    userId: nextUserId,
+    email: session?.user?.email || "",
+    accessRole,
+    organizationId: activeOrganizationId || null,
+    previousUserId: previousUserId || null
+   }
   }));
  }
  if (authenticated && (!session?.user?.app_metadata?.access_role || session.user.app_metadata.access_role !== "platform_admin")) {

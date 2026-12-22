@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Skalee Cloud Lab · Arquitetura Híbrida de Armazenamento</title>
+  <meta name="description" content="Laboratório isolado Skalee Cloud 1.0 para simulação de armazenamento híbrido Supabase + Google Drive (5 TB)." />
+  <link rel="icon" type="image/png" href="skalee-icon-64.png" />
+  <script>
+    (function () {
+      try {
+        var sysTheme = localStorage.getItem("skalee.theme");
+        var resolved = "dark";
+        if (sysTheme === "light") resolved = "light";
+        else if (sysTheme === "skalee-i") resolved = "skalee-i";
+        else if (sysTheme === "auto") {
+          resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", resolved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="theme-layout.css" />
+  <link rel="stylesheet" href="components/skalee-cloud/skaleeCloud.css" />
+</head>
+<body class="sk-cloud-page-shell">
+  <main class="sk-cloud-page-container">
+    <div id="skaleeCloudLabRoot"></div>
+  </main>
+  <script type="module" src="components/skalee-cloud/skaleeCloudUI.js"></script>
+</body>
+</html>

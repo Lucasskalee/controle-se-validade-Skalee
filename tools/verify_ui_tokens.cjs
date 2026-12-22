@@ -22,6 +22,7 @@ const TARGET_FILES = [
   'auth.css',
   'product-detail.css',
   'notification-center.css',
+  'components/skalee-cloud/skaleeCloud.css',
   'index.html'
 ];
 

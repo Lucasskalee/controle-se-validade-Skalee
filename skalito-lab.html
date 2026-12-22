@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skalito Black Glass 3D — Laboratório de Homologação | Skalee</title>
+  <meta name="description" content="Protótipo visual isolado e laboratório de animações do novo mascote Skalito Black Glass 3D do Controle de Validades Skalee.">
+  <link rel="stylesheet" href="components/skalito-black-glass/lab.css">
+</head>
+<body>
+  <header class="sk-lab-header">
+    <div class="sk-lab-header-inner">
+      <a href="#palco" class="sk-lab-brand">Skalito Black Glass 3D</a>
+      <nav class="sk-lab-nav" aria-label="Seções do laboratório">
+        <a href="#palco">Palco 3D</a>
+        <a href="#controles">Estados e Física</a>
+        <a href="#tamanhos">Escalas</a>
+        <a href="#eventos">Eventos Skalee</a>
+        <a href="#diagnostico">Diagnóstico</a>
+      </nav>
+      <a href="/" class="sk-lab-back-btn">Voltar ao Skalee</a>
+    </div>
+  </header>
+
+  <main class="sk-lab-main">
+    <section class="sk-lab-intro" aria-labelledby="labMainTitle">
+      <div>
+        <h1 id="labMainTitle" class="sk-lab-title">Laboratório de Homologação — Skalito Black Glass 3D</h1>
+        <p class="sk-lab-subtitle">
+          Protótipo visual isolado em vidro preto obsidiano com olhos ciano independentes, física gelatinosa e compatibilidade Light/Dark. O mascote em produção permanece intocado até a aprovação visual.
+        </p>
+      </div>
+      <div class="sk-lab-meta-line sk-lab-tabular" aria-live="polite">
+        <span id="labRendererReadout">WebGL 3D</span>
+        <span aria-hidden="true">·</span>
+        <span id="labFpsReadout">60 FPS</span>
+        <span aria-hidden="true">·</span>
+        <span>6 instâncias sincronizadas</span>
+      </div>
+    </section>
+
+    <!-- ETAPA 2 & 3: Palco Principal Desobstruído -->
+    <section id="palco" class="sk-lab-stage-shell" aria-label="Palco interativo do Skalito Black Glass 3D">
+      <div id="labStageWrap" class="sk-lab-stage-canvas-wrap" data-backdrop="dark-skalee">
+        <button type="button" class="sk-lab-target" data-pos="top-left" title="Direcionar olhar para o canto superior esquerdo">Alvo Superior Esq.</button>
+        <button type="button" class="sk-lab-target" data-pos="top-right" title="Direcionar olhar para o canto superior direito">Alvo Superior Dir.</button>
+        <button type="button" class="sk-lab-target" data-pos="bottom-left" title="Direcionar olhar para o canto inferior esquerdo">Alvo Inferior Esq.</button>
+        <button type="button" class="sk-lab-target" data-pos="bottom-right" title="Direcionar olhar para o canto inferior direito">Alvo Inferior Dir.</button>
+
+        <div class="sk-lab-hero-unit">
+          <skalito-black-glass
+            id="skalitoHero"
+            size="240"
+            state="idle"
+            theme="dark"
+            label="Skalito Black Glass 3D — Protótipo principal">
+          </skalito-black-glass>
+          <span class="sk-lab-hero-caption">Toque no Skalito para testar elasticidade · Mova o cursor para acompanhar o olhar</span>
+        </div>
+
+        <figure id="labRefBox" class="sk-lab-ref-box" hidden>
+          <img
+            src="/public/assets/aistudio/Slime_negro_com_olhos_ciano_c1d879f2.png"
+            alt="Referência oficial aprovada do Skalito Black Glass"
+            referrerpolicy="no-referrer">
+          <figcaption class="sk-lab-ref-label">Referência oficial (Slime negro com olhos ciano)</figcaption>
+        </figure>
+      </div>
+
+      <div class="sk-lab-stage-bar">
+        <div class="sk-lab-state-summary">
+          <strong id="labStateTitle">Idle — Repouso</strong>
+          <span id="labStateDesc">Estado base em espera · Presença viva e serena com respiração orgânica, flutuação suave e piscadas naturais.</span>
+        </div>
+
+        <div class="sk-lab-backdrop-group">
+          <div id="labBackdropGroup" class="sk-lab-btn-row" role="group" aria-label="Fundo e tema do palco"></div>
+          <button id="btnCompareRef" type="button" class="sk-lab-btn" aria-pressed="false">Comparar referência</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controles de Estados, Piscadas, Olhar, Física e Motor -->
+    <section id="controles" class="sk-lab-controls-grid" aria-label="Controles do laboratório de animações">
+      <div class="sk-lab-panel sk-lab-panel-states">
+        <div class="sk-lab-panel-head">
+          <h2 class="sk-lab-panel-title">Personalidade e Estados</h2>
+          <span class="sk-lab-panel-note">8 estados sem boca ou acessórios</span>
+        </div>
+        <div id="labStatesList" class="sk-lab-states-list" role="group" aria-label="Estados do mascote"></div>
+      </div>
+
+      <div class="sk-lab-panel sk-lab-panel-actions">
+        <div class="sk-lab-panel-head">
+          <h2 class="sk-lab-panel-title">Ações, Olhar e Renderização</h2>
+          <span class="sk-lab-panel-note">Física amortecida e a11y</span>
+        </div>
+
+        <span class="sk-lab-sublabel">Piscadas e física gelatinosa</span>
+        <div class="sk-lab-btn-row">
+          <button id="btnBlink" type="button" class="sk-lab-btn">Piscar</button>
+          <button id="btnDoubleBlink" type="button" class="sk-lab-btn">Piscada dupla</button>
+          <button id="btnJellyTap" type="button" class="sk-lab-btn">Toque elástico</button>
+          <button id="btnCelebrate" type="button" class="sk-lab-btn">Comemorar</button>
+          <button id="btnSleep" type="button" class="sk-lab-btn">Dormir</button>
+          <button id="btnWake" type="button" class="sk-lab-btn">Despertar</button>
+        </div>
+
+        <hr class="sk-lab-divider">
+
+        <span class="sk-lab-sublabel">Direção do olhar</span>
+        <div id="labLookRow" class="sk-lab-btn-row" role="group" aria-label="Direção do olhar"></div>
+
+        <hr class="sk-lab-divider">
+
+        <span class="sk-lab-sublabel">Motor gráfico e acessibilidade</span>
+        <div class="sk-lab-btn-row">
+          <button id="btnModeWebgl" type="button" class="sk-lab-btn is-active">WebGL 3D</button>
+          <button id="btnModeSvg" type="button" class="sk-lab-btn">SVG Vetorial</button>
+          <button id="btnReducedMotion" type="button" class="sk-lab-btn" aria-pressed="false">Reduzir movimento</button>
+          <button id="btnTogglePause" type="button" class="sk-lab-btn" aria-pressed="false">Pausar animação</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legibilidade em Múltiplos Tamanhos -->
+    <section id="tamanhos" class="sk-lab-section" aria-labelledby="labSizesTitle">
+      <div class="sk-lab-section-head">
+        <h2 id="labSizesTitle" class="sk-lab-section-title">Legibilidade em Múltiplas Escalas</h2>
+        <span class="sk-lab-panel-note sk-lab-tabular">32 px · 48 px · 80 px · 120 px · 220 px</span>
+      </div>
+
+      <div id="labSizesStrip" class="sk-lab-sizes-strip" data-backdrop="dark-skalee">
+        <div class="sk-lab-size-item">
+          <skalito-black-glass data-sync-size size="32" state="idle" theme="dark" label="Skalito 32 pixels"></skalito-black-glass>
+          <span class="sk-lab-size-label sk-lab-tabular">32 px</span>
+        </div>
+        <div class="sk-lab-size-item">
+          <skalito-black-glass data-sync-size size="48" state="idle" theme="dark" label="Skalito 48 pixels"></skalito-black-glass>
+          <span class="sk-lab-size-label sk-lab-tabular">48 px</span>
+        </div>
+        <div class="sk-lab-size-item">
+          <skalito-black-glass data-sync-size size="80" state="idle" theme="dark" label="Skalito 80 pixels"></skalito-black-glass>
+          <span class="sk-lab-size-label sk-lab-tabular">80 px</span>
+        </div>
+        <div class="sk-lab-size-item">
+          <skalito-black-glass data-sync-size size="120" state="idle" theme="dark" label="Skalito 120 pixels"></skalito-black-glass>
+          <span class="sk-lab-size-label sk-lab-tabular">120 px</span>
+        </div>
+        <div class="sk-lab-size-item">
+          <skalito-black-glass data-sync-size size="220" state="idle" theme="dark" label="Skalito 220 pixels"></skalito-black-glass>
+          <span class="sk-lab-size-label sk-lab-tabular">220 px</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulação dos Eventos do Controle de Validade (Seção 6) -->
+    <section id="eventos" class="sk-lab-section" aria-labelledby="labEventsTitle">
+      <div class="sk-lab-section-head">
+        <h2 id="labEventsTitle" class="sk-lab-section-title">Simulação de Eventos do Controle de Validade</h2>
+        <span class="sk-lab-panel-note">Mapeamento previsto para a Etapa 5 (sem alterar o sistema atual)</span>
+      </div>
+      <div id="labEventsGrid" class="sk-lab-events-grid"></div>
+    </section>
+
+    <!-- Resumo da Auditoria (Etapa 1) -->
+    <section id="diagnostico" class="sk-lab-section" aria-labelledby="labDiagTitle">
+      <div class="sk-lab-section-head">
+        <h2 id="labDiagTitle" class="sk-lab-section-title">Diagnóstico da Arquitetura Atual (Etapa 1)</h2>
+        <span class="sk-lab-panel-note">Escopo preservado · Substituição bloqueada até aprovação visual</span>
+      </div>
+      <dl class="sk-lab-diag-list">
+        <div class="sk-lab-diag-item">
+          <dt>Componente atual</dt>
+          <dd>components/skalito/SkalitoMascot.js expõe &lt;skalito-mascot&gt;, &lt;skalito-animated&gt; e spiritMascotMarkup() usando 12 PNGs em assets/mascot/.</dd>
+        </div>
+        <div class="sk-lab-diag-item">
+          <dt>Integração do Tour</dt>
+          <dd>components/tour/SkalitoTour.js injeta o mascote no prompt do cabeçalho e no guia de 24 etapas via classes is-active-* e variáveis --look-*.</dd>
+        </div>
+        <div class="sk-lab-diag-item">
+          <dt>Android e Service Worker</dt>
+          <dd>android-ui.js aciona o Tour pelo Perfil; sw.js faz precache de /components/skalito/* e /components/tour/* para uso offline.</dd>
+        </div>
+        <div class="sk-lab-diag-item">
+          <dt>Motor Black Glass 3D</dt>
+          <dd>Contexto WebGL único compartilhado (raymarching SDF 3D sem dependências externas), pausa automática fora da tela e fallback vetorial SVG.</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <script type="module" src="components/skalito-black-glass/lab.js"></script>
+</body>
+</html>

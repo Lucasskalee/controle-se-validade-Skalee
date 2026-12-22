@@ -1,0 +1,640 @@
+/* ==========================================================================
+   SKALEE CLOUD 1.0 — Estilos Oficiais (DESIGN.md · Tokens --sk-* exclusivos)
+   ========================================================================== */
+
+.sk-cloud-root {
+  color: var(--sk-text-primary);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sk-cloud-page-shell {
+  min-height: 100vh;
+  background: var(--sk-bg-base);
+  color: var(--sk-text-primary);
+  padding: 20px 18px 48px;
+}
+
+.sk-cloud-page-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sk-cloud-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background: var(--sk-bg-surface);
+  border: 1px solid var(--sk-border-subtle);
+  border-radius: 16px;
+}
+
+.sk-cloud-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sk-cloud-brand img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.sk-cloud-title-group h1,
+.sk-cloud-title-group h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sk-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sk-cloud-title-group p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--sk-text-muted);
+}
+
+.sk-cloud-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Badges & Pills semânticos */
+.sk-cloud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--sk-border-subtle);
+  background: var(--sk-bg-surface-elevated);
+  color: var(--sk-text-secondary);
+  white-space: nowrap;
+}
+
+.sk-cloud-pill.is-lab {
+  border-color: var(--sk-status-warning);
+  background: var(--sk-status-warning-bg);
+  color: var(--sk-status-warning);
+}
+
+.sk-cloud-pill.is-safe {
+  border-color: var(--sk-status-safe);
+  background: var(--sk-status-safe-bg);
+  color: var(--sk-status-safe);
+}
+
+.sk-cloud-pill.is-danger {
+  border-color: var(--sk-status-danger);
+  background: var(--sk-status-danger-bg);
+  color: var(--sk-status-danger);
+}
+
+.sk-cloud-pill.is-info {
+  border-color: var(--sk-border-highlight);
+  background: var(--sk-status-offer-bg);
+  color: var(--sk-accent-cyan);
+}
+
+/* Banner de governança e proteção */
+.sk-cloud-guard-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--sk-status-warning);
+  background: var(--sk-status-warning-bg);
+}
+
+.sk-cloud-guard-banner strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sk-status-warning);
+  margin-bottom: 4px;
+}
+
+.sk-cloud-guard-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--sk-text-secondary);
+}
+
+/* Barra de Controles Administrativos (Seção 11 — alvo tátil >= 44px) */
+.sk-cloud-panel {
+  background: var(--sk-bg-surface);
+  border: 1px solid var(--sk-border-subtle);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sk-cloud-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sk-cloud-panel-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sk-text-primary);
+}
+
+.sk-cloud-panel-header p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--sk-text-muted);
+}
+
+.sk-cloud-actions-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sk-cloud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--sk-border-medium);
+  background: var(--sk-bg-surface-elevated);
+  color: var(--sk-text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 150ms ease-out;
+  text-decoration: none;
+}
+
+.sk-cloud-btn:hover:not(:disabled) {
+  background: var(--sk-bg-surface-hover);
+  border-color: var(--sk-border-highlight);
+}
+
+.sk-cloud-btn:focus-visible {
+  outline: 2px solid var(--sk-accent-blue);
+  outline-offset: 2px;
+}
+
+.sk-cloud-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.sk-cloud-btn.is-primary {
+  background: var(--sk-accent-blue);
+  border-color: var(--sk-accent-blue);
+  color: #ffffff;
+}
+
+.sk-cloud-btn.is-primary:hover:not(:disabled) {
+  background: var(--sk-accent-blue-hover);
+  border-color: var(--sk-accent-blue-hover);
+}
+
+.sk-cloud-btn.is-danger {
+  border-color: var(--sk-status-danger);
+  color: var(--sk-status-danger);
+  background: var(--sk-status-danger-bg);
+}
+
+/* Status operacional da última ação */
+.sk-cloud-feedback {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--sk-border-subtle);
+  background: var(--sk-bg-surface-elevated);
+  font-size: 13px;
+  color: var(--sk-text-secondary);
+  line-height: 1.45;
+}
+
+.sk-cloud-feedback.is-success {
+  border-color: var(--sk-status-safe);
+  background: var(--sk-status-safe-bg);
+  color: var(--sk-text-primary);
+}
+
+.sk-cloud-feedback.is-error {
+  border-color: var(--sk-status-danger);
+  background: var(--sk-status-danger-bg);
+  color: var(--sk-text-primary);
+}
+
+/* Grade de KPIs (Seção 10 — tabular-nums obrigatório) */
+.sk-cloud-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.sk-cloud-kpi {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--sk-border-subtle);
+  background: var(--sk-bg-surface-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sk-cloud-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sk-cloud-kpi-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sk-text-muted);
+}
+
+.sk-cloud-kpi-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--sk-border-subtle);
+  color: var(--sk-text-muted);
+}
+
+.sk-cloud-kpi-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--sk-text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.sk-cloud-kpi-value.is-small {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sk-cloud-kpi-sub {
+  font-size: 11.5px;
+  color: var(--sk-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de progresso de quota */
+.sk-cloud-bar-track {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--sk-bg-base);
+  border: 1px solid var(--sk-border-subtle);
+  overflow: hidden;
+}
+
+.sk-cloud-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sk-accent-blue);
+  transition: width 180ms ease-out;
+}
+
+.sk-cloud-bar-fill.is-warning {
+  background: var(--sk-status-warning);
+}
+
+.sk-cloud-bar-fill.is-danger {
+  background: var(--sk-status-danger);
+}
+
+.sk-cloud-bar-fill.is-safe {
+  background: var(--sk-status-safe);
+}
+
+/* Controles de Simulação e Retenção (Seção 5 & 14) */
+.sk-cloud-controls-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.sk-cloud-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sk-cloud-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sk-text-secondary);
+}
+
+.sk-cloud-field select,
+.sk-cloud-field input {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--sk-border-medium);
+  background: var(--sk-bg-base);
+  color: var(--sk-text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-cloud-field select:focus-visible,
+.sk-cloud-field input:focus-visible {
+  outline: 2px solid var(--sk-accent-blue);
+  outline-offset: 2px;
+}
+
+.sk-cloud-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sk-cloud-chip {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--sk-border-medium);
+  background: var(--sk-bg-surface-elevated);
+  color: var(--sk-text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.sk-cloud-chip.active {
+  background: var(--sk-accent-blue);
+  border-color: var(--sk-accent-blue);
+  color: #ffffff;
+}
+
+.sk-cloud-chip:focus-visible {
+  outline: 2px solid var(--sk-accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Grade de Gráficos SVG (Seção 10 — 6 gráficos) */
+.sk-cloud-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sk-cloud-chart-card {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--sk-border-subtle);
+  background: var(--sk-bg-surface-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sk-cloud-chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sk-cloud-chart-head h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sk-text-primary);
+}
+
+.sk-cloud-chart-head small {
+  font-size: 11px;
+  color: var(--sk-text-muted);
+}
+
+.sk-cloud-svg {
+  width: 100%;
+  height: 196px;
+  display: block;
+}
+
+.sk-cloud-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--sk-text-muted);
+}
+
+.sk-cloud-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sk-cloud-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* Tabelas responsivas com tabular-nums */
+.sk-cloud-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--sk-border-subtle);
+  border-radius: 12px;
+}
+
+.sk-cloud-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-cloud-table th,
+.sk-cloud-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--sk-border-subtle);
+  white-space: nowrap;
+}
+
+.sk-cloud-table th {
+  background: var(--sk-bg-surface-elevated);
+  color: var(--sk-text-muted);
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.sk-cloud-table td {
+  color: var(--sk-text-primary);
+}
+
+.sk-cloud-table tr:last-child td {
+  border-bottom: none;
+}
+
+.sk-cloud-table td.is-danger {
+  color: var(--sk-status-danger);
+  font-weight: 700;
+}
+
+.sk-cloud-table td.is-safe {
+  color: var(--sk-status-safe);
+  font-weight: 700;
+}
+
+/* Árvore de pastas do Google Drive */
+.sk-cloud-tree {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--sk-border-subtle);
+  background: var(--sk-bg-base);
+  color: var(--sk-text-secondary);
+  overflow-x: auto;
+  margin: 0;
+}
+
+/* Abas internas do módulo */
+.sk-cloud-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sk-cloud-tab {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--sk-border-subtle);
+  background: var(--sk-bg-surface);
+  color: var(--sk-text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sk-cloud-tab.active {
+  background: var(--sk-accent-blue);
+  border-color: var(--sk-accent-blue);
+  color: #ffffff;
+}
+
+.sk-cloud-tab:focus-visible {
+  outline: 2px solid var(--sk-accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Modal de simulação OAuth / Diagnóstico */
+.sk-cloud-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(7, 11, 18, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.sk-cloud-modal {
+  width: 100%;
+  max-width: 540px;
+  background: var(--sk-bg-surface-elevated);
+  border: 1px solid var(--sk-border-medium);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--sk-text-primary);
+}
+
+.sk-cloud-modal h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.sk-cloud-modal p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sk-text-secondary);
+}
+
+.sk-cloud-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .sk-cloud-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .sk-cloud-page-shell {
+    padding: 12px 12px 36px;
+  }
+  .sk-cloud-topbar {
+    padding: 14px;
+  }
+  .sk-cloud-panel {
+    padding: 14px;
+  }
+  .sk-cloud-kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 400px) {
+  .sk-cloud-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

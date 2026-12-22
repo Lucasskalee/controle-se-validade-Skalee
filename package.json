@@ -18,7 +18,10 @@
     "test:drafts": "node tools/test_product_drafts.cjs",
     "test:android": "node tools/test_product_drafts.cjs && node tools/test_native_camera.cjs && node tools/test_android_save_safety.cjs && node tools/verify_android_web.cjs",
     "test:android:browser": "node tools/test_android_drafts_browser.cjs && node tools/verify_android_ui.cjs",
-    "test:mobile": "npm run build:web && node tools/test_mobile_navigation.cjs"
+    "test:mobile": "npm run build:web && node tools/test_mobile_navigation.cjs",
+    "test:etapa2.1": "node tools/test_etapa2_1_identity_and_isolation.cjs",
+    "test:etapa2.2": "node tools/test_etapa2_2_activity_events.cjs",
+    "test:cloud": "node tools/test_skalee_cloud.cjs"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.3",
@@ -37,6 +40,7 @@
     "@electric-sql/pglite": "^0.5.8",
     "@supabase/supabase-js": "2.55.0",
     "@zxing/browser": "0.2.1",
-    "html5-qrcode": "2.3.8"
+    "html5-qrcode": "2.3.8",
+    "three": "^0.188.0"
   }
 }

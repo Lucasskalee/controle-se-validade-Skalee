@@ -1,9 +1,10 @@
-const CACHE_VERSION = "skalee-v5.6.14-cozy-delete-modal";
+const CACHE_VERSION = "skalee-v5.15.5-mobile-home-notif-layout";
 const CACHE_NAME = CACHE_VERSION;
 
 const APP_SHELL = [
   "/",
   "/index.html",
+  "/conquistas-lab.html",
   "/skalee-header-brand.png",
   "/assets/skalee-header-brand.png",
   "/local-store.js",
@@ -33,6 +34,22 @@ const APP_SHELL = [
   "/components/skalito/SkalitoMascot.js",
   "/components/skalito/skalito.css",
   "/components/skalito/skalitoAnimations.css",
+  "/components/skalito-black-glass/constants.js",
+  "/components/skalito-black-glass/physics.js",
+  "/components/skalito-black-glass/webglRenderer.js",
+  "/components/skalito-black-glass/svgRenderer.js",
+  "/components/skalito-black-glass/SkalitoBlackGlass.js",
+  "/components/skalee-boot/skaleeBoot.css",
+  "/components/skalee-boot/BootAppEntry.js",
+  "/components/skalee-boot/SkaleeBoot.js",
+  "/components/skalee-boot/BootTimeline.js",
+  "/components/skalee-boot/BootFallback.js",
+  "/components/skalee-boot/BootSkalito.js",
+  "/components/skalee-boot/BootAudio.js",
+  "/components/skalee-boot/BootPerformance.js",
+  "/components/skalee-boot/BootLogo3D.js",
+  "/components/skalee-boot/BootScene.js",
+  "/components/skalee-boot/BootParticles.js",
   "/manifest.webmanifest",
   "/skalee-icon-64.png",
   "/skalee-icon-192.png",

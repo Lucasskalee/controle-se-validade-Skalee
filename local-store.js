@@ -6,7 +6,7 @@
  */
 (() => {
     const DB_NAME = "skalee-local-store";
-    const DB_VERSION = 3;
+    const DB_VERSION = 4;
     const STORES = {
         PRODUCTS: "products",
         META: "meta",
@@ -15,6 +15,38 @@
         FEED_CACHE: "feed_cache"
     };
     let dbPromise = null;
+    let activeCacheScope = { userId: null, organizationId: null };
+    function normalizeScopeToken(value) {
+        const cleaned = typeof value === "string" ? value.trim() : "";
+        return cleaned ? cleaned : null;
+    }
+    function generateOperationUuid() {
+        try {
+            if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+                return crypto.randomUUID();
+            }
+        }
+        catch (_) { }
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+            const r = (Math.random() * 16) | 0;
+            const v = c === "x" ? r : (r & 0x3) | 0x8;
+            return v.toString(16);
+        });
+    }
+    function scopedMetaKey(baseKey, scope = activeCacheScope) {
+        const uid = normalizeScopeToken(scope?.userId);
+        const oid = normalizeScopeToken(scope?.organizationId) || "default_org";
+        if (!uid)
+            return baseKey;
+        return `scope:${uid}:${oid}:${baseKey}`;
+    }
+    function scopedUiStorageKey(scope = activeCacheScope) {
+        const uid = normalizeScopeToken(scope?.userId);
+        if (!uid)
+            return null;
+        const oid = normalizeScopeToken(scope?.organizationId) || "default_org";
+        return `skalee.uiState.v2:${uid}:${oid}`;
+    }
     function openDatabase() {
         if (dbPromise)
             return dbPromise;
@@ -48,17 +80,21 @@
                     syncStore.createIndex("createdAt", "createdAt", { unique: false });
                     syncStore.createIndex("status", "status", { unique: false });
                     syncStore.createIndex("ownerUserId", "ownerUserId", { unique: false });
+                    syncStore.createIndex("organizationId", "organizationId", { unique: false });
                     syncStore.createIndex("retailLocationId", "retailLocationId", { unique: false });
                 }
-                else if (event.oldVersion < 2) {
+                else {
                     const syncStore = event.target.transaction?.objectStore(STORES.SYNC_QUEUE);
                     if (syncStore && !syncStore.indexNames.contains("ownerUserId")) {
                         syncStore.createIndex("ownerUserId", "ownerUserId", { unique: false });
                     }
+                    if (syncStore && !syncStore.indexNames.contains("organizationId")) {
+                        syncStore.createIndex("organizationId", "organizationId", { unique: false });
+                    }
                     if (syncStore && !syncStore.indexNames.contains("retailLocationId")) {
                         syncStore.createIndex("retailLocationId", "retailLocationId", { unique: false });
                     }
-                    if (syncStore) {
+                    if (event.oldVersion < 2 && syncStore) {
                         const cursorRequest = syncStore.openCursor();
                         cursorRequest.onsuccess = () => {
                             const cursor = cursorRequest.result;
@@ -73,11 +109,13 @@
                             const next = {
                                 ...legacy,
                                 id: String(legacy.id || `legacy_${Date.now()}`),
-                                schemaVersion: 2,
+                                schemaVersion: 4,
                                 operation: legacy.operation || "update",
+                                operationId: legacy.operationId || generateOperationUuid(),
                                 payload: legacy.payload ?? {},
                                 createdAt: legacy.createdAt || new Date().toISOString(),
                                 ownerUserId: legacyOwner,
+                                organizationId: typeof legacy.organizationId === "string" ? legacy.organizationId : null,
                                 retailLocationId: typeof legacy.retailLocationId === "string" ? legacy.retailLocationId : null,
                                 retailLocationName: typeof legacy.retailLocationName === "string" ? legacy.retailLocationName : null,
                                 operationKey: legacy.operationKey || legacy.id || `legacy_${Date.now()}`,
@@ -256,14 +294,104 @@
             });
             return Boolean(res);
         },
-        // --- UI STATE PERSISTENCE ---
+        // --- CACHE SCOPE & SESSION CLEANUP (ETAPA 2.1 — PRESERVA SYNC_QUEUE) ---
+        setActiveCacheScope(scope) {
+            activeCacheScope = {
+                userId: normalizeScopeToken(scope?.userId),
+                organizationId: normalizeScopeToken(scope?.organizationId)
+            };
+            return { ...activeCacheScope };
+        },
+        getActiveCacheScope() {
+            return { ...activeCacheScope };
+        },
+        async clearPhotoCache() {
+            const res = await performTx(STORES.PHOTO_CACHE, "readwrite", (store) => {
+                store.clear();
+                return true;
+            });
+            return Boolean(res);
+        },
+        async clearSessionCaches(options = {}) {
+            const prevUid = normalizeScopeToken(options.previousUserId ?? activeCacheScope.userId);
+            const prevEmail = normalizeScopeToken(options.previousUserEmail)?.toLowerCase() || null;
+            // 1. Limpa produtos em cache e fotos assinadas da sessão encerrada (NUNCA limpa sync_queue!)
+            await this.clearProducts();
+            await this.clearPhotoCache();
+            // 2. Limpa feed_cache do usuário anterior (ou completo se sem usuário)
+            if (prevUid)
+                await this.clearUserFeedCache(prevUid);
+            if (prevEmail && prevEmail !== prevUid)
+                await this.clearUserFeedCache(prevEmail);
+            if (!prevUid && !prevEmail)
+                await this.invalidateFeedCache();
+            // 3. Remove metadados de sessão legados e escopados do usuário encerrado
+            const legacySessionMetaKeys = ["ui_state", "dashboard_stats", "allowed_locations", "allowed_suppliers", "last_sync_at"];
+            await performTx(STORES.META, "readwrite", (store) => {
+                for (const k of legacySessionMetaKeys) {
+                    store.delete(k);
+                }
+                const req = store.openCursor();
+                req.onsuccess = () => {
+                    const cursor = req.result;
+                    if (!cursor)
+                        return;
+                    const k = String(cursor.key || "");
+                    if (prevUid && k.startsWith(`scope:${prevUid}:`)) {
+                        cursor.delete();
+                    }
+                    else if (!prevUid && k.startsWith("scope:")) {
+                        cursor.delete();
+                    }
+                    cursor.continue();
+                };
+                return true;
+            });
+            // 4. Remove chaves legadas/globais de localStorage que poderiam vazar contexto entre contas
+            try {
+                if (typeof localStorage !== "undefined") {
+                    const legacyLocalKeys = [
+                        "skalee.uiState",
+                        "skalee.product.verifications.v1",
+                        "skalee.selected_store",
+                        "skalee.notification.store"
+                    ];
+                    for (const lk of legacyLocalKeys) {
+                        localStorage.removeItem(lk);
+                    }
+                    if (prevUid) {
+                        const prefixesToDrop = [
+                            `skalee.uiState.v2:${prevUid}:`,
+                            `skalee.product.verifications.v2:${prevUid}:`,
+                            `skalee.conquistas.selectedStore.v1:${prevUid}:`
+                        ];
+                        for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+                            const key = localStorage.key(i);
+                            if (key && prefixesToDrop.some((p) => key.startsWith(p))) {
+                                localStorage.removeItem(key);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (_) { }
+            // Nota explícita: options.preserveSyncQueue é sempre respeitado (default true).
+            // Operações pendentes em sync_queue NUNCA são perdidas em logout ou troca de conta.
+            activeCacheScope = { userId: null, organizationId: null };
+            return true;
+        },
+        // --- UI STATE PERSISTENCE (SCOPED BY USER + ORG) ---
         async getUiState() {
-            const state = await this.getMeta("ui_state", null);
+            const key = scopedMetaKey("ui_state");
+            const state = await this.getMeta(key, null);
             if (state)
                 return state;
-            // Fallback to localStorage if not in IndexedDB
+            // Fallback isolado no localStorage por usuário/empresa (nunca lê chave global se houver escopo ativo)
             try {
-                const raw = localStorage.getItem("skalee.uiState");
+                const storageKey = scopedUiStorageKey();
+                if (!storageKey)
+                    return null;
+                const raw = localStorage.getItem(storageKey);
                 return raw ? JSON.parse(raw) : null;
             }
             catch (_) {
@@ -273,63 +401,84 @@
         async saveUiState(state) {
             if (!state || typeof state !== "object")
                 return;
+            if (!activeCacheScope.userId)
+                return;
             const payload = {
                 ...state,
                 updatedAt: Date.now()
             };
-            await this.setMeta("ui_state", payload);
+            await this.setMeta(scopedMetaKey("ui_state"), payload);
             try {
-                localStorage.setItem("skalee.uiState", JSON.stringify(payload));
+                const storageKey = scopedUiStorageKey();
+                if (storageKey) {
+                    localStorage.setItem(storageKey, JSON.stringify(payload));
+                }
             }
             catch (_) { }
         },
         async setUiState(state) {
             return this.saveUiState(state);
         },
-        // --- DASHBOARD STATS ---
+        // --- DASHBOARD STATS (SCOPED BY USER + ORG) ---
         async getDashboardStats() {
-            return await this.getMeta("dashboard_stats", null);
+            if (!activeCacheScope.userId)
+                return null;
+            return await this.getMeta(scopedMetaKey("dashboard_stats"), null);
         },
         async saveDashboardStats(stats) {
-            if (!stats)
+            if (!stats || !activeCacheScope.userId)
                 return;
-            return await this.setMeta("dashboard_stats", stats);
+            return await this.setMeta(scopedMetaKey("dashboard_stats"), stats);
         },
-        // --- ALLOWED LOCATIONS & SUPPLIERS ---
+        // --- ALLOWED LOCATIONS & SUPPLIERS (SCOPED BY USER + ORG) ---
         async getAllowedLocations() {
-            return (await this.getMeta("allowed_locations", [])) || [];
+            if (!activeCacheScope.userId)
+                return [];
+            return (await this.getMeta(scopedMetaKey("allowed_locations"), [])) || [];
         },
         async saveAllowedLocations(locations) {
-            return await this.setMeta("allowed_locations", locations || []);
+            if (!activeCacheScope.userId)
+                return false;
+            return await this.setMeta(scopedMetaKey("allowed_locations"), locations || []);
         },
         async getAllowedSuppliers() {
-            return (await this.getMeta("allowed_suppliers", [])) || [];
+            if (!activeCacheScope.userId)
+                return [];
+            return (await this.getMeta(scopedMetaKey("allowed_suppliers"), [])) || [];
         },
         async saveAllowedSuppliers(suppliers) {
-            return await this.setMeta("allowed_suppliers", suppliers || []);
+            if (!activeCacheScope.userId)
+                return false;
+            return await this.setMeta(scopedMetaKey("allowed_suppliers"), suppliers || []);
         },
-        // --- LAST SYNC TIMESTAMP ---
+        // --- LAST SYNC TIMESTAMP (SCOPED BY USER + ORG) ---
         async getLastSyncAt() {
-            return Number(await this.getMeta("last_sync_at", 0)) || 0;
+            if (!activeCacheScope.userId)
+                return 0;
+            return Number(await this.getMeta(scopedMetaKey("last_sync_at"), 0)) || 0;
         },
         async setLastSyncAt(ts = Date.now()) {
-            return await this.setMeta("last_sync_at", ts);
+            if (!activeCacheScope.userId)
+                return false;
+            return await this.setMeta(scopedMetaKey("last_sync_at"), ts);
         },
-        // --- OFFLINE SYNC QUEUE ---
+        // --- OFFLINE SYNC QUEUE (VINCULADA A OWNER USER UUID + ORGANIZATION ID + OPERATION ID) ---
         async enqueueSyncOperation(operation, payload, context) {
             const id = "sync_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
-            const ownerUserId = typeof context?.ownerUserId === "string" && context.ownerUserId.trim()
-                ? context.ownerUserId.trim()
-                : null;
+            const operationId = normalizeScopeToken(context?.operationId) || generateOperationUuid();
+            const ownerUserId = normalizeScopeToken(context?.ownerUserId);
+            const organizationId = normalizeScopeToken(context?.organizationId ?? activeCacheScope.organizationId);
             const now = new Date().toISOString();
             const item = {
                 id,
-                schemaVersion: 2,
+                schemaVersion: 4,
                 operation,
+                operationId,
                 ownerUserId,
+                organizationId,
                 retailLocationId: context?.retailLocationId || null,
                 retailLocationName: context?.retailLocationName || null,
-                operationKey: id,
+                operationKey: operationId,
                 baseProductUpdatedAt: context?.baseProductUpdatedAt || null,
                 baseProductId: context?.baseProductId ?? null,
                 payload,
@@ -362,6 +511,20 @@
             });
             return list || [];
         },
+        async getPendingSyncQueueForScope(scope) {
+            const targetUser = normalizeScopeToken(scope?.ownerUserId);
+            if (!targetUser)
+                return [];
+            const targetOrg = normalizeScopeToken(scope?.organizationId);
+            const all = await this.getPendingSyncQueue();
+            return all.filter((item) => {
+                if (!item.ownerUserId || item.ownerUserId !== targetUser)
+                    return false;
+                if (targetOrg && item.organizationId && item.organizationId !== targetOrg)
+                    return false;
+                return true;
+            });
+        },
         async updateSyncQueueItem(id, updates = {}) {
             if (!id)
                 return;
@@ -385,7 +548,18 @@
             return res;
         },
         async countPendingSyncQueue() {
+            const activeStatuses = (item) => item.status === "pending" || item.status === "processing" || item.status === "blocked" || item.status === "conflict";
+            if (activeCacheScope.userId) {
+                return this.countPendingSyncQueueForScope({
+                    ownerUserId: activeCacheScope.userId,
+                    organizationId: activeCacheScope.organizationId
+                });
+            }
             const list = await this.getPendingSyncQueue();
+            return list.filter(activeStatuses).length;
+        },
+        async countPendingSyncQueueForScope(scope) {
+            const list = await this.getPendingSyncQueueForScope(scope);
             return list.filter((item) => item.status === "pending" || item.status === "processing" || item.status === "blocked" || item.status === "conflict").length;
         },
         notifyQueueChanged() {

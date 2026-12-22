@@ -781,7 +781,7 @@ html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) :is(
   #audit .audit-card,
   #personalPanel,
   .settings,
-  .update-panel,
+  .update-panel:not(.action-guard-panel),
   .admin-card,
   .management-card,
   .management-panel
@@ -793,6 +793,16 @@ html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) :is(
   border-top: var(--sk-i-border-zenital) !important;
   border-left: var(--sk-i-border-lateral) !important;
   box-shadow: var(--sk-i-bevel-shadow) !important;
+  color: var(--sk-text-primary) !important;
+}
+
+/* Modal de confirmação destrutiva: superfície sólida e legível sem vazamento do fundo */
+html:is([data-theme="skalee-i"], .android-app[data-theme="skalee-i"]) #actionGuardModal .action-guard-panel {
+  background: rgba(12, 19, 34, 0.97) !important;
+  backdrop-filter: blur(18px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(120%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   color: var(--sk-text-primary) !important;
 }
 

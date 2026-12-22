@@ -1,0 +1,1206 @@
+/* ==========================================================================
+   skaleeBoot.css — SKALEE BOOT EXPERIENCE (Etapa 1.5C) & LABORATÓRIO /boot-lab
+   Usa estritamente tokens oficiais --sk-* (DESIGN.md), safe-areas iOS/Android,
+   áreas de toque >= 44px, números tabulares e zero backdrop-filter sobre WebGL.
+   ========================================================================== */
+
+/* ---- Overlay Oficial em Tela Cheia no Aplicativo (Zero Flash Branco e Saída Direta) ---- */
+.sk-boot-app-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 99999;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: auto;
+  isolation: isolate;
+  transform: translateZ(0);
+}
+
+.sk-boot-app-overlay:empty {
+  background: #000000;
+}
+
+.sk-boot-app-overlay.is-exiting {
+  pointer-events: none;
+}
+
+.sk-boot-app-overlay.is-finished {
+  display: none;
+  pointer-events: none;
+}
+
+/* ---- Container Base da Experiência Reutilizável SkaleeBoot ---- */
+.sk-boot-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--sk-text-primary, #f8fafc);
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sk-boot-stage-layer {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  will-change: opacity;
+}
+
+.sk-boot-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+}
+
+.sk-boot-webgl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Overlay Óptico da Escrita Oficial SKALEE + Trava Final + Slot do Skalito ---- */
+.sk-boot-brand-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sk-boot-official-lock-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  display: block;
+  object-fit: fill;
+}
+
+.sk-boot-official-lock-img[hidden] {
+  display: none;
+}
+
+.sk-boot-wordmark-box {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  transform: translate3d(-50%, 0, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  will-change: transform, opacity;
+  max-width: 90vw;
+}
+
+.sk-boot-wordmark-clip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px 4px;
+}
+
+.sk-boot-wordmark-img {
+  display: block;
+  width: 220px;
+  max-width: 82vw;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(0, 107, 255, 0.24));
+}
+
+.sk-boot-wordmark-img.is-official-pure {
+  filter: drop-shadow(0 0 8px rgba(0, 107, 255, 0.14));
+}
+
+.sk-boot-product-label[hidden],
+.sk-boot-skalito-slot[hidden] {
+  display: none;
+}
+
+.sk-boot-wordmark-sheen {
+  position: absolute;
+  inset: -10% 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(220, 240, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sk-boot-product-label {
+  font-size: clamp(9px, 1.3vw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(199, 205, 213, 0.68);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---- Cena 05: Despertar Discreto do Skalito Black Glass Original ---- */
+.sk-boot-skalito-slot {
+  position: absolute;
+  left: 50%;
+  top: 76%;
+  transform: translateX(-50%);
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sk-boot-skalito-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.sk-boot-skalito-rim {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 56%,
+    rgba(0, 200, 255, 0.18) 0%,
+    rgba(0, 107, 255, 0.10) 40%,
+    rgba(0, 0, 0, 0) 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sk-boot-skalito-eyes-preview {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sk-boot-skalito-eye {
+  width: 8px;
+  height: 15px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 45%, #e2ffff 0%, #00c8ff 58%, #006bff 100%);
+  box-shadow: 0 0 12px rgba(0, 200, 255, 0.9), 0 0 24px rgba(0, 107, 255, 0.55);
+}
+
+.sk-boot-skalito-el {
+  position: relative;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: auto;
+  will-change: transform, opacity;
+}
+
+/* ---- Dica Discreta de Carregamento Demorado ---- */
+.sk-boot-slow-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom, 22px));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(8, 13, 21, 0.88);
+  border: 1px solid rgba(0, 200, 255, 0.24);
+  color: var(--sk-text-secondary, #cbd5e1);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  z-index: 8;
+  white-space: nowrap;
+}
+
+.sk-boot-slow-hint[hidden] {
+  display: none;
+}
+
+.sk-boot-slow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00c8ff;
+}
+
+/* ---- Ações Superiores Discretas (Pular / Iniciar com som) ---- */
+.sk-boot-actions-top {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top, 12px));
+  right: max(12px, env(safe-area-inset-right, 12px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 12;
+}
+
+.sk-boot-pill-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 205, 213, 0.16);
+  background: rgba(8, 13, 21, 0.56);
+  color: rgba(226, 232, 240, 0.82);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+}
+
+.sk-boot-pill-btn:hover {
+  border-color: rgba(0, 200, 255, 0.45);
+  background: rgba(6, 35, 77, 0.78);
+  color: #ffffff;
+}
+
+.sk-boot-pill-btn:focus-visible {
+  outline: 2px solid var(--sk-accent-blue, #0077ff);
+  outline-offset: 2px;
+}
+
+.sk-boot-sound-unlock {
+  border-color: rgba(0, 200, 255, 0.48);
+  background: rgba(6, 35, 77, 0.82);
+  color: #e6f7ff;
+}
+
+/* ---- Estado de Falha Amigável ---- */
+.sk-boot-error-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 13, 21, 0.92);
+  z-index: 20;
+}
+
+.sk-boot-error-backdrop[hidden] {
+  display: none;
+}
+
+.sk-boot-error-card {
+  width: min(400px, 100%);
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: var(--sk-bg-surface, #0b1220);
+  border: 1px solid var(--sk-border-medium, rgba(148, 163, 184, 0.22));
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sk-boot-error-symbol {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.sk-boot-error-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sk-text-primary, #f8fafc);
+}
+
+.sk-boot-error-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sk-text-secondary, #cbd5e1);
+}
+
+.sk-boot-error-actions {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.sk-boot-retry-btn {
+  min-height: 44px;
+  width: 100%;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 200, 255, 0.42);
+  background: var(--sk-accent-blue, #0077ff);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sk-boot-retry-btn:hover {
+  background: var(--sk-accent-blue-hover, #1d4ed8);
+}
+
+/* ---- Fallback CSS/SVG Minimalista (Sem WebGL) ---- */
+.sk-boot-fallback-stage {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  overflow: hidden;
+}
+
+.sk-boot-fb-mist {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 64% 48% at 50% 48%,
+    rgba(6, 35, 77, 0.24) 0%,
+    rgba(0, 0, 0, 0) 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sk-boot-fb-particles {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sk-boot-fb-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #8be7ff;
+}
+
+.sk-boot-fb-logo-wrap {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.sk-boot-fb-symbol-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sk-boot-fb-symbol-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sk-boot-fb-sweep-mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: url("/skalee-symbol-transparent.png");
+  mask-image: url("/skalee-symbol-transparent.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.sk-boot-fb-sweep {
+  position: absolute;
+  inset: -15% 0;
+  width: 44%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(220, 244, 255, 0.52) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   LABORATÓRIO /boot-lab — PALCO CINEMATOGRÁFICO + CONTROLES DISCRETOS
+   ========================================================================== */
+body.sk-boot-lab-body {
+  margin: 0;
+  padding: 0;
+  background: #000000;
+  color: var(--sk-text-primary, #f8fafc);
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  height: 100dvh;
+  width: 100vw;
+}
+
+#bootLabRoot {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+  overflow: hidden;
+  background: #000000;
+}
+
+.sk-bootlab-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #03060c;
+  overflow: hidden;
+}
+
+.sk-bootlab-viewport-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  overflow: hidden;
+  transition: width 200ms ease-out, height 200ms ease-out, border-radius 200ms ease-out;
+}
+
+.sk-bootlab-viewport-frame.is-device-preview {
+  border-radius: 24px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(0, 200, 255, 0.14);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+}
+
+/* Mockup escuro do Controle de Validade revelado na Cena 06 */
+.sk-bootlab-app-reveal-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--sk-bg-base, #070b12);
+  padding: max(20px, env(safe-area-inset-top, 20px)) 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.sk-bootlab-mock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--sk-bg-surface, #0b1220);
+  border: 1px solid var(--sk-border-subtle, rgba(148, 163, 184, 0.12));
+  flex-wrap: wrap;
+}
+
+.sk-bootlab-mock-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sk-bootlab-mock-brand img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.sk-bootlab-mock-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sk-text-primary, #f8fafc);
+}
+
+.sk-bootlab-mock-sub {
+  font-size: 11px;
+  color: var(--sk-text-muted, #94a3b8);
+}
+
+.sk-bootlab-mock-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.sk-bootlab-mock-kpi {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--sk-bg-surface, #0b1220);
+  border: 1px solid var(--sk-border-subtle, rgba(148, 163, 184, 0.12));
+}
+
+.sk-bootlab-mock-kpi span {
+  display: block;
+  font-size: 11px;
+  color: var(--sk-text-muted, #94a3b8);
+}
+
+.sk-bootlab-mock-kpi strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--sk-text-primary, #f8fafc);
+}
+
+.sk-bootlab-mock-banner {
+  margin-top: auto;
+  margin-bottom: auto;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--sk-bg-surface-elevated, #101827);
+  border: 1px solid var(--sk-border-highlight, rgba(0, 217, 255, 0.38));
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sk-bootlab-mock-banner p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sk-text-secondary, #cbd5e1);
+  max-width: 460px;
+}
+
+.sk-bootlab-boot-mount {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+/* Badge mínima opcional de FPS / Cena */
+.sk-bootlab-hud-badge {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top, 12px));
+  left: max(12px, env(safe-area-inset-left, 12px));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(8, 13, 21, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sk-text-secondary, #cbd5e1);
+}
+
+.sk-bootlab-hud-badge[hidden] {
+  display: none;
+}
+
+.sk-bootlab-hud-badge strong {
+  color: var(--sk-accent-cyan, #00d9ff);
+}
+
+/* ---- Botão Flutuante Discreto de Configurações (44×44px, zero obstrução mobile) ---- */
+.sk-bootlab-gear-fab {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 14px));
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 205, 213, 0.22);
+  background: rgba(11, 18, 32, 0.72);
+  color: rgba(226, 232, 240, 0.84);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 55;
+  transition: opacity 180ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out;
+}
+
+.sk-bootlab-gear-fab[hidden] {
+  display: none;
+}
+
+.sk-bootlab-gear-fab.is-cinema-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sk-bootlab-gear-fab:hover {
+  border-color: var(--sk-accent-cyan, #00d9ff);
+  background: var(--sk-bg-surface-hover, #162238);
+  color: #ffffff;
+}
+
+.sk-bootlab-gear-fab:focus-visible {
+  outline: 2px solid var(--sk-accent-blue, #0077ff);
+  outline-offset: 2px;
+}
+
+/* ---- Dock Inferior Recolhível ---- */
+.sk-bootlab-dock-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom, 12px));
+  transform: translateX(-50%);
+  width: min(980px, calc(100vw - 20px));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.sk-bootlab-dock-panel {
+  pointer-events: auto;
+  width: 100%;
+  max-height: min(68dvh, 520px);
+  border-radius: 18px;
+  background: rgba(11, 18, 32, 0.96);
+  border: 1px solid var(--sk-border-medium, rgba(148, 163, 184, 0.22));
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.82);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sk-bootlab-dock-wrap.is-collapsed {
+  display: none;
+}
+
+.sk-bootlab-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sk-border-subtle, rgba(148, 163, 184, 0.12));
+  flex-wrap: wrap;
+}
+
+.sk-bootlab-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sk-bootlab-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sk-bootlab-tab {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sk-text-muted, #94a3b8);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sk-bootlab-tab:hover {
+  color: var(--sk-text-primary, #f8fafc);
+  background: var(--sk-bg-surface-hover, #162238);
+}
+
+.sk-bootlab-tab.is-active {
+  color: var(--sk-text-primary, #f8fafc);
+  background: rgba(0, 119, 255, 0.2);
+  border-color: rgba(0, 217, 255, 0.42);
+}
+
+.sk-bootlab-header-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sk-bootlab-dock-body {
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sk-bootlab-pane[hidden] {
+  display: none;
+}
+
+.sk-bootlab-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sk-bootlab-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sk-text-muted, #94a3b8);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.sk-bootlab-btn {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--sk-border-medium, rgba(148, 163, 184, 0.22));
+  background: var(--sk-bg-surface-elevated, #101827);
+  color: var(--sk-text-primary, #f8fafc);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-bootlab-btn:hover {
+  background: var(--sk-bg-surface-hover, #162238);
+  border-color: rgba(0, 217, 255, 0.42);
+}
+
+.sk-bootlab-btn.is-primary {
+  background: var(--sk-accent-blue, #0077ff);
+  border-color: rgba(0, 217, 255, 0.48);
+  color: #ffffff;
+}
+
+.sk-bootlab-btn.is-primary:hover {
+  background: var(--sk-accent-blue-hover, #1d4ed8);
+}
+
+.sk-bootlab-btn.is-active {
+  background: rgba(0, 119, 255, 0.24);
+  border-color: var(--sk-accent-cyan, #00d9ff);
+  color: #e6f7ff;
+}
+
+.sk-bootlab-btn.is-danger {
+  background: var(--sk-status-danger-bg, rgba(239, 68, 68, 0.12));
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+}
+
+.sk-bootlab-scrubber-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.sk-bootlab-range {
+  flex: 1;
+  accent-color: var(--sk-accent-cyan, #00d9ff);
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.sk-bootlab-time {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sk-text-secondary, #cbd5e1);
+  min-width: 84px;
+  text-align: right;
+}
+
+/* ---- Ferramenta "VALIDAÇÃO E COMPARAÇÃO VISUAL (ETAPA 1.5C)" ---- */
+.sk-val-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sk-val-diag-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sk-bg-surface-elevated, #101827);
+  border: 1px solid var(--sk-border-highlight, rgba(0, 217, 255, 0.34));
+}
+
+.sk-val-diag-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.sk-val-diag-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sk-val-diag-item span {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sk-text-muted, #94a3b8);
+}
+
+.sk-val-diag-item strong {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sk-text-primary, #f8fafc);
+}
+
+.sk-val-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sk-val-opacity-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--sk-bg-surface-elevated, #101827);
+  border: 1px solid var(--sk-border-subtle, rgba(148, 163, 184, 0.14));
+}
+
+.sk-val-opacity-row[hidden] {
+  display: none;
+}
+
+.sk-val-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.sk-val-loading {
+  padding: 28px;
+  font-size: 13px;
+  color: var(--sk-text-muted, #94a3b8);
+}
+
+.sk-val-side-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.sk-val-triple-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.sk-val-card {
+  margin: 0;
+  padding: 10px;
+  border-radius: 14px;
+  background: #000000;
+  border: 1px solid var(--sk-border-medium, rgba(148, 163, 184, 0.2));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sk-val-card.is-highlight {
+  border-color: var(--sk-border-highlight, rgba(0, 217, 255, 0.44));
+}
+
+.sk-val-card.is-single {
+  width: min(380px, 100%);
+}
+
+.sk-val-card.is-lockup-card {
+  width: min(460px, 100%);
+}
+
+.sk-val-card figcaption {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sk-text-secondary, #cbd5e1);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.sk-val-card-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--sk-text-muted, #94a3b8);
+}
+
+.sk-val-canvas {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  aspect-ratio: 443 / 594;
+  border-radius: 8px;
+}
+
+.sk-val-canvas.is-lockup {
+  max-width: 420px;
+  aspect-ratio: 538 / 389;
+}
+
+.sk-val-canvas.is-zoom-pixel {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.sk-val-pass {
+  color: var(--sk-status-safe, #10b981) !important;
+}
+
+.sk-val-warn {
+  color: var(--sk-status-warning, #f59e0b) !important;
+}
+
+/* ---- Cards das 3 Propostas Sonoras ---- */
+.sk-bootlab-sound-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.sk-bootlab-sound-card {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--sk-bg-surface-elevated, #101827);
+  border: 1px solid var(--sk-border-subtle, rgba(148, 163, 184, 0.16));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sk-bootlab-sound-card.is-selected {
+  border-color: var(--sk-accent-cyan, #00d9ff);
+  background: rgba(6, 35, 77, 0.48);
+}
+
+.sk-bootlab-sound-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sk-bootlab-sound-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sk-text-primary, #f8fafc);
+}
+
+.sk-bootlab-sound-key {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sk-accent-cyan, #00d9ff);
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-bootlab-sound-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--sk-text-secondary, #cbd5e1);
+}
+
+.sk-bootlab-sound-motif {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sk-text-muted, #94a3b8);
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-bootlab-sound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.sk-bootlab-sound-actions .sk-bootlab-btn {
+  flex: 1;
+  min-width: 84px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.sk-bootlab-notice {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(6, 35, 77, 0.42);
+  border: 1px solid rgba(0, 200, 255, 0.24);
+  font-size: 12px;
+  color: var(--sk-text-secondary, #cbd5e1);
+}
+
+/* ---- Grade de Métricas e Matriz B01–B20 ---- */
+.sk-bootlab-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.sk-bootlab-metric {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sk-bg-surface-elevated, #101827);
+  border: 1px solid var(--sk-border-subtle, rgba(148, 163, 184, 0.14));
+}
+
+.sk-bootlab-metric span {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sk-text-muted, #94a3b8);
+}
+
+.sk-bootlab-metric strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sk-text-primary, #f8fafc);
+}
+
+.sk-bootlab-matrix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.sk-bootlab-matrix-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sk-bg-surface-elevated, #101827);
+  border: 1px solid var(--sk-border-subtle, rgba(148, 163, 184, 0.14));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sk-bootlab-matrix-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sk-bootlab-matrix-code {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sk-text-primary, #f8fafc);
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-bootlab-matrix-status {
+  font-size: 11px;
+  color: var(--sk-text-muted, #94a3b8);
+}
+
+.sk-bootlab-matrix-status.is-tech {
+  color: var(--sk-status-safe, #10b981);
+}
+
+.sk-bootlab-matrix-status.is-human {
+  color: var(--sk-status-warning, #f59e0b);
+}
+
+/* ---- Ocultar instruções de teclado em dispositivos móveis / touch ---- */
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .sk-bootlab-kbd-hint {
+    display: none;
+  }
+}
+
+/* ---- Ajustes Responsivos Mobile (320px – 768px) ---- */
+@media (max-width: 640px) {
+  .sk-bootlab-dock-wrap {
+    width: calc(100vw - 12px);
+    bottom: max(8px, env(safe-area-inset-bottom, 8px));
+  }
+
+  .sk-bootlab-dock-panel {
+    max-height: 74dvh;
+  }
+
+  .sk-val-canvas {
+    max-width: 210px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-boot-wordmark-sheen,
+  .sk-boot-fb-sweep {
+    display: none;
+  }
+}

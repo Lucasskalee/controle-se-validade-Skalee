@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Central de Conquistas · Skalee</title>
+  <meta name="description" content="Central de Conquistas Skalee com galeria de troféus 3D, patentes, missões, ranking e personalização do Skalito." />
+  <link rel="icon" type="image/png" href="skalee-icon-64.png" />
+  <link rel="preload" as="image" href="skalee-symbol-transparent.png" />
+  <link rel="preload" as="image" href="skalee-wordmark-login.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var simTheme = params.get("simTheme");
+        var resolved = "dark";
+        if (simTheme === "light" || simTheme === "dark") {
+          resolved = simTheme;
+        } else {
+          var sysTheme = localStorage.getItem("skalee.theme");
+          if (sysTheme === "light") {
+            resolved = "light";
+          } else if (sysTheme === "auto") {
+            resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          } else if (sysTheme) {
+            resolved = "dark";
+          } else {
+            var legacy = localStorage.getItem("skalee_theme");
+            resolved = legacy === "light" ? "light" : "dark";
+          }
+        }
+        document.documentElement.setAttribute("data-theme", resolved);
+        if (params.get("skipBoot") !== "1" && params.get("viewportSim") !== "1") {
+          window.__skaleeBootActive = true;
+          document.documentElement.dataset.skaleeBootState = "running";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="theme-layout.css" />
+  <link rel="stylesheet" href="components/conquistas-lab/conquistasLab.css" />
+  <link rel="stylesheet" href="components/skalee-boot/skaleeBoot.css" />
+  <script type="module" src="components/skalee-boot/BootAppEntry.js"></script>
+</head>
+<body>
+  <div id="skaleeBootOverlay" class="sk-boot-app-overlay" aria-label="Inicialização Skalee"></div>
+  <div id="conquistasLabRoot"></div>
+  <div id="conquistasModalHost"></div>
+  <div id="conquistasUnlockHost" class="sk-cq-unlock-host" aria-live="polite"></div>
+
+  <script type="module" src="components/conquistas-lab/conquistasLab.js"></script>
+</body>
+</html>

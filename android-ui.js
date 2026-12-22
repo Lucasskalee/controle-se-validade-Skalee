@@ -471,13 +471,7 @@
     homeSection.className = 'page active';
     homeSection.innerHTML = `
       <div class="android-home-wrap">
-        <div class="android-home-greeting">
-          <div class="android-home-greeting-text">
-            <h2 id="androidHomeGreetingTitle">Painel de Validades</h2>
-            <p id="androidHomeGreetingSub">Resumo em tempo real da operação</p>
-          </div>
-          <span id="androidHomeStorePill" class="android-home-store-pill">Todas as lojas</span>
-        </div>
+        <span id="androidHomeStorePill" class="android-home-store-pill" hidden aria-hidden="true">Todas as lojas</span>
 
         <div id="androidHomeDraftBanner" class="android-home-draft-banner" hidden style="display: none;" aria-hidden="true">
           <div>
@@ -571,7 +565,23 @@
           </button>
         </div>
 
-
+        <button type="button" id="androidHomeConquistasBtn" class="android-home-conquistas-btn" aria-label="Abrir Central de Conquistas e Troféus">
+          <span class="android-home-conquistas-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+          </span>
+          <span class="android-home-conquistas-copy">
+            <strong>Central de Conquistas</strong>
+            <span>Troféus 3D, patentes e missões</span>
+          </span>
+          <span class="android-home-conquistas-arrow" aria-hidden="true">›</span>
+        </button>
 
         <div class="android-section-head">
           <div class="android-section-title-group">
@@ -647,7 +657,10 @@
       navigateAndroidTab('audit');
     });
 
-
+    homeSection.querySelector('#androidHomeConquistasBtn')?.addEventListener('click', () => {
+      try { root.sessionStorage?.setItem('skalee.boot.pendingNav', 'conquistas'); } catch (_) {}
+      root.location.href = 'conquistas-lab.html';
+    });
 
     homeSection.querySelector('#androidKpiOffer').addEventListener('click', () => {
       applyQuickFilterAndOpenProducts({ offerStatus: 'offer' });
@@ -907,6 +920,20 @@
         <div class="android-profile-card">
           <h3 class="android-profile-card-title">Recursos disponíveis</h3>
           <div class="android-profile-actions">
+            <button type="button" id="androidProfileConquistasBtn" class="android-profile-action-btn android-profile-conquistas-btn">
+              <span class="android-profile-conquistas-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                  <path d="M4 22h16"></path>
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+                <span>Conquistas e Troféus</span>
+              </span>
+              <span aria-hidden="true">→</span>
+            </button>
             <button type="button" id="androidProfileNotifCenterBtn" class="android-profile-action-btn">
               <span>Central de Notificações</span>
               <span aria-hidden="true">→</span>
@@ -1050,6 +1077,11 @@
     profileSection.querySelector('#androidDiagRestoreBtn')?.addEventListener('click', restoreWebGL);
     profileSection.querySelector('#androidDiagCancelSimBtn')?.addEventListener('click', disableWebGLSimulation);
     profileSection.querySelector('#androidDiagUseEcoBtn')?.addEventListener('click', useModoEconomicoFromDiag);
+
+    profileSection.querySelector('#androidProfileConquistasBtn')?.addEventListener('click', () => {
+      try { root.sessionStorage?.setItem('skalee.boot.pendingNav', 'conquistas'); } catch (_) {}
+      root.location.href = 'conquistas-lab.html';
+    });
 
     profileSection.querySelector('#androidProfileNotifCenterBtn')?.addEventListener('click', openNotificationsCenter);
 
@@ -1606,12 +1638,6 @@
     const storePill = document.getElementById('androidHomeStorePill');
     if (storePill) {
       storePill.textContent = getActiveStoreLabel();
-    }
-
-    const greetingTitle = document.getElementById('androidHomeGreetingTitle');
-    if (greetingTitle && typeof activeUserEmail === 'string' && activeUserEmail) {
-      const userName = typeof displayUserName === 'function' ? displayUserName(activeUserEmail) : activeUserEmail.split('@')[0];
-      greetingTitle.textContent = `Olá, ${userName}`;
     }
 
     void evaluateAndroidHomeDraftBanner();

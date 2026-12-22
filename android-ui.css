@@ -86,25 +86,78 @@ html.android-app .personal-overlay {
 html.android-app #personalPanel,
 html.android-app .personal-panel {
   position: fixed !important;
-  top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  top: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
   left: auto !important;
   z-index: 2450 !important;
-  width: clamp(270px, 64vw, 350px) !important;
-  max-width: 68vw !important;
-  height: calc(100vh - 64px - env(safe-area-inset-top, 0px)) !important;
-  height: calc(100dvh - 64px - env(safe-area-inset-top, 0px)) !important;
-  background: linear-gradient(160deg, rgba(14, 23, 42, 0.88) 0%, rgba(8, 14, 28, 0.95) 100%) !important;
+  width: clamp(280px, 80vw, 360px) !important;
+  max-width: 88vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  background: linear-gradient(160deg, rgba(14, 23, 42, 0.92) 0%, rgba(8, 14, 28, 0.97) 100%) !important;
   backdrop-filter: blur(24px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
-  border-radius: 20px 0 0 0 !important;
+  border-left: 1px solid var(--sk-border-subtle, rgba(255, 255, 255, 0.16)) !important;
+  border-top: none !important;
+  border-radius: 18px 0 0 18px !important;
   box-shadow: -16px 0 48px rgba(0, 0, 0, 0.50) !important;
   will-change: transform;
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
   touch-action: pan-y;
+}
+
+html.android-app[data-theme="light"] #personalPanel,
+html.android-app[data-theme="light"] .personal-panel {
+  background: var(--sk-bg-surface, #ffffff) !important;
+  color: var(--sk-text-primary, #0f172a) !important;
+  border-left: 1px solid var(--sk-border-subtle, #cbd5e1) !important;
+}
+
+html.android-app #personalPanel .personal-header {
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 50px 8px !important;
+  gap: 3px !important;
+}
+
+html.android-app #personalPanel .personal-header::before {
+  display: none !important;
+}
+
+html.android-app #personalPanel .personal-logo {
+  width: auto !important;
+  max-width: 52px !important;
+  height: 32px !important;
+  padding: 3px 6px !important;
+  margin-top: 0 !important;
+}
+
+html.android-app #personalPanel .personal-title h2 {
+  margin: 1px 0 0 !important;
+  font-size: 15.5px !important;
+  line-height: 1.2 !important;
+}
+
+html.android-app #personalPanel .personal-title span {
+  margin-top: 2px !important;
+  font-size: 11.5px !important;
+  line-height: 1.2 !important;
+}
+
+html.android-app #personalPanel .personal-close {
+  top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+  right: 8px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+
+html.android-app #personalPanel .personal-panel-tabs {
+  margin: 0 12px 8px !important;
+}
+
+html.android-app #personalPanel .notification-center-pane {
+  padding: 0 12px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 @media (max-width: 620px) {
@@ -112,10 +165,13 @@ html.android-app .personal-panel {
   html.android-app .personal-panel {
     left: auto !important;
     right: 0 !important;
-    width: clamp(260px, 64vw, 340px) !important;
-    max-width: 68vw !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 20px 0 0 0 !important;
+    top: 0 !important;
+    width: clamp(280px, 82vw, 356px) !important;
+    max-width: 88vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    border-left: 1px solid var(--sk-border-subtle, rgba(255, 255, 255, 0.16)) !important;
+    border-radius: 18px 0 0 18px !important;
   }
 }
 
@@ -1023,7 +1079,12 @@ html.android-app .page.active {
 html.android-app .android-home-wrap {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+html.android-app .android-home-store-pill[hidden] {
+  display: none !important;
 }
 
 /* Superfície de Texto: Saudação e Subtítulo Liquid Titanium */
@@ -4049,6 +4110,8 @@ html.android-app .detail-actions button {
 /* Resposta tátil ultrarrápida (0ms delay) para botões de controle e câmera */
 html.android-app #androidHeaderNotificationBtn,
 html.android-app .android-qa-btn,
+html.android-app .android-home-conquistas-btn,
+html.android-app .android-profile-conquistas-btn,
 html.android-app #scanCamera,
 html.android-app .scanner-control,
 html.android-app .scanner-action-btn,
@@ -4060,6 +4123,114 @@ html.android-app .personal-close {
   -webkit-user-select: none;
 }
 
+/* ==========================================================================
+   ACESSO OFICIAL — CENTRAL DE CONQUISTAS (DESKTOP + MOBILE / ANDROID)
+   ========================================================================== */
+a.personal-conquistas-link {
+  text-decoration: none;
+}
 
+.personal-conquistas-icon {
+  color: var(--sk-accent-cyan, #00d9ff);
+}
 
+html.android-app .android-home-conquistas-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 54px;
+  margin: 2px 0 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--sk-border-highlight, rgba(0, 217, 255, 0.38));
+  background: var(--sk-bg-surface, #0b1220);
+  color: var(--sk-text-primary, #f8fafc);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: transform 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
 
+html.android-app .android-home-conquistas-btn:active {
+  transform: scale(0.985);
+  background: var(--sk-bg-surface-hover, #162238);
+}
+
+html.android-app .android-home-conquistas-btn:focus-visible {
+  outline: 2px solid var(--sk-accent-blue, #0077ff);
+  outline-offset: 2px;
+}
+
+html.android-app .android-home-conquistas-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sk-status-offer-bg, rgba(59, 130, 246, 0.12));
+  color: var(--sk-accent-cyan, #00d9ff);
+  border: 1px solid var(--sk-border-subtle, rgba(148, 163, 184, 0.12));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html.android-app .android-home-conquistas-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+html.android-app .android-home-conquistas-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+html.android-app .android-home-conquistas-copy strong {
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--sk-text-primary, #f8fafc);
+}
+
+html.android-app .android-home-conquistas-copy span {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--sk-text-muted, #94a3b8);
+  margin-top: 1px;
+}
+
+html.android-app .android-home-conquistas-arrow {
+  font-size: 20px;
+  line-height: 1;
+  color: var(--sk-text-muted, #94a3b8);
+  flex-shrink: 0;
+}
+
+html.android-app[data-theme="light"] .android-home-conquistas-icon {
+  color: var(--sk-accent-blue, #1d4ed8);
+}
+
+html.android-app .android-profile-conquistas-btn {
+  min-height: 48px;
+  border-color: var(--sk-border-highlight, rgba(0, 217, 255, 0.38));
+}
+
+html.android-app .android-profile-conquistas-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+html.android-app .android-profile-conquistas-label svg {
+  color: var(--sk-accent-cyan, #00d9ff);
+  flex-shrink: 0;
+}
+
+html.android-app[data-theme="light"] .android-profile-conquistas-label svg {
+  color: var(--sk-accent-blue, #1d4ed8);
+}

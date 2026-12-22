@@ -1,7 +1,7 @@
 import { skalitoTourSteps } from "./skalitoTourSteps.js";
 import { spiritMascotMarkup } from "../skalito/SkalitoMascot.js";
 
-const SKALITO_TOUR_VERSION = 2;
+const SKALITO_TOUR_VERSION = 3;
 const SKALITO_TOUR_STORAGE = {
   completed: "skalee_tour_concluido",
   version: "skalee_tour_versao",
@@ -26,7 +26,9 @@ export class SkalitoTour {
     this.promptDismissedThisSession = false;
     this.openedSettingsByTour = false;
     this.demoTouched = false;
-    this.autoBlinkInterval = null;
+    this.tempStateTimer = null;
+    this.statsObserver = null;
+    this.toastObserver = null;
 
     this.resizeHandler = () => this.positionCurrentStep();
     this.keyHandler = (event) => this.handleKey(event);
@@ -35,6 +37,7 @@ export class SkalitoTour {
   init() {
     this.ensureDom();
     this.bindEvents();
+    this.bindSystemEvents();
     this.maybeShowPrompt();
   }
 
@@ -49,13 +52,13 @@ export class SkalitoTour {
       <div class="skalito-tour-spotlight" aria-hidden="true"></div>
       <div class="skalito-tour-guide" role="dialog" aria-modal="true" aria-live="polite" aria-label="Tour guiado com Skalito">
         <div class="skalito-mascot-container">
-          ${spiritMascotMarkup("Skalito acompanhando o tour")}
+          ${spiritMascotMarkup("Skalito acompanhando o tour", { size: 148, state: "talking" })}
         </div>
         <div class="skalito-tour-speech" data-position="left">
           <button class="skalito-tour-close" type="button" data-tour-action="skip" aria-label="Fechar tour" title="Fechar tour">×</button>
           <p class="skalito-speech-text"></p>
           <div class="skalito-tour-meta">
-            <span class="skalito-tour-progress">1 / 20</span>
+            <span class="skalito-tour-progress">1 / ${this.steps.length || 20}</span>
           </div>
           <div class="skalito-tour-actions">
             <button class="ghost" type="button" data-tour-action="skip" title="Sair do tour">Pular</button>
@@ -69,16 +72,16 @@ export class SkalitoTour {
     this.prompt = document.createElement("aside");
     this.prompt.className = "skalito-tour-prompt";
     this.prompt.hidden = true;
-    this.prompt.setAttribute("aria-label", "Tour guiado");
+    this.prompt.setAttribute("aria-label", "Assistente Skalito e tour guiado");
     this.prompt.innerHTML = `
-      <button class="skalito-prompt-close" type="button" data-tour-prompt="dismiss" aria-label="Fechar" title="Fechar">×</button>
-      <div class="skalito-prompt-copy" role="button" tabindex="0" data-tour-prompt="start" aria-label="Fazer tour">
+      <button class="skalito-prompt-close" type="button" data-tour-prompt="dismiss" aria-label="Ocultar balão do tour" title="Ocultar balão">×</button>
+      <div class="skalito-prompt-copy" role="button" tabindex="0" data-tour-prompt="start" aria-label="Fazer tour guiado">
         <strong>Conhecer?</strong>
         <p>Veja o sistema</p>
       </div>
-      <div class="skalito-prompt-avatar" data-tour-prompt="start" style="cursor: pointer;">
-        ${spiritMascotMarkup("Skalito")}
-      </div>
+      <button class="skalito-prompt-avatar" type="button" data-tour-prompt="avatar" aria-label="Skalito — iniciar tour guiado" title="Skalito — clique para iniciar o tour">
+        ${spiritMascotMarkup("Skalito", { size: 54, state: "idle", autosleep: 45 })}
+      </button>
     `;
 
     document.body.append(this.root);
@@ -92,6 +95,9 @@ export class SkalitoTour {
 
     this.guide = this.root.querySelector(".skalito-tour-guide");
     this.mascot = this.root.querySelector(".mascot");
+    this.tourSkalito = this.root.querySelector("skalito-black-glass");
+    this.tourSkalito?.setPaused(true);
+    this.headerSkalito = this.prompt.querySelector("skalito-black-glass");
     this.speech = this.root.querySelector(".skalito-tour-speech");
     this.speechText = this.speech.querySelector(".skalito-speech-text");
     this.progress = this.speech.querySelector(".skalito-tour-progress");
@@ -128,10 +134,18 @@ export class SkalitoTour {
 
       const promptAction = event.target.closest("[data-tour-prompt]")?.dataset.tourPrompt;
       if (promptAction === "start") this.start();
+      if (promptAction === "avatar") {
+        this.headerSkalito?.tap(0, 0.1);
+        this.start();
+      }
       if (promptAction === "dismiss") this.dismissPrompt();
     });
 
-    window.addEventListener("skalee:authenticated", () => this.maybeShowPrompt());
+    window.addEventListener("skalee:authenticated", () => {
+      this.maybeShowPrompt();
+      this.greetOnEnter();
+    });
+
     window.addEventListener("skalee:signed-out", () => {
       if (this.prompt) this.prompt.hidden = true;
       if (this.active) this.finish(false);
@@ -148,13 +162,96 @@ export class SkalitoTour {
     } catch (_) {}
   }
 
+  /**
+   * Integração passiva com eventos reais do Controle de Validade (Seção 6).
+   * Não altera regras de validade, banco, cadastro, scanner ou permissões.
+   */
+  bindSystemEvents() {
+    const syncBaseline = () => this.syncOperationalBaseline();
+
+    // 1. Validade próxima (#s7) e produtos vencidos/vence hoje (#sToday)
+    const sToday = document.getElementById("sToday");
+    const s7 = document.getElementById("s7");
+    if (typeof MutationObserver !== "undefined" && (sToday || s7)) {
+      this.statsObserver = new MutationObserver(() => {
+        if (!this.tempStateTimer && !this.active) {
+          syncBaseline();
+        }
+      });
+      if (sToday) this.statsObserver.observe(sToday, { childList: true, characterData: true, subtree: true });
+      if (s7) this.statsObserver.observe(s7, { childList: true, characterData: true, subtree: true });
+    }
+
+    // 2. Leitura do código de barras -> Curious
+    const barcodeInput = document.getElementById("barcode");
+    const scanBtn = document.getElementById("scanCamera");
+    barcodeInput?.addEventListener("focus", () => this.pulseHeaderState("curious", 4000));
+    barcodeInput?.addEventListener("input", () => this.pulseHeaderState("curious", 3200));
+    scanBtn?.addEventListener("click", () => this.pulseHeaderState("curious", 5500));
+
+    // 3. Consulta de produto -> Thinking
+    const searchInput = document.getElementById("search");
+    const findBtn = document.getElementById("find");
+    searchInput?.addEventListener("input", () => this.pulseHeaderState("thinking", 2600));
+    findBtn?.addEventListener("click", () => this.pulseHeaderState("thinking", 2600));
+
+    // 4. Cadastro concluído / Conclusão de tarefa -> Happy (observa toasts reais do sistema)
+    const toastEl = document.getElementById("toast");
+    if (toastEl && typeof MutationObserver !== "undefined") {
+      this.toastObserver = new MutationObserver(() => {
+        const text = (toastEl.textContent || "").toLowerCase();
+        if (!text.trim()) return;
+        if (/(salvo|salva|atualizad|averiguad|conclu[ií]d|vendido|cadastrad|copiad|exportad)/.test(text)) {
+          this.pulseHeaderState("happy", 3000, true);
+        }
+      });
+      this.toastObserver.observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true });
+    }
+
+    // Sincroniza estado inicial após carregamento dos indicadores
+    setTimeout(syncBaseline, 900);
+  }
+
+  getOperationalBaselineState() {
+    const todayVal = parseInt(document.getElementById("sToday")?.textContent || "0", 10) || 0;
+    const weekVal = parseInt(document.getElementById("s7")?.textContent || "0", 10) || 0;
+    if (todayVal > 0) return "critical";
+    if (weekVal > 0) return "alert";
+    return "idle";
+  }
+
+  syncOperationalBaseline() {
+    if (!this.headerSkalito || this.active) return;
+    if (this.headerSkalito.state === "sleeping") return;
+    const target = this.getOperationalBaselineState();
+    this.headerSkalito.setState(target, { withImpulse: false });
+  }
+
+  greetOnEnter() {
+    if (!this.headerSkalito || this.active) return;
+    this.pulseHeaderState("happy", 2400, false);
+    this.headerSkalito.wave();
+  }
+
+  pulseHeaderState(state, durationMs = 2800, celebrate = false) {
+    if (!this.headerSkalito || this.active) return;
+    if (this.tempStateTimer) {
+      clearTimeout(this.tempStateTimer);
+      this.tempStateTimer = null;
+    }
+    this.headerSkalito.setState(state);
+    if (celebrate) {
+      this.headerSkalito.celebrate();
+    }
+    this.tempStateTimer = setTimeout(() => {
+      this.tempStateTimer = null;
+      this.syncOperationalBaseline();
+    }, durationMs);
+  }
+
   maybeShowPrompt() {
     if (!document.getElementById("protectedApp") || this.active) return;
     if (document.documentElement.classList.contains("android-app") || document.body.classList.contains("android-app")) {
-      if (this.prompt) this.prompt.hidden = true;
-      return;
-    }
-    if (this.promptDismissedThisSession) {
       if (this.prompt) this.prompt.hidden = true;
       return;
     }
@@ -164,11 +261,13 @@ export class SkalitoTour {
       userArea.insertBefore(this.prompt, profileButton);
     }
     const checkAndShow = () => {
-      if (!this.active && !this.promptDismissedThisSession && (document.body.classList.contains("auth-authenticated") || document.getElementById("protectedApp")?.getAttribute("aria-hidden") === "false")) {
-        if (this.prompt) {
-          this.prompt.hidden = false;
-          this.triggerPromptSparkle();
-        }
+      const isAuthed =
+        document.body.classList.contains("auth-authenticated") ||
+        document.getElementById("protectedApp")?.getAttribute("aria-hidden") === "false";
+      if (!this.active && isAuthed && this.prompt) {
+        this.prompt.hidden = false;
+        this.prompt.classList.toggle("is-compact", this.promptDismissedThisSession);
+        this.syncOperationalBaseline();
       }
     };
     checkAndShow();
@@ -177,7 +276,10 @@ export class SkalitoTour {
 
   dismissPrompt() {
     this.promptDismissedThisSession = true;
-    if (this.prompt) this.prompt.hidden = true;
+    // Oculta o balão textual "Conhecer?" mantendo o Skalito discreto no cabeçalho
+    if (this.prompt) {
+      this.prompt.classList.add("is-compact");
+    }
   }
 
   async start(startIndex = 0) {
@@ -186,7 +288,7 @@ export class SkalitoTour {
     this.isTransitioning = false;
     this.index = startIndex;
     this.root.hidden = false;
-    
+
     // Fecha o painel de configurações se estiver aberto
     const personalPanel = document.getElementById("personalPanel");
     if (personalPanel) {
@@ -222,35 +324,21 @@ export class SkalitoTour {
     window.addEventListener("scroll", this.resizeHandler, { passive: true });
     document.removeEventListener("keydown", this.keyHandler);
     document.addEventListener("keydown", this.keyHandler);
-    
+
     this.guide.classList.add("is-entering");
-    setTimeout(() => this.guide?.classList.remove("is-entering"), 520);
-    setTimeout(() => this.triggerSpiritEvent("sparkle"), 180);
-    
-    this.startNaturalBlinkLoop();
+    setTimeout(() => this.guide?.classList.remove("is-entering"), 480);
+
+    // Pausa o Skalito do cabeçalho enquanto o Skalito principal do Tour está ativo
+    this.headerSkalito?.setPaused(true);
+    this.tourSkalito?.setPaused(false);
+    this.tourSkalito?.wake();
+    setTimeout(() => this.triggerSpiritEvent("wave"), 160);
+
     await this.showStep();
   }
 
-  startNaturalBlinkLoop() {
-    if (this.autoBlinkInterval) clearInterval(this.autoBlinkInterval);
-    this.autoBlinkInterval = setInterval(() => {
-      if (this.active && !reducedMotion() && Math.random() > 0.25) {
-        this.triggerBlink();
-      }
-    }, 3200);
-  }
-
   triggerBlink() {
-    if (!this.mascot) return;
-    const eyes = this.mascot.querySelectorAll(".eye");
-    eyes.forEach((eye) => {
-      eye.classList.remove("is-blinking");
-      void eye.offsetWidth;
-      eye.classList.add("is-blinking");
-    });
-    setTimeout(() => {
-      eyes.forEach((eye) => eye.classList.remove("is-blinking"));
-    }, 240);
+    this.tourSkalito?.blink();
   }
 
   async next() {
@@ -282,7 +370,7 @@ export class SkalitoTour {
     localStorage.setItem(SKALITO_TOUR_STORAGE.version, String(SKALITO_TOUR_VERSION));
     localStorage.setItem(SKALITO_TOUR_STORAGE.dismissedPrompt, String(SKALITO_TOUR_VERSION));
     this.promptDismissedThisSession = true;
-    if (this.prompt) this.prompt.hidden = true;
+    if (this.prompt) this.prompt.classList.add("is-compact");
     this.flyToLogoAndDisappear();
   }
 
@@ -294,17 +382,17 @@ export class SkalitoTour {
     }
     this.openedSettingsByTour = false;
 
-    // Encontra a logo no cabeçalho
     const logo = document.querySelector(".app-header-logo") || document.querySelector(".app-brand img") || document.querySelector("header img");
     const logoRect = logo ? logo.getBoundingClientRect() : { left: 24, top: 16, width: 36, height: 36 };
 
-    const targetX = logoRect.left + logoRect.width / 2 - 65;
-    const targetY = logoRect.top + logoRect.height / 2 - 94;
+    const targetX = logoRect.left + logoRect.width / 2 - 74;
+    const targetY = logoRect.top + logoRect.height / 2 - 74;
 
     this.speech.style.opacity = "0";
     this.speech.style.pointerEvents = "none";
     this.spotlight.style.opacity = "0";
-    this.triggerSpiritEvent("sparkle");
+    this.tourSkalito?.setState("happy");
+    this.tourSkalito?.celebrate();
 
     if (reducedMotion()) {
       this.finish(false);
@@ -312,8 +400,7 @@ export class SkalitoTour {
     }
 
     this.guide.classList.add("is-flying-to-logo");
-    this.guide.style.transform = `translate3d(${Math.round(targetX)}px, ${Math.round(targetY)}px, 0) scale(0.18) rotate(-12deg)`;
-    this.guide.style.filter = "drop-shadow(0 0 25px #00d9ff) brightness(1.6)";
+    this.guide.style.transform = `translate3d(${Math.round(targetX)}px, ${Math.round(targetY)}px, 0) scale(0.24) rotate(-8deg)`;
     this.guide.style.opacity = "0";
 
     setTimeout(() => {
@@ -321,7 +408,7 @@ export class SkalitoTour {
         logo.classList.remove("logo-absorbed-sparkle");
         void logo.offsetWidth;
         logo.classList.add("logo-absorbed-sparkle");
-        setTimeout(() => logo.classList.remove("logo-absorbed-sparkle"), 1000);
+        setTimeout(() => logo.classList.remove("logo-absorbed-sparkle"), 950);
       }
       this.finish(false);
       this.guide.classList.remove("is-flying-to-logo");
@@ -330,15 +417,14 @@ export class SkalitoTour {
       this.guide.style.opacity = "1";
       this.spotlight.style.opacity = "1";
       this.speech.style.pointerEvents = "auto";
-    }, 1150);
+    }, 1050);
   }
 
   finish(celebrated) {
-    if (this.autoBlinkInterval) {
-      clearInterval(this.autoBlinkInterval);
-      this.autoBlinkInterval = null;
+    if (celebrated) {
+      this.tourSkalito?.setState("happy");
+      this.tourSkalito?.celebrate();
     }
-    if (celebrated) this.triggerSpiritEvent("celebrate");
     this.clearHighlight();
     this.clearDemoRegister();
     if (this.openedSettingsByTour && !document.getElementById("personalPanel")?.hidden) {
@@ -350,11 +436,13 @@ export class SkalitoTour {
     window.removeEventListener("resize", this.resizeHandler);
     window.removeEventListener("scroll", this.resizeHandler);
     document.removeEventListener("keydown", this.keyHandler);
-    if (this.observer) this.observer.disconnect();
-    
+
     setTimeout(() => {
       if (!this.active) {
         this.root.hidden = true;
+        this.tourSkalito?.setPaused(true);
+        this.headerSkalito?.setPaused(false);
+        this.syncOperationalBaseline();
         if (this.guide) {
           this.guide.classList.remove("is-flying-to-logo", "is-routing");
           this.guide.style.transform = "";
@@ -362,41 +450,43 @@ export class SkalitoTour {
           this.guide.style.opacity = "1";
         }
       }
-    }, celebrated ? 950 : 150);
+    }, celebrated ? 900 : 150);
   }
 
   async showStep() {
     this.isTransitioning = true;
     const step = this.steps[this.index];
-    
-    // Suaviza a transição
+
     this.speech.style.opacity = "0";
-    this.speech.style.transform = "scale(0.95)";
+    this.speech.style.transform = "scale(0.96)";
     this.guide.classList.add("is-routing");
-    
+
     await this.activatePage(step.page);
     await this.runBefore(step);
-    
+
     const target = await this.waitForTarget(step.target);
     this.clearHighlight();
     this.currentTarget = target;
-    
+
     if (this.currentTarget && this.currentTarget !== document.body) {
       this.currentTarget.classList.add("skalito-tour-highlight");
-      // Scroll suave para visualização do alvo
       this.currentTarget.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
     }
-    
+
     this.configureMascot(step);
     this.speechText.textContent = step.message;
     this.progress.textContent = `${this.index + 1} / ${this.steps.length}`;
     this.speech.dataset.position = step.speechPosition || "left";
     this.btnBack.disabled = this.index === 0;
     this.btnNext.textContent = this.index === this.steps.length - 1 ? "Começar a usar" : "Próximo";
-    
+
     this.positionCurrentStep();
-    
+
     await sleep(reducedMotion() ? 50 : 280);
+    // Após posicionar o guia, direciona o olhar 3D para o elemento real em destaque
+    if (this.currentTarget && this.currentTarget !== document.body && this.tourSkalito) {
+      this.tourSkalito.lookAtElement(this.currentTarget);
+    }
     this.speech.style.opacity = "1";
     this.speech.style.transform = "scale(1)";
     this.guide.classList.remove("is-routing");
@@ -420,7 +510,7 @@ export class SkalitoTour {
     if (!document.getElementById("personalPanel")?.hidden) {
       document.getElementById("personalClose")?.click();
     }
-    
+
     const tab = document.querySelector(`[data-page="${page}"]`);
     if (tab && !tab.hidden && !document.getElementById(page)?.classList.contains("active")) {
       tab.click();
@@ -456,39 +546,24 @@ export class SkalitoTour {
   }
 
   configureMascot(step) {
-    if (!this.mascot) return;
-    const look = step.look || "right";
-    let headX = "0px", headY = "0px", headRot = "0deg", eyesX = "0px", eyesY = "0px";
-    if (look === "left") {
-      headX = "-2px"; headY = "0px"; headRot = "-1.8deg"; eyesX = "-3px"; eyesY = "0px";
-    } else if (look === "right") {
-      headX = "2px"; headY = "0px"; headRot = "1.8deg"; eyesX = "3px"; eyesY = "0px";
-    } else if (look === "up") {
-      headX = "0px"; headY = "-3px"; eyesX = "0px"; eyesY = "-3px";
-    } else if (look === "down") {
-      headX = "0px"; headY = "3px"; eyesX = "0px"; eyesY = "3px";
-    }
-    this.mascot.style.setProperty("--look-head-x", headX);
-    this.mascot.style.setProperty("--look-head-y", headY);
-    this.mascot.style.setProperty("--look-head-rot", headRot);
-    this.mascot.style.setProperty("--look-eyes-x", eyesX);
-    this.mascot.style.setProperty("--look-eyes-y", eyesY);
+    if (!this.tourSkalito) return;
+    const state = step.action || step.mascotAnimation || "talking";
+    this.tourSkalito.setState(state);
 
-    const state = step.action || step.mascotAnimation || "idle";
-    this.mascot.classList.remove("is-active-idle", "is-active-talking", "is-active-thinking", "is-active-happy", "is-active-alert");
-    if (state === "talking") this.mascot.classList.add("is-active-talking");
-    else if (state === "thinking") this.mascot.classList.add("is-active-thinking");
-    else if (state === "happy") this.mascot.classList.add("is-active-happy");
-    else if (state === "alert") this.mascot.classList.add("is-active-alert");
-    else this.mascot.classList.add("is-active-idle");
+    if (step.look) {
+      this.tourSkalito.lookAt(step.look);
+    }
+
+    if (step.event) {
+      this.triggerSpiritEvent(step.event);
+    }
   }
 
   positionCurrentStep() {
     if (!this.currentTarget || !this.active) return;
     const step = this.steps[this.index];
     const rect = this.currentTarget.getBoundingClientRect();
-    
-    // Atualiza o spotlight
+
     if (this.currentTarget === document.body) {
       this.spotlight.style.opacity = "0";
     } else {
@@ -499,10 +574,16 @@ export class SkalitoTour {
       this.spotlight.style.height = `${rect.height + 12}px`;
     }
 
-    const estimatedWidth = 140;
-    const estimatedHeight = 200;
+    const isCompact = window.innerWidth <= 768;
+    const estimatedWidth = isCompact ? 96 : 148;
+    const estimatedHeight = isCompact ? 116 : 164;
     const speechWidth = window.innerWidth <= 480 ? window.innerWidth - 32 : 360;
     const totalGuideWidth = estimatedWidth + speechWidth + 20;
+
+    // Ajusta tamanho responsivo do Skalito no Tour
+    if (this.tourSkalito && this.tourSkalito.size !== estimatedWidth) {
+      this.tourSkalito.setSize(estimatedWidth);
+    }
 
     const position = step.mascotPosition || "bottom-right";
     let x = rect.right + 16;
@@ -522,42 +603,35 @@ export class SkalitoTour {
       y = (window.innerHeight - estimatedHeight) / 2;
     }
 
-    // Bounds check
     x = Math.max(12, Math.min(x, window.innerWidth - totalGuideWidth - 12));
     y = Math.max(12, Math.min(y, window.innerHeight - estimatedHeight - 24));
 
-    if (window.innerWidth <= 768) {
+    if (isCompact) {
       x = 12;
-      y = Math.min(rect.bottom + 16, window.innerHeight - 280);
+      y = Math.min(rect.bottom + 16, window.innerHeight - 260);
       if (y < 80) y = 80;
     }
 
-    this.guide.style.setProperty("--skalito-tour-x", `${Math.round(x)}px`);
-    this.guide.style.setProperty("--skalito-tour-y", `${Math.round(y)}px`);
+    this.guide.style.setProperty("--sk-tour-x", `${Math.round(x)}px`);
+    this.guide.style.setProperty("--sk-tour-y", `${Math.round(y)}px`);
   }
 
   triggerSpiritEvent(action = "idle") {
-    if (!this.mascot) return;
-    this.mascot.classList.remove("is-sparkling", "is-waving", "is-celebrating", "is-flapping", "is-pointing");
-    void this.mascot.offsetWidth;
-
-    if (action === "sparkle") this.mascot.classList.add("is-sparkling");
-    if (action === "wave") this.mascot.classList.add("is-waving");
-    if (action === "celebrate") this.mascot.classList.add("is-celebrating");
-    if (action === "flap" || action === "wings") this.mascot.classList.add("is-flapping");
-    if (action === "point") this.mascot.classList.add("is-pointing");
-    if (action === "blink") this.triggerBlink();
-
-    setTimeout(() => {
-      this.mascot?.classList.remove("is-sparkling", "is-waving", "is-celebrating", "is-flapping", "is-pointing");
-    }, 1400);
+    if (!this.tourSkalito) return;
+    const evt = String(action || "").toLowerCase();
+    if (evt === "celebrate" || evt === "wings" || evt === "flap") {
+      this.tourSkalito.celebrate();
+    } else if (evt === "wave" || evt === "sparkle") {
+      this.tourSkalito.wave();
+    } else if (evt === "point") {
+      this.tourSkalito.point();
+    } else if (evt === "blink") {
+      this.tourSkalito.blink();
+    }
   }
 
   triggerPromptSparkle() {
-    const avatar = this.prompt?.querySelector(".mascot");
-    if (!avatar) return;
-    avatar.classList.add("is-sparkling");
-    setTimeout(() => avatar.classList.remove("is-sparkling"), 1200);
+    this.headerSkalito?.wave();
   }
 
   async runBefore(step) {
@@ -618,7 +692,7 @@ export class SkalitoTour {
   }
 }
 
-// Inicialização automática e exportação global
+// Inicialização automática e exportação global (preserva contrato window.skaleeSkalitoTour / startSkalitoTour)
 if (typeof window !== "undefined") {
   const initTour = () => {
     if (!window.skaleeSkalitoTour) {

@@ -39,7 +39,13 @@ interface Product {
   createdAt?: string | null;
   updatedAt?: string | null;
   completedAt?: string | null;
+  isVerified?: boolean;
+  verifiedAt?: string | null;
+  verifiedByEmail?: string | null;
+  verifiedByUserId?: string | null;
   ownerId?: string | null;
+  organizationId?: string | null;
+  sectorId?: string | null;
   updatedByEmail?: string | null;
 
   catalogProductId?: string | null;
@@ -68,7 +74,7 @@ interface Product {
   imageSource?: string | null;
 }
 
-type SyncOperation = "create" | "update" | "complete" | "delete";
+type SyncOperation = "create" | "update" | "complete" | "reopen" | "verify" | "delete" | "checklist";
 type SyncStatus = "pending" | "processing" | "failed" | "blocked" | "conflict";
 
 interface SyncPayloadCreate extends Partial<Product> {
@@ -87,6 +93,22 @@ interface SyncPayloadComplete {
   [key: string]: unknown;
 }
 
+interface SyncPayloadVerify {
+  id: string | number;
+  verified: boolean;
+  changeReason?: string | null;
+  [key: string]: unknown;
+}
+
+interface SyncPayloadChecklist {
+  retailLocationId: string;
+  action: "complete" | "reopen";
+  windowDays?: number;
+  eligibleLotCount?: number;
+  changeReason?: string | null;
+  [key: string]: unknown;
+}
+
 interface SyncPayloadDelete {
   id: string | number;
   [key: string]: unknown;
@@ -96,6 +118,8 @@ type SyncPayload =
   | SyncPayloadCreate
   | SyncPayloadUpdate
   | SyncPayloadComplete
+  | SyncPayloadVerify
+  | SyncPayloadChecklist
   | SyncPayloadDelete
   | unknown;
 
@@ -103,7 +127,9 @@ interface SyncQueueItem {
   id: string;
   schemaVersion: number;
   operation: SyncOperation;
+  operationId: string;
   ownerUserId: string | null;
+  organizationId?: string | null;
   retailLocationId: string | null;
   retailLocationName: string | null;
   operationKey: string;
@@ -117,6 +143,11 @@ interface SyncQueueItem {
   lastError?: string | null;
   blockedReason?: string | null;
   processingStartedAt?: string | null;
+}
+
+interface CacheScope {
+  userId: string | null;
+  organizationId: string | null;
 }
 
 interface UiFilters {
@@ -221,18 +252,33 @@ interface SkaleeLocalStore {
   getLastSyncAt(): Promise<number>;
   setLastSyncAt(ts?: number): Promise<boolean>;
 
+  // Cache Scope & Session Cleanup (Etapa 2.1 — preserva sync_queue)
+  setActiveCacheScope(scope: Partial<CacheScope> | null): CacheScope;
+  getActiveCacheScope(): CacheScope;
+  clearPhotoCache(): Promise<boolean>;
+  clearSessionCaches(options?: {
+    previousUserId?: string | null;
+    previousUserEmail?: string | null;
+    previousOrganizationId?: string | null;
+    preserveSyncQueue?: boolean;
+  }): Promise<boolean>;
+
   // Offline Sync Queue
   enqueueSyncOperation(operation: SyncOperation, payload: unknown, context: {
     ownerUserId: string | null;
+    organizationId?: string | null;
     retailLocationId?: string | null;
     retailLocationName?: string | null;
     baseProductUpdatedAt?: string | null;
     baseProductId?: string | number | null;
+    operationId?: string | null;
   }): Promise<SyncQueueItem>;
   getPendingSyncQueue(): Promise<SyncQueueItem[]>;
+  getPendingSyncQueueForScope(scope: { ownerUserId: string | null; organizationId?: string | null }): Promise<SyncQueueItem[]>;
   updateSyncQueueItem(id: string, updates?: Partial<SyncQueueItem>): Promise<void>;
   removeSyncQueueItem(id: string): Promise<boolean | null>;
   countPendingSyncQueue(): Promise<number>;
+  countPendingSyncQueueForScope(scope: { ownerUserId: string | null; organizationId?: string | null }): Promise<number>;
   notifyQueueChanged(): void;
 
   // Photo Cache
@@ -243,8 +289,8 @@ interface SkaleeLocalStore {
   // Feed Cache (First 15 Products)
   getFeedCache(key: string): Promise<FeedCacheRecord | null>;
   removeFeedCacheEntry(key: string): Promise<boolean | null>;
-  saveFeedCache(key: string, data: { userId: string; products: Product[]; hasMore: boolean; rawLength: number }): Promise<boolean>;
-  invalidateFeedCache(options?: { userId?: string; store?: string }): Promise<void>;
+  saveFeedCache(key: string, data: { userId: string; organizationId?: string | null; products: Product[]; hasMore: boolean; rawLength: number }): Promise<boolean>;
+  invalidateFeedCache(options?: { userId?: string; organizationId?: string | null; store?: string }): Promise<void>;
   clearUserFeedCache(userId: string): Promise<void>;
   updateProductInFeedCache(product: Product): Promise<void>;
   removeProductFromFeedCache(productId: string | number): Promise<void>;
@@ -313,10 +359,13 @@ interface SkaleeDb {
   currentPromoterAccess(): Promise<{ supplierCodes: string[]; brandIds: string[] } | null>;
   loadProducts(criteria?: Record<string, unknown>): Promise<Product[]>;
   loadProductDashboardStats(criteria?: { store?: string; supplier?: string }): Promise<unknown>;
-  saveProduct(product: Partial<Product>, options?: { skipOfflineQueue?: boolean }): Promise<Product>;
-  updateProduct(id: string | number, changes: Partial<Product>, options?: { skipOfflineQueue?: boolean; expectedUpdatedAt?: string | null }): Promise<Product>;
-  completeProduct(id: string | number, options?: { skipOfflineQueue?: boolean; expectedUpdatedAt?: string | null }): Promise<string | number>;
-  deleteProduct(id: string | number, options?: { skipOfflineQueue?: boolean; expectedUpdatedAt?: string | null }): Promise<string | number>;
+  saveProduct(product: Partial<Product>, options?: { skipOfflineQueue?: boolean; operationId?: string; clientExecutedAt?: string; sourceChannel?: string }): Promise<Product>;
+  updateProduct(id: string | number, changes: Partial<Product>, options?: { skipOfflineQueue?: boolean; expectedUpdatedAt?: string | null; operationId?: string; clientExecutedAt?: string; sourceChannel?: string; changeReason?: string | null }): Promise<Product>;
+  completeProduct(id: string | number, options?: { skipOfflineQueue?: boolean; expectedUpdatedAt?: string | null; operationId?: string; clientExecutedAt?: string; sourceChannel?: string; changeReason?: string | null }): Promise<string | number>;
+  reopenProduct(id: string | number, options?: { skipOfflineQueue?: boolean; expectedUpdatedAt?: string | null; operationId?: string; clientExecutedAt?: string; sourceChannel?: string; changeReason?: string | null }): Promise<Record<string, unknown>>;
+  setProductVerified(id: string | number, verified?: boolean, options?: { skipOfflineQueue?: boolean; expectedUpdatedAt?: string | null; operationId?: string; clientExecutedAt?: string; sourceChannel?: string; changeReason?: string | null; skipDedupe?: boolean }): Promise<Record<string, unknown>>;
+  recordChecklistTransition(retailLocationId: string, action?: "complete" | "reopen", options?: { skipOfflineQueue?: boolean; operationId?: string; clientExecutedAt?: string; sourceChannel?: string; windowDays?: number; eligibleLotCount?: number | null; changeReason?: string | null }): Promise<Record<string, unknown>>;
+  deleteProduct(id: string | number, options?: { skipOfflineQueue?: boolean; expectedUpdatedAt?: string | null; operationId?: string; clientExecutedAt?: string; sourceChannel?: string; changeReason?: string | null }): Promise<string | number>;
   findSearchCatalogProduct(code: string): Promise<CatalogProduct | null>;
   searchCatalogByName(term: string): Promise<CatalogProduct[]>;
   cacheExternalCatalogProduct(product: Record<string, unknown>, source?: string): Promise<CatalogProduct>;
