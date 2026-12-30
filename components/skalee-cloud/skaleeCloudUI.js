@@ -5,7 +5,7 @@
  * SKALEE CLOUD dentro da Central Administrativa.
  *
  * Regras:
- * - Monitor administrativo com contagens HEAD e leitura de cota opcional. Laboratório sem rede.
+ * - Monitor administrativo com contagens HEAD e leitura de cota e ensaio descartável no Drive. Laboratório sem rede.
  * - Limpeza definitiva travada em DESATIVADA.
  * - Toda estimativa é rotulada explicitamente como "Estimativa".
  */
@@ -18,6 +18,8 @@ import {
   buildDriveFolderPath,
   simulateCapacityProjection
 } from "./skaleeCloudEngine.js?v=2.3";
+
+import {fileScope, runTrial} from "./skaleeDriveTrial.js";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -241,10 +243,13 @@ export function mountSkaleeCloudModule(container, options = {}) {
   const validId = id => /^\d+(?:-[a-zA-Z0-9_-]+)?\.apps\.googleusercontent\.com$/.test(id);
   const idKey = () => "skalee.drive.webClient.v1." + scope();
   let ticket = 0, quotaStatus = "", result = null, busy = false, quotaTimer, requestController;
+  let trialStatus = "";
   function clearQuota() {
+    trialStatus = "";
     ++ticket;
     clearTimeout(quotaTimer);
     requestController?.abort();
+    requestController = null;
     busy = false;
     quotaStatus = "";
     result = null;
@@ -258,7 +263,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
     const ready = validId(id);
     const sdkReady = !!window.google?.accounts?.oauth2;
     return `<section class="sk-cloud-panel" data-quota aria-label="Google Drive">
-      <div class="sk-cloud-panel-header"><div><h3>Google Drive · Somente leitura</h3>
+      <div class="sk-cloud-panel-header"><div><h3>Google Drive · Consulta de espaço</h3>
       <p>Capacidade compartilhada entre Drive, Gmail e Fotos. Consulta pontual da conta escolhida no Google.</p></div>
       <a class="sk-cloud-btn" href="https://one.google.com/storage" target="_blank" rel="noopener noreferrer">Conferir no Google One</a></div>
       <details ${ready ? "" : "open"} style="margin:12px 0;overflow-wrap:anywhere">
@@ -275,11 +280,19 @@ export function mountSkaleeCloudModule(container, options = {}) {
           ${ready ? '<button class="sk-cloud-btn" type="button" data-forget>Remover configuração</button>' : ""}
         </form>
       </details>
-      <p>O Google solicita leitura de metadados. O Skalee consulta apenas a cota, sem listar arquivos ou salvar o token.</p>
+      <p>Para consultar espaço, o Google solicita leitura de metadados. O Skalee consulta apenas a cota, sem listar arquivos ou salvar o token.</p>
       ${ready ? `<button type="button" class="sk-cloud-btn is-primary" data-connect ${busy ? "disabled" : ""}>${sdkReady ? "Conectar e consultar espaço" : "Preparar conexão Google"}</button>` : ""}
       <p role="status">${escapeHtml(quotaStatus || (ready ? "Aguardando autorização" : "Cliente Web pendente"))}</p>
       ${result ? '<div class="sk-cloud-kpi-grid">' + result.map(([label,n]) => '<div class="sk-cloud-kpi"><div class="sk-cloud-kpi-label">'+label+'</div><div class="sk-cloud-kpi-value">'+(n == null ? "Não informado" : fmtBytes(n))+'</div></div>').join("") + '</div>' : ""}
       <a target="_blank" rel="noopener noreferrer" href="https://myaccount.google.com/connections">Gerenciar permissões no Google</a>
+      ${ready ? `<div style="margin-top:20px;overflow-wrap:anywhere" data-trial-panel>
+        <h3>Teste de backup no Drive · Dados fictícios</h3>
+        <p>Cria um arquivo privado com 20 lotes fictícios, baixa a cópia e verifica a recuperação. Usa GZIP e AES-256-GCM. Nenhum dado do Supabase entra no teste.</p>
+        <p>A chave temporária é descartada ao terminar. O arquivo fica no Drive e pode ser apagado depois. Cada teste cria outro arquivo.</p>
+        <p>Autorize separadamente o acesso por arquivo (drive.file). O teste só lê o arquivo que acabou de criar.</p>
+        <button type="button" class="sk-cloud-btn" data-trial ${busy ? "disabled" : ""}>${sdkReady ? "Autorizar e testar backup" : "Preparar teste no Google"}</button>
+        <p role="status" data-trial-status style="font-variant-numeric:tabular-nums">${escapeHtml(trialStatus)}</p>
+      </div>` : ""}
     </section>`;
   }
   function drawQuota(message) {
@@ -287,26 +300,35 @@ export function mountSkaleeCloudModule(container, options = {}) {
     const node = container.querySelector("[data-quota]");
     if (node) node.outerHTML = driveMarkup();
   }
-  function connectQuota() {
+  function connectQuota(trial = false) {
     const id = clientId(), user = scope();
     if (!user || busy || !validId(id)) return;
+    const savedQuota = result, savedMessage = quotaStatus;
     clearQuota();
     const seq = ticket;
-    const current = () => ticket === seq && user === scope() && clientId() === id;
+    const requested = trial ? fileScope : quotaScope;
+    const display = message => {
+      if (trial) {
+        result = savedQuota;
+        trialStatus = message;
+        drawQuota(savedMessage);
+      } else drawQuota(message);
+    };
+    const current = () => ticket === seq && container.isConnected && user === scope() && clientId() === id;
     const finish = (message, values = null) => {
       if (!current()) return;
       clearQuota();
       result = values;
-      drawQuota(message);
+      display(message);
     };
     busy = true;
     const sdk = window.google?.accounts?.oauth2;
-    drawQuota(sdk ? "Aguardando o Google…" : "Preparando conexão…");
+    display(sdk ? "Aguardando o Google…" : "Preparando conexão…");
     quotaTimer = setTimeout(() => finish("Tempo esgotado. Tente novamente."), sdk ? 120000 : 15000);
     if (!sdk) {
       const script = document.createElement("script");
       script.src = "https://accounts.google.com/gsi/client";
-      script.onload = () => finish("Pronto. Clique em conectar para escolher a conta.");
+      script.onload = () => finish("Pronto. Clique no botão acima para escolher a conta.");
       script.onerror = () => finish("Falha ao carregar o Google. Confira sua conexão.");
       document.head.append(script);
       return;
@@ -314,13 +336,27 @@ export function mountSkaleeCloudModule(container, options = {}) {
     const failed = () => finish("Autorização interrompida. Confira a origem, o ID e as permissões de pop-up.");
     try {
       sdk.initTokenClient({
-        client_id: id, scope: quotaScope, include_granted_scopes: false, prompt: "select_account",
+        client_id: id, scope: requested, include_granted_scopes: false, prompt: "select_account",
         error_callback: failed,
         callback: async response => {
-          if (!current()) return;
-          if (response.error || !response.access_token || !sdk.hasGrantedAllScopes(response, quotaScope)) return failed();
+          if (!current() || requestController) return;
+          if (response.error || !response.access_token || !sdk.hasGrantedAllScopes(response, requested)) return failed();
           try {
             requestController = new AbortController();
+            if (trial) {
+              if (response.scope?.split(/\s+/).some(item => item && item !== fileScope)) {
+                return finish("O Google retornou permissões adicionais. Teste cancelado.");
+              }
+              try {
+                const message = await runTrial(response.access_token, requestController.signal,
+                  () => current() && container.isConnected, display);
+                finish(message);
+              } catch (err) {
+                finish(err.message === "upload" ? "Envio recusado. Confira a Drive API e o escopo drive.file."
+                  : "Recuperação não confirmada. Confira se há um arquivo Skalee-TESTE no Drive antes de repetir.");
+              }
+              return;
+            }
             const res = await fetch("https://www.googleapis.com/drive/v3/about?fields=storageQuota(limit,usage,usageInDrive)", {
               headers: {Authorization: "Bearer " + response.access_token},
               cache: "no-store", credentials: "omit", redirect: "error", signal: requestController.signal
@@ -351,6 +387,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
     });
     container.addEventListener("click", e => {
       if (!scope()) return;
+      if (e.target.closest("[data-trial]")) connectQuota(true);
       if (e.target.closest("[data-connect]")) connectQuota();
       if (e.target.closest("[data-forget]")) {
         clearQuota();
@@ -718,7 +755,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
               <h2 class="admin-page-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 SKALEE CLOUD
                 <span class="sk-cloud-pill is-lab">MONITORAMENTO</span>
-                <span class="sk-cloud-pill is-info">Etapa 2.4</span>
+                <span class="sk-cloud-pill is-info">Etapa 2.5</span>
               </h2>
               <p class="admin-page-subtitle">Contagens do Supabase e laboratório de arquivamento independentes.</p>
             </div>
