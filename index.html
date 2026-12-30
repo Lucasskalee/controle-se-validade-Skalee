@@ -5494,9 +5494,13 @@ function preencherFornecedorPelosProdutos() {
  // ser preenchidos automaticamente sem ação intencional do usuário.
 }
 
+function findProductForPhoto(id) {
+ return findProductByIdAny(id) || notificationProducts.find((item) => String(item.id) === String(id));
+}
+
 function markProductPhotoLoaded(id, photo = "") {
  const normId = String(id || "");
- const product = products.find((item) => String(item.id) === normId);
+ const product = findProductForPhoto(normId);
  const photoPath = product ? String(product.photoPath || "").trim() : "";
  resolvedProductPhotoState.set(normId, {
   photoPath,
@@ -5504,12 +5508,14 @@ function markProductPhotoLoaded(id, photo = "") {
   photoLoaded: true
  });
  let changed = false;
- products = products.map((item) => {
+ const applyPhoto = (item) => {
   if (String(item.id) !== normId) return item;
   changed = true;
   return { ...item, photo: photo || "", photoLoaded: true };
- });
- notificationProducts = notificationProducts.map((item) => String(item.id) === normId ? { ...item, photo: photo || "", photoLoaded: true } : item);
+ };
+ products = products.map(applyPhoto);
+ completedProducts = completedProducts.map(applyPhoto);
+ notificationProducts = notificationProducts.map(applyPhoto);
  return changed;
 }
 
@@ -5520,7 +5526,7 @@ async function carregarFotosProdutosOnline(productIds) {
   const photoById = new Map();
   for (const id of ids) {
    const normId = String(id);
-   const product = products.find((item) => String(item.id) === normId) || notificationProducts.find((item) => String(item.id) === normId);
+   const product = findProductForPhoto(normId);
    if (!product) continue;
    const currentPath = String(product.photoPath || "").trim();
    const registered = resolvedProductPhotoState.get(normId);
@@ -5528,10 +5534,13 @@ async function carregarFotosProdutosOnline(productIds) {
     ? (registered.photo || "")
     : (product.photo || "");
 
+   if (photo && window.skaleeIsSignedPhotoUrlExpired?.(photo)) photo = "";
    if (!photo && currentPath && typeof window.skaleeDb?.getProductPhotoUrl === "function") {
     if (window.skaleePhotoCacheStats) window.skaleePhotoCacheStats.requested = (window.skaleePhotoCacheStats.requested || 0) + 1;
     photo = await window.skaleeDb.getProductPhotoUrl(currentPath);
    }
+   const latest = findProductForPhoto(normId);
+   if (!latest || String(latest.photoPath || "").trim() !== currentPath) continue;
    photoById.set(normId, photo || "");
    markProductPhotoLoaded(normId, photo || "");
   }
@@ -5539,6 +5548,7 @@ async function carregarFotosProdutosOnline(productIds) {
  } catch (error) {
   ids.forEach((id) => requestedProductPhotoIds.delete(String(id)));
   if (window.skaleeDb?.isSessionExpiredError?.(error) || !appAuthenticated) return;
+  aplicarFotosCarregadas(new Map(ids.map((id) => [String(id), ""])));
   console.error("Não foi possível carregar as fotos dos produtos.", error);
  }
 }
@@ -5557,7 +5567,10 @@ window.skaleeHandleProductImageError = function (imgEl, productId, photoPath) {
   resolvedProductPhotoState.delete(normId);
   requestedProductPhotoIds.delete(normId);
   queuedProductPhotoIdSet.delete(normId);
-  products = products.map((p) => String(p.id) === normId ? { ...p, photo: "", photoLoaded: false } : p);
+  const clearPhoto = (p) => String(p.id) === normId ? { ...p, photo: "", photoLoaded: false } : p;
+  products = products.map(clearPhoto);
+  completedProducts = completedProducts.map(clearPhoto);
+  notificationProducts = notificationProducts.map(clearPhoto);
  }
 
  const retries = photoErrorRetryCount.get(normId) || 0;
@@ -5613,7 +5626,7 @@ function aplicarFotosCarregadas(photoById) {
     image.loading = "lazy";
     image.decoding = "async";
     image.alt = "";
-    const p = products.find((item) => String(item.id) === normId) || notificationProducts.find((item) => String(item.id) === normId);
+    const p = findProductForPhoto(normId);
     const photoPath = p?.photoPath || "";
     image.addEventListener("error", () => {
      window.skaleeHandleProductImageError?.(image, normId, photoPath);
@@ -5633,7 +5646,7 @@ function queueProductPhotoLoad(id) {
  const normalizedId = String(id || "");
  if (!normalizedId) return;
  const registered = resolvedProductPhotoState.get(normalizedId);
- const product = products.find((item) => String(item.id) === normalizedId) || notificationProducts.find((item) => String(item.id) === normalizedId);
+ const product = findProductForPhoto(normalizedId);
  const currentPath = String(product?.photoPath || "").trim();
  if (registered && String(registered.photoPath || "").trim() === currentPath && (registered.photo || registered.photoLoaded)) {
   const isRegisteredExpired = registered.photo && typeof window.skaleeIsSignedPhotoUrlExpired === "function" && window.skaleeIsSignedPhotoUrlExpired(registered.photo);
@@ -5659,6 +5672,7 @@ function drainProductPhotoQueue() {
   queuedProductPhotoIdSet.delete(id);
   activeProductPhotoLoads += 1;
   carregarFotosProdutosOnline([id]).finally(() => {
+   requestedProductPhotoIds.delete(id);
    activeProductPhotoLoads = Math.max(0, activeProductPhotoLoads - 1);
    drainProductPhotoQueue();
   });
