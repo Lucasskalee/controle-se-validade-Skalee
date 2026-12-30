@@ -19,6 +19,7 @@ import {
   simulateCapacityProjection
 } from "./skaleeCloudEngine.js?v=2.3";
 
+import {prepareBackup,recoverBackup,driveBackup} from "./skaleeDrivePersistent.js";
 import {fileScope, runTrial} from "./skaleeDriveTrial.js";
 
 function escapeHtml(value) {
@@ -243,6 +244,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
   const validId = id => /^\d+(?:-[a-zA-Z0-9_-]+)?\.apps\.googleusercontent\.com$/.test(id);
   const idKey = () => "skalee.drive.webClient.v1." + scope();
   let ticket = 0, quotaStatus = "", result = null, busy = false, quotaTimer, requestController;
+  let status26 = "", packet26 = null;
   let trialStatus = "";
   function clearQuota() {
     trialStatus = "";
@@ -285,8 +287,23 @@ export function mountSkaleeCloudModule(container, options = {}) {
       <p role="status">${escapeHtml(quotaStatus || (ready ? "Aguardando autorização" : "Cliente Web pendente"))}</p>
       ${result ? '<div class="sk-cloud-kpi-grid">' + result.map(([label,n]) => '<div class="sk-cloud-kpi"><div class="sk-cloud-kpi-label">'+label+'</div><div class="sk-cloud-kpi-value">'+(n == null ? "Não informado" : fmtBytes(n))+'</div></div>').join("") + '</div>' : ""}
       <a target="_blank" rel="noopener noreferrer" href="https://myaccount.google.com/connections">Gerenciar permissões no Google</a>
+      ${ready ? `<div data-persistent style="margin-top:20px;overflow-wrap:anywhere">
+        <h3>Backup persistente · 20 lotes fictícios</h3>
+        <p>Baixe uma chave por backup e guarde fora do Drive. Selecione a chave baixada e envie a cópia nesta sessão. Sem a chave, a cópia não pode ser recuperada.</p>
+        <p>Depois de reabrir, selecione a mesma chave e recupere pela mesma conta Google (drive.file). A conferência ocorre em memória, sem gravar no Supabase. Cópias rápidas da 2.5 não têm chave recuperável.</p>
+        <button type="button" class="sk-cloud-btn" data-key26 ${busy?"disabled":""}>Baixar nova chave</button>
+        ${!sdkReady?'<button type="button" class="sk-cloud-btn" data-sdk26 '+(busy?'disabled':'')+'>Preparar Google Drive</button>':""}
+        <label style="display:block;margin:12px 0">Chave do backup <input type="file" accept=".skkey" data-file26 style="max-width:100%;min-height:44px"></label>
+        ${sdkReady?`<button type="button" class="sk-cloud-btn is-primary" data-send26 ${busy||!packet26?"disabled":""}>Enviar backup criptografado</button>
+        <button type="button" class="sk-cloud-btn" data-restore26 ${busy?"disabled":""}>Recuperar do Drive</button>`:""}
+        <details style="margin-top:12px"><summary>Conferir cópia baixada sem enviar arquivos</summary>
+          <label>Arquivo criptografado <input type="file" accept=".json" data-body26 style="max-width:100%;min-height:44px"></label>
+          <button type="button" class="sk-cloud-btn" data-local26 ${busy?"disabled":""}>Recuperar cópia local</button>
+        </details>
+        <p role="status" data-status26>${escapeHtml(status26)}</p>
+      </div>` : ""}
       ${ready ? `<div style="margin-top:20px;overflow-wrap:anywhere" data-trial-panel>
-        <h3>Teste de backup no Drive · Dados fictícios</h3>
+        <h3>Teste de backup no Drive · Dados fictícios (chave temporária)</h3>
         <p>Cria um arquivo privado com 20 lotes fictícios, baixa a cópia e verifica a recuperação. Usa GZIP e AES-256-GCM. Nenhum dado do Supabase entra no teste.</p>
         <p>A chave temporária é descartada ao terminar. O arquivo fica no Drive e pode ser apagado depois. Cada teste cria outro arquivo.</p>
         <p>Autorize separadamente o acesso por arquivo (drive.file). O teste só lê o arquivo que acabou de criar.</p>
@@ -300,7 +317,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
     const node = container.querySelector("[data-quota]");
     if (node) node.outerHTML = driveMarkup();
   }
-  function connectQuota(trial = false) {
+  function connectQuota(trial = false, operation = null) {
     const id = clientId(), user = scope();
     if (!user || busy || !validId(id)) return;
     const savedQuota = result, savedMessage = quotaStatus;
@@ -310,7 +327,8 @@ export function mountSkaleeCloudModule(container, options = {}) {
     const display = message => {
       if (trial) {
         result = savedQuota;
-        trialStatus = message;
+        if (operation) status26 = message;
+        else trialStatus = message;
         drawQuota(savedMessage);
       } else drawQuota(message);
     };
@@ -347,6 +365,19 @@ export function mountSkaleeCloudModule(container, options = {}) {
               if (response.scope?.split(/\s+/).some(item => item && item !== fileScope)) {
                 return finish("O Google retornou permissões adicionais. Teste cancelado.");
               }
+              if (operation) {
+                if (operation.prepare) return finish("Google pronto.");
+                try {
+                  const message = await driveBackup(operation,response.access_token,requestController.signal,current);
+                  if (current() && operation.packet) packet26 = null;
+                  finish(message);
+                } catch (err) {
+                  finish(({missing:"Cópia ausente ou duplicada. Confira a conta e a chave.",exists:"Cópia já enviada. Use Recuperar do Drive.",
+                    private:"A cópia precisa ser privada e pertencer à sua conta.",drive:"Falha no Drive. Confira a autorização."})[err.message]
+                    || "Operação não confirmada. Verifique a chave e tente recuperar antes de reenviar.");
+                }
+                return;
+              }
               try {
                 const message = await runTrial(response.access_token, requestController.signal,
                   () => current() && container.isConnected, display);
@@ -375,6 +406,46 @@ export function mountSkaleeCloudModule(container, options = {}) {
     } catch { failed(); }
   }
   if (mode === "admin") {
+    container.addEventListener("click", async e => {
+      const user = scope(), seq = ticket;
+      if (!user || busy || !e.target.closest("[data-persistent]")) return;
+      const active = () => seq === ticket && user === scope() && container.isConnected;
+      const notice = msg => { if (active()) { status26 = msg; drawQuota(quotaStatus); } };
+      if (e.target.closest("[data-sdk26]")) return connectQuota(true,{prepare:true});
+      if (e.target.closest("[data-key26]")) {
+        busy = true;
+        try {
+          const {key,packet} = await prepareBackup();
+          if (!active()) return;
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(new Blob([key],{type:"application/octet-stream"}));
+          link.download = "Skalee-TESTE-2.6-"+packet.id+".skkey";
+          document.body.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(link.href),30000);
+          packet26 = packet;
+          status26 = "Selecione a chave que acabou de baixar para enviar o backup. "+packet.id;
+        } catch { if (active()) status26 = "Não foi possível gerar a chave neste navegador."; }
+        finally { if (active()) { busy = false; drawQuota(quotaStatus); } }
+        return;
+      }
+      if (!e.target.closest("[data-send26],[data-restore26],[data-local26]")) return;
+      const keyFile = container.querySelector("[data-file26]").files[0];
+      if (!keyFile || keyFile.size > 1024) return notice("Selecione a chave .skkey do backup.");
+      if (e.target.closest("[data-local26]")) {
+        const file = container.querySelector("[data-body26]").files[0];
+        if (!file || file.size > 8192) return notice("Selecione a chave e a cópia criptografada de teste.");
+        try {
+          const lots = await recoverBackup(await keyFile.text(),await file.text());
+          notice("Recuperação local confirmada · "+lots.length+"/20 lotes fictícios");
+        } catch { notice("Chave incorreta ou cópia inválida."); }
+        return;
+      }
+      const send = e.target.closest("[data-send26]");
+      if (send && !packet26) return;
+      connectQuota(true,{keyFile,packet:send ? packet26 : null});
+    });
     container.addEventListener("submit", e => {
       if (!e.target.matches("[data-id-form]")) return;
       e.preventDefault();
@@ -390,6 +461,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
       if (e.target.closest("[data-trial]")) connectQuota(true);
       if (e.target.closest("[data-connect]")) connectQuota();
       if (e.target.closest("[data-forget]")) {
+        status26 = ""; packet26 = null;
         clearQuota();
         try { localStorage.removeItem(idKey()); drawQuota("Configuração removida. Revogue o acesso separadamente no Google."); }
         catch { drawQuota("Não foi possível remover o ID local."); }
@@ -398,6 +470,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
   }
 
   function resetMonitor() {
+    status26 = ""; packet26 = null;
     clearQuota();
     generation++;
     owner = "";
@@ -755,7 +828,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
               <h2 class="admin-page-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 SKALEE CLOUD
                 <span class="sk-cloud-pill is-lab">MONITORAMENTO</span>
-                <span class="sk-cloud-pill is-info">Etapa 2.5</span>
+                <span class="sk-cloud-pill is-info">Etapa 2.6</span>
               </h2>
               <p class="admin-page-subtitle">Contagens do Supabase e laboratório de arquivamento independentes.</p>
             </div>
