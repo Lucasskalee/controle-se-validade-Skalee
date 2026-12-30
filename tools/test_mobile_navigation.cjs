@@ -111,7 +111,7 @@ async function run() {
       assert.deepEqual(await visibleIds(), ['expired']);
       await evaluate(`window.SkaleeAndroidUI.navigateAndroidTab('android-home'); document.getElementById('androidKpiExpiring').click()`);
       assert.deepEqual(await visibleIds(), ['soon'], 'KPI preserves offer and quantity filters');
-      assert.deepEqual(await evaluate('({...activeFilters})'), {expiryRange:'7',offerStatus:'offer',highQuantity:true});
+      assert.deepEqual(await evaluate('({...activeFilters})'), {expiryRange:'7',offerStatus:'offer',highQuantity:true,checkStatus:null});
       await evaluate(`activeFilters.offerStatus='no_offer'; document.getElementById('androidKpiOffer').click()`);
       assert.deepEqual(await visibleIds(), ['soon'], 'Offer KPI retains expiry and quantity');
       await evaluate(`resetActiveFilters(); render()`);
