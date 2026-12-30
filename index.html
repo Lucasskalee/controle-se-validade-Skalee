@@ -90,6 +90,10 @@ window.skaleeEnsureReportAssets = (() => {
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
 .app{max-width:1180px;margin:auto;padding:22px}
+/* O fundo deve alcançar o rodapé da janela mesmo nas páginas curtas. */
+html[data-glass-wallpaper="image"] body.auth-authenticated{min-height:100vh;min-height:100dvh;box-sizing:border-box}
+html[data-glass-wallpaper="image"] #report .report-grid:has(> .report-empty:only-child){min-height:0}
+html[data-glass-wallpaper="image"] #report .report-empty:only-child{padding:clamp(12px,2vh,22px) 12px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:6px 0}
 .app-brand{display:flex;align-items:center;gap:12px;min-width:0}.app-header-logo{display:block;width:auto;max-width:58px;height:38px;object-fit:contain;filter:contrast(1.18) saturate(1.25) drop-shadow(0 0 8px rgba(0,124,255,.34))}
 h1{margin:0;font-size:20px}.sub{color:var(--muted);font-size:13px;margin-top:4px}
