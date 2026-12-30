@@ -330,7 +330,18 @@ async function run() {
     assert.equal(matrix[1000][30].isSimulationEstimate, true);
     assert.ok(p1000NoArch24.noArchiveSupabaseMB > 500, "1.000 ev/dia em 24m sem arquivamento deve ultrapassar 500 MB");
     assert.ok(p1000Ret30_24.hybridSupabaseMB < 500, "1.000 ev/dia em 24m com retenção 30d deve permanecer abaixo de 500 MB");
-    assert.ok(p1000Ret30_24.savedMB > 400);
+    // Benchmark 2.2A: 690.000 eventos fora da janela de 30 dias × 548,9 bytes.
+    assert.equal(p1000Ret30_24.savedMB, 361.2);
+    for (const [rate, policies] of Object.entries(matrix)) {
+      for (const [days, projection] of Object.entries(policies)) {
+        for (const point of projection.points) {
+          const archived = Number(days) ? Math.max(0, point.months * 30 - Number(days)) * Number(rate) : 0;
+          assert.equal(point.savedMB, Number((archived * 548.9 / 1048576).toFixed(2)));
+          // Cada um dos três valores exibidos é arredondado para duas casas.
+          assert.ok(Math.abs(point.noArchiveSupabaseMB - point.hybridSupabaseMB - point.savedMB) < 0.011);
+        }
+      }
+    }
     pass("C16", "Projeções de armazenamento validadas (100–5.000 ev/dia · 1–24 meses)", `1k/dia em 24m: ${p1000NoArch24.noArchiveSupabaseMB} MB → ${p1000Ret30_24.hybridSupabaseMB} MB`);
   } catch (err) { fail("C16", "Projeção de armazenamento", err); }
 
