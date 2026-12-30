@@ -5,7 +5,7 @@
  * SKALEE CLOUD dentro da Central Administrativa.
  *
  * Regras:
- * - Apenas o monitor administrativo consulta contagens HEAD. Laboratório sem rede.
+ * - Monitor administrativo com contagens HEAD e leitura de cota opcional. Laboratório sem rede.
  * - Limpeza definitiva travada em DESATIVADA.
  * - Toda estimativa é rotulada explicitamente como "Estimativa".
  */
@@ -236,7 +236,132 @@ export function mountSkaleeCloudModule(container, options = {}) {
     return ctx?.userId && document.body.classList.contains("auth-authenticated")
       ? JSON.stringify([ctx.userId, ctx.organizationId]) : "";
   }
+  // Consulta pontual. O ID público é local e o token só existe no callback.
+  const quotaScope = "https://www.googleapis.com/auth/drive.metadata.readonly";
+  const validId = id => /^\d+(?:-[a-zA-Z0-9_-]+)?\.apps\.googleusercontent\.com$/.test(id);
+  const idKey = () => "skalee.drive.webClient.v1." + scope();
+  let ticket = 0, quotaStatus = "", result = null, busy = false, quotaTimer, requestController;
+  function clearQuota() {
+    ++ticket;
+    clearTimeout(quotaTimer);
+    requestController?.abort();
+    busy = false;
+    quotaStatus = "";
+    result = null;
+  }
+  function clientId() {
+    try { return localStorage.getItem(idKey()) || ""; } catch { return ""; }
+  }
+  function driveMarkup() {
+    if (!scope()) return "";
+    const id = clientId();
+    const ready = validId(id);
+    const sdkReady = !!window.google?.accounts?.oauth2;
+    return `<section class="sk-cloud-panel" data-quota aria-label="Google Drive">
+      <div class="sk-cloud-panel-header"><div><h3>Google Drive · Somente leitura</h3>
+      <p>Capacidade compartilhada entre Drive, Gmail e Fotos. Consulta pontual da conta escolhida no Google.</p></div>
+      <a class="sk-cloud-btn" href="https://one.google.com/storage" target="_blank" rel="noopener noreferrer">Conferir no Google One</a></div>
+      <details ${ready ? "" : "open"} style="margin:12px 0;overflow-wrap:anywhere">
+        <summary style="cursor:pointer">${ready ? "Configuração neste navegador" : "Configurar o acesso do Skalee"}</summary>
+        <ol>
+          <li>Ative a <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener noreferrer">Google Drive API</a> no projeto do Skalee.</li>
+          <li>Configure a tela de consentimento e adicione a conta de teste se necessário.</li>
+          <li>Em <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Clientes OAuth</a>, crie um aplicativo Web com a origem JavaScript autorizada <code>${escapeHtml(location.origin)}</code>.</li>
+          <li>Use apenas o ID público do seu projeto. Nunca informe segredos, senhas ou tokens.</li>
+        </ol>
+        <form data-id-form style="display:flex;gap:8px;flex-wrap:wrap">
+          <input required maxlength="200" autocomplete="off" style="flex:1;min-width:0;padding:9px;border-radius:8px" aria-label="ID público do cliente Web" placeholder="…apps.googleusercontent.com" value="${ready ? escapeHtml(id) : ""}">
+          <button class="sk-cloud-btn" type="submit">Salvar neste navegador</button>
+          ${ready ? '<button class="sk-cloud-btn" type="button" data-forget>Remover configuração</button>' : ""}
+        </form>
+      </details>
+      <p>O Google solicita leitura de metadados. O Skalee consulta apenas a cota, sem listar arquivos ou salvar o token.</p>
+      ${ready ? `<button type="button" class="sk-cloud-btn is-primary" data-connect ${busy ? "disabled" : ""}>${sdkReady ? "Conectar e consultar espaço" : "Preparar conexão Google"}</button>` : ""}
+      <p role="status">${escapeHtml(quotaStatus || (ready ? "Aguardando autorização" : "Cliente Web pendente"))}</p>
+      ${result ? '<div class="sk-cloud-kpi-grid">' + result.map(([label,n]) => '<div class="sk-cloud-kpi"><div class="sk-cloud-kpi-label">'+label+'</div><div class="sk-cloud-kpi-value">'+(n == null ? "Não informado" : fmtBytes(n))+'</div></div>').join("") + '</div>' : ""}
+      <a target="_blank" rel="noopener noreferrer" href="https://myaccount.google.com/connections">Gerenciar permissões no Google</a>
+    </section>`;
+  }
+  function drawQuota(message) {
+    quotaStatus = message;
+    const node = container.querySelector("[data-quota]");
+    if (node) node.outerHTML = driveMarkup();
+  }
+  function connectQuota() {
+    const id = clientId(), user = scope();
+    if (!user || busy || !validId(id)) return;
+    clearQuota();
+    const seq = ticket;
+    const current = () => ticket === seq && user === scope() && clientId() === id;
+    const finish = (message, values = null) => {
+      if (!current()) return;
+      clearQuota();
+      result = values;
+      drawQuota(message);
+    };
+    busy = true;
+    const sdk = window.google?.accounts?.oauth2;
+    drawQuota(sdk ? "Aguardando o Google…" : "Preparando conexão…");
+    quotaTimer = setTimeout(() => finish("Tempo esgotado. Tente novamente."), sdk ? 120000 : 15000);
+    if (!sdk) {
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.onload = () => finish("Pronto. Clique em conectar para escolher a conta.");
+      script.onerror = () => finish("Falha ao carregar o Google. Confira sua conexão.");
+      document.head.append(script);
+      return;
+    }
+    const failed = () => finish("Autorização interrompida. Confira a origem, o ID e as permissões de pop-up.");
+    try {
+      sdk.initTokenClient({
+        client_id: id, scope: quotaScope, include_granted_scopes: false, prompt: "select_account",
+        error_callback: failed,
+        callback: async response => {
+          if (!current()) return;
+          if (response.error || !response.access_token || !sdk.hasGrantedAllScopes(response, quotaScope)) return failed();
+          try {
+            requestController = new AbortController();
+            const res = await fetch("https://www.googleapis.com/drive/v3/about?fields=storageQuota(limit,usage,usageInDrive)", {
+              headers: {Authorization: "Bearer " + response.access_token},
+              cache: "no-store", credentials: "omit", redirect: "error", signal: requestController.signal
+            });
+            if (!res.ok) return finish("Consulta indisponível. Confira a Drive API e autorize novamente.");
+            const q = (await res.json()).storageQuota;
+            const parse = n => /^\d+$/.test(n) && Number.isSafeInteger(Number(n)) ? Number(n) : null;
+            const used = parse(q.usage), limit = parse(q.limit);
+            if (used == null) return finish("O Google não informou o uso da conta.");
+            finish("Consultado em " + new Date().toLocaleString("pt-BR"), [
+              ["Capacidade total",limit],["Uso da conta",used],["Disponível",limit == null ? null : Math.max(0,limit-used)],["Uso do Drive",parse(q.usageInDrive)]
+            ]);
+          } catch { finish("Não foi possível consultar o armazenamento."); }
+        }
+      }).requestAccessToken();
+    } catch { failed(); }
+  }
+  if (mode === "admin") {
+    container.addEventListener("submit", e => {
+      if (!e.target.matches("[data-id-form]")) return;
+      e.preventDefault();
+      if (!scope()) return;
+      const id = e.target.querySelector("input").value.trim();
+      if (!validId(id)) return drawQuota("ID inválido. Use o ID público do cliente Web.");
+      clearQuota();
+      try { localStorage.setItem(idKey(), id); drawQuota("ID salvo. Prepare a conexão Google."); }
+      catch { drawQuota("O navegador bloqueou o armazenamento local."); }
+    });
+    container.addEventListener("click", e => {
+      if (!scope()) return;
+      if (e.target.closest("[data-connect]")) connectQuota();
+      if (e.target.closest("[data-forget]")) {
+        clearQuota();
+        try { localStorage.removeItem(idKey()); drawQuota("Configuração removida. Revogue o acesso separadamente no Google."); }
+        catch { drawQuota("Não foi possível remover o ID local."); }
+      }
+    });
+  }
+
   function resetMonitor() {
+    clearQuota();
     generation++;
     owner = "";
     counts = [];
@@ -323,6 +448,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
     window.addEventListener("skalee:signed-out", () => {
       resetMonitor();
       container.querySelector("[data-monitor]")?.remove();
+      container.querySelector("[data-quota]")?.remove();
     });
     for (const event of ["skalee:authenticated","skalee:permissions-updated"]) {
       window.addEventListener(event, () => {
@@ -592,7 +718,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
               <h2 class="admin-page-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 SKALEE CLOUD
                 <span class="sk-cloud-pill is-lab">MONITORAMENTO</span>
-                <span class="sk-cloud-pill is-info">Etapas 2.2C e 2.3</span>
+                <span class="sk-cloud-pill is-info">Etapa 2.4</span>
               </h2>
               <p class="admin-page-subtitle">Contagens do Supabase e laboratório de arquivamento independentes.</p>
             </div>
@@ -601,11 +727,12 @@ export function mountSkaleeCloudModule(container, options = {}) {
         `}
 
         ${monitorMarkup()}
+        ${driveMarkup()}
         <div class="sk-cloud-guard-banner" role="status">
           <div>
             <strong>Simulador de armazenamento · Dados fictícios</strong>
             <p>
-              Nenhuma conta Google real está conectada, nenhum dado real é transferido e a rotina de limpeza definitiva está <strong>DESATIVADA</strong>.
+              O laboratório usa uma conta fictícia independente do monitor de cota. A limpeza definitiva está <strong>DESATIVADA</strong>.
               Valores de projeção são claramente sinalizados como <em>Estimativa</em> e separados dos dados de referência informados (342 MB / 500 MB).
             </p>
           </div>
@@ -673,7 +800,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
               <div class="sk-cloud-kpi">
                 <div class="sk-cloud-kpi-top"><span class="sk-cloud-kpi-label">Capacidade simulada</span><span class="sk-cloud-kpi-tag">Referência</span></div>
                 <div class="sk-cloud-kpi-value">${BASELINE_SCENARIO.googleDriveQuotaTB} TB</div>
-                <div class="sk-cloud-kpi-sub">Google AI Pro · 5.120 GB</div>
+                <div class="sk-cloud-kpi-sub">Exemplo de laboratório · 5.120 GB</div>
               </div>
               <div class="sk-cloud-kpi">
                 <div class="sk-cloud-kpi-top"><span class="sk-cloud-kpi-label">Espaço utilizado (Drive)</span><span class="sk-cloud-kpi-tag">Lab</span></div>
@@ -997,7 +1124,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
             <div class="sk-cloud-panel-header">
               <div>
                 <h3>Controle de Custos e Quotas (Estimativa Mensal · ${uiState.eventsPerDay} ev/dia)</h3>
-                <p>Objetivo: permanecer em R$ 0,00 adicionais utilizando Supabase Free + Google AI Pro (5 TB) já contratado.</p>
+                <p>Objetivo: permanecer em R$ 0,00 adicionais utilizando Supabase Free + um cenário simulado de 5 TB.</p>
               </div>
               <span class="sk-cloud-pill is-safe">Custo adicional estimado: R$ 0,00/mês</span>
             </div>
