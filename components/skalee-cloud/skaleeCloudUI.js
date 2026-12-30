@@ -19,7 +19,7 @@ import {
   simulateCapacityProjection
 } from "./skaleeCloudEngine.js?v=2.3";
 
-import {prepareBackup,recoverBackup,driveBackup} from "./skaleeDrivePersistent.js";
+import {prepareBackup,recoverBackup,driveBackup} from "./skaleeDrivePersistent.js?v=2.7";
 import {fileScope, runTrial} from "./skaleeDriveTrial.js";
 
 function escapeHtml(value) {
@@ -244,6 +244,28 @@ export function mountSkaleeCloudModule(container, options = {}) {
   const validId = id => /^\d+(?:-[a-zA-Z0-9_-]+)?\.apps\.googleusercontent\.com$/.test(id);
   const idKey = () => "skalee.drive.webClient.v1." + scope();
   let ticket = 0, quotaStatus = "", result = null, busy = false, quotaTimer, requestController;
+  let versions = [], selected = "", verified = new Set();
+  function resetHistory() {
+    versions = [];
+    selected = "";
+    verified.clear();
+  }
+  function historyMarkup() {
+    const row = versions.find(v=>v.fileId===selected);
+    return `<div style="margin:16px 0">
+      <h3>Histórico de backups</h3>
+      <p>Consulte as cópias privadas criadas pelo Skalee nesta conta Google. Selecione uma versão e depois a chave correspondente. A verificação vale para esta sessão.</p>
+      <button class="sk-cloud-btn" type="button" data-history27 ${busy?"disabled":""}>Atualizar histórico</button>
+      ${versions.length ? `<div class="sk-cloud-field" style="margin-top:12px">
+        <label for="version27">Versão · mais recentes primeiro</label>
+        <select id="version27" style="width:100%" ${busy?"disabled":""}>
+          <option value="">Recuperar pela chave, sem escolher versão</option>
+          ${versions.map(v=>`<option value="${v.fileId}" ${v===row?"selected":""}>${new Date(v.created).toLocaleString("pt-BR")} · ${v.id.slice(0,8)} · ${v.size} B</option>`).join("")}
+        </select>
+        ${row?`<p style="font-variant-numeric:tabular-nums">Formato ${row.label} · ${row.size} bytes · ${verified.has(row.fileId)?"20/20 lotes verificados":"20 lotes esperados · verificação pendente"}<br>Chave · Skalee-TESTE-${row.label}-${row.id}.skkey</p>`:""}
+      </div>`:""}
+    </div>`;
+  }
   let status26 = "", packet26 = null;
   let trialStatus = "";
   function clearQuota() {
@@ -293,9 +315,10 @@ export function mountSkaleeCloudModule(container, options = {}) {
         <p>Depois de reabrir, selecione a mesma chave e recupere pela mesma conta Google (drive.file). A conferência ocorre em memória, sem gravar no Supabase. Cópias rápidas da 2.5 não têm chave recuperável.</p>
         <button type="button" class="sk-cloud-btn" data-key26 ${busy?"disabled":""}>Baixar nova chave</button>
         ${!sdkReady?'<button type="button" class="sk-cloud-btn" data-sdk26 '+(busy?'disabled':'')+'>Preparar Google Drive</button>':""}
+        ${sdkReady ? historyMarkup() : ""}
         <label style="display:block;margin:12px 0">Chave do backup <input type="file" accept=".skkey" data-file26 style="max-width:100%;min-height:44px"></label>
         ${sdkReady?`<button type="button" class="sk-cloud-btn is-primary" data-send26 ${busy||!packet26?"disabled":""}>Enviar backup criptografado</button>
-        <button type="button" class="sk-cloud-btn" data-restore26 ${busy?"disabled":""}>Recuperar do Drive</button>`:""}
+        <button type="button" class="sk-cloud-btn" data-restore26 ${busy?"disabled":""}>${selected?"Recuperar versão selecionada":"Recuperar do Drive"}</button>`:""}
         <details style="margin-top:12px"><summary>Conferir cópia baixada sem enviar arquivos</summary>
           <label>Arquivo criptografado <input type="file" accept=".json" data-body26 style="max-width:100%;min-height:44px"></label>
           <button type="button" class="sk-cloud-btn" data-local26 ${busy?"disabled":""}>Recuperar cópia local</button>
@@ -369,10 +392,20 @@ export function mountSkaleeCloudModule(container, options = {}) {
                 if (operation.prepare) return finish("Google pronto.");
                 try {
                   const message = await driveBackup(operation,response.access_token,requestController.signal,current);
-                  if (current() && operation.packet) packet26 = null;
+                  if (!current()) return;
+                  if (operation.history) {
+                    versions = message;
+                    return finish(versions.length ? versions.length+" versão(ões) encontrada(s). Selecione a versão e a chave." : "Nenhuma cópia compatível nesta conta.");
+                  }
+                  if (operation.version) verified.add(operation.version.fileId);
+                  if (operation.packet) {
+                    packet26 = null;
+                    resetHistory();
+                    return finish(message+" · Atualize o histórico para ver a nova versão.");
+                  }
                   finish(message);
                 } catch (err) {
-                  finish(({missing:"Cópia ausente ou duplicada. Confira a conta e a chave.",exists:"Cópia já enviada. Use Recuperar do Drive.",
+                  finish(({version:"A chave ou o arquivo não corresponde à versão selecionada.",duplicate:"Versões duplicadas. Confira os arquivos no Drive.",ambiguous:"Histórico incompleto. Atualize novamente.",missing:"Cópia ausente ou duplicada. Confira a conta e a chave.",exists:"Cópia já enviada. Use Recuperar do Drive.",
                     private:"A cópia precisa ser privada e pertencer à sua conta.",drive:"Falha no Drive. Confira a autorização."})[err.message]
                     || "Operação não confirmada. Verifique a chave e tente recuperar antes de reenviar.");
                 }
@@ -411,6 +444,10 @@ export function mountSkaleeCloudModule(container, options = {}) {
       if (!user || busy || !e.target.closest("[data-persistent]")) return;
       const active = () => seq === ticket && user === scope() && container.isConnected;
       const notice = msg => { if (active()) { status26 = msg; drawQuota(quotaStatus); } };
+      if (e.target.closest("[data-history27]")) {
+        resetHistory();
+        return connectQuota(true,{history:true});
+      }
       if (e.target.closest("[data-sdk26]")) return connectQuota(true,{prepare:true});
       if (e.target.closest("[data-key26]")) {
         busy = true;
@@ -419,11 +456,12 @@ export function mountSkaleeCloudModule(container, options = {}) {
           if (!active()) return;
           const link = document.createElement("a");
           link.href = URL.createObjectURL(new Blob([key],{type:"application/octet-stream"}));
-          link.download = "Skalee-TESTE-2.6-"+packet.id+".skkey";
+          link.download = "Skalee-TESTE-2.7-"+packet.id+".skkey";
           document.body.append(link);
           link.click();
           link.remove();
           setTimeout(() => URL.revokeObjectURL(link.href),30000);
+          selected = "";
           packet26 = packet;
           status26 = "Selecione a chave que acabou de baixar para enviar o backup. "+packet.id;
         } catch { if (active()) status26 = "Não foi possível gerar a chave neste navegador."; }
@@ -444,7 +482,16 @@ export function mountSkaleeCloudModule(container, options = {}) {
       }
       const send = e.target.closest("[data-send26]");
       if (send && !packet26) return;
-      connectQuota(true,{keyFile,packet:send ? packet26 : null});
+      const version = send ? null : versions.find(v=>v.fileId===selected);
+      if (!send && selected && !version) return notice("Atualize o histórico.");
+      connectQuota(true,{keyFile,packet:send ? packet26 : null,version});
+    });
+    container.addEventListener("change", e => {
+      if (!scope() || busy || !e.target.matches("#version27")) return;
+      selected = e.target.value;
+      status26 = "Selecione a chave correspondente.";
+      drawQuota(quotaStatus);
+      container.querySelector("#version27")?.focus();
     });
     container.addEventListener("submit", e => {
       if (!e.target.matches("[data-id-form]")) return;
@@ -453,6 +500,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
       const id = e.target.querySelector("input").value.trim();
       if (!validId(id)) return drawQuota("ID inválido. Use o ID público do cliente Web.");
       clearQuota();
+      resetHistory(); packet26 = null; status26 = "";
       try { localStorage.setItem(idKey(), id); drawQuota("ID salvo. Prepare a conexão Google."); }
       catch { drawQuota("O navegador bloqueou o armazenamento local."); }
     });
@@ -461,7 +509,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
       if (e.target.closest("[data-trial]")) connectQuota(true);
       if (e.target.closest("[data-connect]")) connectQuota();
       if (e.target.closest("[data-forget]")) {
-        status26 = ""; packet26 = null;
+        status26 = ""; packet26 = null; resetHistory();
         clearQuota();
         try { localStorage.removeItem(idKey()); drawQuota("Configuração removida. Revogue o acesso separadamente no Google."); }
         catch { drawQuota("Não foi possível remover o ID local."); }
@@ -470,7 +518,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
   }
 
   function resetMonitor() {
-    status26 = ""; packet26 = null;
+    status26 = ""; packet26 = null; resetHistory();
     clearQuota();
     generation++;
     owner = "";
@@ -828,7 +876,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
               <h2 class="admin-page-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 SKALEE CLOUD
                 <span class="sk-cloud-pill is-lab">MONITORAMENTO</span>
-                <span class="sk-cloud-pill is-info">Etapa 2.6</span>
+                <span class="sk-cloud-pill is-info">Etapa 2.7</span>
               </h2>
               <p class="admin-page-subtitle">Contagens do Supabase e laboratório de arquivamento independentes.</p>
             </div>
