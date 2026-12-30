@@ -1130,7 +1130,7 @@ export class SkaleeCloudEngine {
         manifest.cleanup_executed = false; // Limpeza travada em desativada
 
         this.lastSyncAt = new Date().toISOString();
-        this.lastBackupAt = this.lastSyncAt;
+        // Arquivar e verificar um lote não equivale a um backup independente.
         this.lastRestoreTestAt = manifest.restore_tested_at;
 
         results.push({
@@ -1448,27 +1448,23 @@ export function simulateCapacityProjection({
     (BASELINE_SCENARIO.bytesPerEventHot.jsonlRawPerEventBytes * BASELINE_SCENARIO.bytesPerEventHot.gzipCompressionRatio) /
     (1024 * 1024);
 
-  // Crescimento mensal de tabelas consolidadas (muito pequeno: ~1 linha por usuário/dia)
-  const activeUsersEstimate = Math.max(8, Math.ceil(eventsPerDay / 35));
-  const consolidatedMBPerMonth = (activeUsersEstimate * 30 * BASELINE_SCENARIO.bytesPerEventHot.consolidatedDailyRowBytes) / (1024 * 1024);
-  const manifestMBPerMonth = 0.015; // ~15 KB/mês de metadados de manifestos
-  // Outras tabelas operacionais (missões/XP/conquistas leves): ~0.35 MB/mês a cada 500 ev/dia
-  const gamificationMBPerMonth = (eventsPerDay / 500) * 0.35;
-
+  // Benchmark conjunto de resumos, manifestos e XP. Evita somar essas tabelas duas vezes.
+  const auxiliaryMBPerMonth = eventsPerDay * 30 * BASELINE_SCENARIO.bytesPerEventHot.auxAndGamificationMBPer100k / 100000;
+  const archiving = retentionDays > 0 && eventsPerDay > 0;
   const points = horizonsMonths.map((months) => {
     const totalDays = months * 30;
     const totalEvents = eventsPerDay * totalDays;
 
     // Sem arquivamento (tudo permanece no Supabase)
     const noArchiveEventsMB = totalEvents * mbPerEventHot;
-    const noArchiveTotalMB = effectiveBaseMB + noArchiveEventsMB + (gamificationMBPerMonth * months);
+    const noArchiveTotalMB = effectiveBaseMB + noArchiveEventsMB + (auxiliaryMBPerMonth * months);
 
     // Com política de retenção (janela quente no Supabase + frio compactado no Drive)
     const hotDays = retentionDays && retentionDays > 0 ? Math.min(totalDays, retentionDays) : totalDays;
     const archivedDays = Math.max(0, totalDays - hotDays);
 
     const hotEventsMB = eventsPerDay * hotDays * mbPerEventHot;
-    const consolidatedMB = (consolidatedMBPerMonth + manifestMBPerMonth + gamificationMBPerMonth) * months;
+    const consolidatedMB = (auxiliaryMBPerMonth) * months;
     const hybridSupabaseTotalMB = effectiveBaseMB + hotEventsMB + consolidatedMB;
     const driveArchiveMB = eventsPerDay * archivedDays * mbPerEventArchiveCompressed;
     const savedMB = Math.max(0, noArchiveTotalMB - hybridSupabaseTotalMB);
@@ -1489,7 +1485,7 @@ export function simulateCapacityProjection({
 
   // Cálculo de meses até atingir 500 MB
   const remainingMB = Math.max(0, limitMB - effectiveBaseMB);
-  const monthlyGrowthNoArchiveMB = (eventsPerDay * 30 * mbPerEventHot) + gamificationMBPerMonth;
+  const monthlyGrowthNoArchiveMB = (eventsPerDay * 30 * mbPerEventHot) + auxiliaryMBPerMonth;
   const monthsToLimitNoArchive = monthlyGrowthNoArchiveMB > 0
     ? Number((remainingMB / monthlyGrowthNoArchiveMB).toFixed(1))
     : 999;
@@ -1497,17 +1493,17 @@ export function simulateCapacityProjection({
   const steadyStateHotMB = retentionDays && retentionDays > 0
     ? eventsPerDay * retentionDays * mbPerEventHot
     : 0;
-  const steadyStateMonthlyGrowthMB = consolidatedMBPerMonth + manifestMBPerMonth + gamificationMBPerMonth;
-  const monthsToLimitHybrid = retentionDays && retentionDays > 0
-    ? (remainingMB <= steadyStateHotMB
-        ? Number((remainingMB / Math.max(0.01, monthlyGrowthNoArchiveMB)).toFixed(1))
-        : Number(((remainingMB - steadyStateHotMB) / Math.max(0.01, steadyStateMonthlyGrowthMB)).toFixed(1)))
+  const steadyStateMonthlyGrowthMB = auxiliaryMBPerMonth;
+  const monthsToLimitHybrid = archiving
+    ? (remainingMB <= (retentionDays / 30) * monthlyGrowthNoArchiveMB
+        ? Number((remainingMB / monthlyGrowthNoArchiveMB).toFixed(1))
+        : Number(((remainingMB - steadyStateHotMB) / steadyStateMonthlyGrowthMB).toFixed(1)))
     : monthsToLimitNoArchive;
 
   // Estimativa mensal de custos/quotas (Seção 13)
-  const monthlyArchivedBytes = eventsPerDay * 30 * BASELINE_SCENARIO.bytesPerEventHot.jsonlRawPerEventBytes * BASELINE_SCENARIO.bytesPerEventHot.gzipCompressionRatio;
+  const monthlyArchivedBytes = (archiving ? eventsPerDay : 0) * 30 * BASELINE_SCENARIO.bytesPerEventHot.jsonlRawPerEventBytes * BASELINE_SCENARIO.bytesPerEventHot.gzipCompressionRatio;
   const monthlyEgressMB = Number(((monthlyArchivedBytes * 2.2) / (1024 * 1024)).toFixed(2)); // Upload + verificação + consultas esporádicas
-  const monthlyEdgeInvocations = 30 * 4 + 120; // 1 rotina diária (4 lotes/etapas) + ~120 consultas de histórico antigo/mês
+  const monthlyEdgeInvocations = archiving ? 30 * 4 + 120 : 0; // 1 rotina diária (4 lotes/etapas) + ~120 consultas de histórico antigo/mês
 
   return {
     isSimulationEstimate: true,

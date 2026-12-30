@@ -5,7 +5,7 @@
  * SKALEE CLOUD dentro da Central Administrativa.
  *
  * Regras:
- * - Zero chamadas de rede externas (100% laboratório local com dados fictícios).
+ * - Apenas o monitor administrativo consulta contagens HEAD. Laboratório sem rede.
  * - Limpeza definitiva travada em DESATIVADA.
  * - Toda estimativa é rotulada explicitamente como "Estimativa".
  */
@@ -17,7 +17,7 @@ import {
   buildComparisonMatrix,
   buildDriveFolderPath,
   simulateCapacityProjection
-} from "./skaleeCloudEngine.js";
+} from "./skaleeCloudEngine.js?v=2.3";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -227,6 +227,112 @@ export function mountSkaleeCloudModule(container, options = {}) {
   if (!container) return null;
   const mode = options.mode || "admin"; // 'lab' | 'admin'
   const engine = new SkaleeCloudEngine({ retentionDays: 30 });
+
+  // O monitor fica fora de uiState e do motor. Nenhuma medição entra nas exportações.
+  let owner = "", generation = 0, counts = [], measured = "", pending = false, bytes = null;
+  function scope() {
+    if (mode !== "admin" || !window.skaleeDb?.getAdminPermissions?.().isPlatformAdmin) return "";
+    const ctx = window.skaleeAuth?.getActiveUserContext?.();
+    return ctx?.userId && document.body.classList.contains("auth-authenticated")
+      ? JSON.stringify([ctx.userId, ctx.organizationId]) : "";
+  }
+  function resetMonitor() {
+    generation++;
+    owner = "";
+    counts = [];
+    measured = "";
+    bytes = null;
+    pending = false;
+  }
+  function monitorMarkup() {
+    if (owner !== scope()) resetMonitor();
+    if (!scope()) return "";
+    const card = (title, value) => `<div class="sk-cloud-kpi"><div class="sk-cloud-kpi-label">${title}</div><div class="sk-cloud-kpi-value">${value}</div></div>`;
+    const fmt = value => value.toLocaleString("pt-BR", {maximumFractionDigits: 2});
+    const size = bytes === null ? null : bytes / 1048576;
+    return `<section class="sk-cloud-panel" data-monitor aria-label="Monitoramento Supabase">
+      <div class="sk-cloud-panel-header"><div>
+        <h3>Supabase · Somente leitura</h3>
+        <p>Totais visíveis à sua conta. Atualize para consultar novamente.</p>
+      </div><button type="button" class="sk-cloud-btn is-primary" data-refresh-counts ${pending ? "disabled" : ""}>Atualizar contagens</button></div>
+      <div class="sk-cloud-kpi-grid">
+        ${["Lotes ativos","Lotes concluídos","Itens do catálogo"].map((label,i) => card(label, counts[i] == null ? "—" : fmt(counts[i]))).join("")}
+      </div>
+      <p role="status">${pending ? "Consultando…" : measured ? "Consulta em " + measured + (counts.includes(null) ? " · Totais indisponíveis aparecem com traço." : "") : "Aguardando consulta"}</p>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer">Tamanho do banco · medição manual${size === null ? "" : " · "+fmt(size)+" MiB"}</summary>
+        <p>Execute no editor SQL do Supabase e cole apenas o número de bytes. O valor fica nesta tela até sair da conta ou recarregar. Fotos do Storage ficam fora dessa medição.</p>
+        <code style="overflow-wrap:anywhere;user-select:all">SELECT pg_database_size(current_database()) AS bytes;</code>
+        <form style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0" data-measure>
+          <input required pattern="[0-9]+" inputmode="numeric" aria-label="Tamanho do banco em bytes" placeholder="Bytes, somente números" style="max-width:100%;padding:8px;border-radius:8px" value="${bytes ?? ""}">
+          <button class="sk-cloud-btn" type="submit">Calcular uso</button>
+        </form>
+        <output aria-live="polite">${size === null ? "Sem medição manual" : fmt(size)+" MiB · "+fmt(size * 100 / BASELINE_SCENARIO.supabaseLimitMB)+"% da referência de 500 MiB · "+fmt(Math.abs(500-size))+(size>500?" MiB acima":" MiB disponíveis")}</output>
+      </details>
+    </section>`;
+  }
+  function updateMonitor() {
+    const node = container.querySelector("[data-monitor]");
+    if (node) {
+      const expanded = node.querySelector("details").open;
+      const input = node.querySelector("input").value;
+      node.outerHTML = monitorMarkup();
+      const replacement = container.querySelector("[data-monitor]");
+      if (replacement && expanded) {
+        replacement.querySelector("details").open = true;
+        replacement.querySelector("input").value = input;
+      }
+    }
+  }
+  async function refreshCounts() {
+    if (owner !== scope()) resetMonitor();
+    if (!scope() || pending) return;
+    owner = scope();
+    const request = ++generation;
+    pending = true;
+    counts = [];
+    updateMonitor();
+    let values;
+    try { values = await window.skaleeDb.readCloudCounts(); }
+    catch { values = [null,null,null]; }
+    if (request !== generation) return;
+    pending = false;
+    if (owner !== scope()) resetMonitor();
+    else {
+      counts = values;
+      measured = new Date().toLocaleString("pt-BR");
+    }
+    updateMonitor();
+  }
+  if (mode === "admin") {
+    container.addEventListener("click", e => {
+      if (e.target.closest("[data-refresh-counts]")) void refreshCounts();
+    });
+    container.addEventListener("submit", e => {
+      if (!e.target.matches("[data-measure]")) return;
+      e.preventDefault();
+      const value = Number(e.target.querySelector("input").value);
+      if (!scope() || !Number.isSafeInteger(value) || value <= 0) {
+        e.target.nextElementSibling.textContent = "Informe um número inteiro positivo de bytes.";
+        return;
+      }
+      owner = scope();
+      bytes = value;
+      updateMonitor();
+    });
+    window.addEventListener("skalee:signed-out", () => {
+      resetMonitor();
+      container.querySelector("[data-monitor]")?.remove();
+    });
+    for (const event of ["skalee:authenticated","skalee:permissions-updated"]) {
+      window.addEventListener(event, () => {
+        if (owner !== scope() || !!scope() !== !!container.querySelector("[data-monitor]")) {
+          resetMonitor();
+          render();
+        }
+      });
+    }
+  }
 
   const uiState = {
     activeTab: "overview", // overview | simulator | files | governance
@@ -485,18 +591,19 @@ export function mountSkaleeCloudModule(container, options = {}) {
             <div>
               <h2 class="admin-page-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 SKALEE CLOUD
-                <span class="sk-cloud-pill is-lab">MÓDULO EXPERIMENTAL</span>
-                <span class="sk-cloud-pill is-info">Etapa 2.2B</span>
+                <span class="sk-cloud-pill is-lab">MONITORAMENTO</span>
+                <span class="sk-cloud-pill is-info">Etapas 2.2C e 2.3</span>
               </h2>
-              <p class="admin-page-subtitle">Gestão híbrida Supabase + Google Drive (5 TB) em modo laboratório com dados fictícios.</p>
+              <p class="admin-page-subtitle">Contagens do Supabase e laboratório de arquivamento independentes.</p>
             </div>
             <a class="sk-cloud-btn" href="/cloud-lab" target="_self">Abrir /cloud-lab em tela cheia</a>
           </div>
         `}
 
+        ${monitorMarkup()}
         <div class="sk-cloud-guard-banner" role="status">
           <div>
-            <strong>MODO LABORATÓRIO ISOLADO — ZERO ALTERAÇÕES EM PRODUÇÃO</strong>
+            <strong>Simulador de armazenamento · Dados fictícios</strong>
             <p>
               Nenhuma conta Google real está conectada, nenhum dado real é transferido e a rotina de limpeza definitiva está <strong>DESATIVADA</strong>.
               Valores de projeção são claramente sinalizados como <em>Estimativa</em> e separados dos dados de referência informados (342 MB / 500 MB).
@@ -524,15 +631,15 @@ export function mountSkaleeCloudModule(container, options = {}) {
             </span>
           </div>
           <div class="sk-cloud-actions-grid">
-            <button type="button" class="sk-cloud-btn is-primary" data-cloud-action="connect">Conectar Google Drive</button>
+            <button type="button" class="sk-cloud-btn is-primary" data-cloud-action="connect">Simular conexão ao Drive</button>
             <button type="button" class="sk-cloud-btn" data-cloud-action="verify_connection">Verificar conexão</button>
-            <button type="button" class="sk-cloud-btn" data-cloud-action="analyze_storage">Analisar armazenamento</button>
+            <button type="button" class="sk-cloud-btn" data-cloud-action="analyze_storage">Analisar cenário</button>
             <button type="button" class="sk-cloud-btn" data-cloud-action="simulate_archive">Simular arquivamento</button>
-            <button type="button" class="sk-cloud-btn is-primary" data-cloud-action="run_archive">Executar arquivamento autorizado</button>
+            <button type="button" class="sk-cloud-btn is-primary" data-cloud-action="run_archive">Arquivar no laboratório</button>
             <button type="button" class="sk-cloud-btn" data-cloud-action="verify_integrity">Verificar integridade</button>
             <button type="button" class="sk-cloud-btn" data-cloud-action="test_restore">Testar recuperação</button>
             <button type="button" class="sk-cloud-btn" data-cloud-action="browse_files">Consultar arquivos</button>
-            <button type="button" class="sk-cloud-btn" data-cloud-action="export_report">Exportar relatório</button>
+            <button type="button" class="sk-cloud-btn" data-cloud-action="export_report">Exportar simulação</button>
             <button type="button" class="sk-cloud-btn" data-cloud-action="config_retention">Configurar retenção</button>
             ${driveStatus.connected ? `<button type="button" class="sk-cloud-btn is-danger" data-cloud-action="revoke_sim">Simular revogação</button>` : ""}
           </div>
@@ -546,7 +653,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
           <section class="sk-cloud-panel">
             <div class="sk-cloud-panel-header">
               <div>
-                <h3>Status de Armazenamento Híbrido</h3>
+                <h3>Simulação de armazenamento híbrido</h3>
                 <p>Separação clara entre referência informada do banco, execução em laboratório e estimativas projetadas.</p>
               </div>
               <span class="sk-cloud-pill is-info">Retenção ativa (simulação): ${engine.retentionDays} dias</span>
@@ -564,7 +671,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
                 <div class="sk-cloud-kpi-sub">Independente dos colaboradores</div>
               </div>
               <div class="sk-cloud-kpi">
-                <div class="sk-cloud-kpi-top"><span class="sk-cloud-kpi-label">Capacidade total API</span><span class="sk-cloud-kpi-tag">Referência</span></div>
+                <div class="sk-cloud-kpi-top"><span class="sk-cloud-kpi-label">Capacidade simulada</span><span class="sk-cloud-kpi-tag">Referência</span></div>
                 <div class="sk-cloud-kpi-value">${BASELINE_SCENARIO.googleDriveQuotaTB} TB</div>
                 <div class="sk-cloud-kpi-sub">Google AI Pro · 5.120 GB</div>
               </div>
@@ -584,7 +691,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
                 <div class="sk-cloud-kpi-sub">${driveStatus.filesCount} arquivos · ${driveStatus.foldersCount} pastas</div>
               </div>
               <div class="sk-cloud-kpi">
-                <div class="sk-cloud-kpi-top"><span class="sk-cloud-kpi-label">Consumo Supabase</span><span class="sk-cloud-kpi-tag">Referência</span></div>
+                <div class="sk-cloud-kpi-top"><span class="sk-cloud-kpi-label">Banco simulado</span><span class="sk-cloud-kpi-tag">Referência</span></div>
                 <div class="sk-cloud-kpi-value">${BASELINE_SCENARIO.supabaseCurrentMB} MB</div>
                 <div class="sk-cloud-bar-track"><div class="sk-cloud-bar-fill ${supaPct >= 80 ? "is-danger" : "is-warning"}" style="width:${supaPct.toFixed(1)}%"></div></div>
                 <div class="sk-cloud-kpi-sub">${supaPct.toFixed(1)}% do limite Free (500 MB)</div>
@@ -605,9 +712,9 @@ export function mountSkaleeCloudModule(container, options = {}) {
                 <div class="sk-cloud-kpi-sub">Pipeline de 15 passos</div>
               </div>
               <div class="sk-cloud-kpi">
-                <div class="sk-cloud-kpi-top"><span class="sk-cloud-kpi-label">Último backup</span><span class="sk-cloud-kpi-tag">Lab</span></div>
-                <div class="sk-cloud-kpi-value is-small">${escapeHtml(fmtDate(engine.lastBackupAt))}</div>
-                <div class="sk-cloud-kpi-sub">Separado do arquivamento</div>
+                <div class="sk-cloud-kpi-top"><span class="sk-cloud-kpi-label">Backup independente</span><span class="sk-cloud-kpi-tag">Lab</span></div>
+                <div class="sk-cloud-kpi-value is-small">Não configurado</div>
+                <div class="sk-cloud-kpi-sub">Sincronização não gera backup</div>
               </div>
               <div class="sk-cloud-kpi">
                 <div class="sk-cloud-kpi-top"><span class="sk-cloud-kpi-label">Último teste de recuperação</span><span class="sk-cloud-kpi-tag">Lab</span></div>
@@ -718,7 +825,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
               <div class="sk-cloud-field">
                 <label for="skCloudLegacyOpt">Cenário de base inicial do banco</label>
                 <select id="skCloudLegacyOpt" data-cloud-legacy-opt>
-                  <option value="0" ${!uiState.includeLegacyOpt ? "selected" : ""}>Base atual sem limpeza prévia (342 MB)</option>
+                  <option value="0" ${!uiState.includeLegacyOpt ? "selected" : ""}>Base simulada sem limpeza (342 MB)</option>
                   <option value="1" ${uiState.includeLegacyOpt ? "selected" : ""}>Após otimização 2.2A aprovada (~147 MB est.)</option>
                 </select>
               </div>
@@ -1105,6 +1212,7 @@ export function mountSkaleeCloudModule(container, options = {}) {
   }
 
   render();
+  if (scope()) void refreshCounts();
   return { engine, render };
 }
 

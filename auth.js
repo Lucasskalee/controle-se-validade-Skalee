@@ -1580,6 +1580,28 @@ window.addEventListener("online", () => {
 
 window.skaleeDb = {
  getAdminPermissions,
+ async readCloudCounts() {
+  const user = activeUserId, org = activeOrganizationId;
+  const authorized = () => user && activeUserId === user && org === activeOrganizationId &&
+   getAdminPermissions().isPlatformAdmin && document.body.classList.contains("auth-authenticated");
+  if (!authorized()) throw new Error("Acesso administrativo necessário");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+   // HEAD retorna só o total visível à sessão, respeitando as políticas existentes.
+   const count = table => supabase.from(table).select("*", { count: "exact", head: true });
+   const results = await Promise.allSettled([
+    count("validity_products").is("completed_at", null).abortSignal(controller.signal),
+    count("validity_products").not("completed_at", "is", null).abortSignal(controller.signal),
+    count("catalog_products").abortSignal(controller.signal)
+   ]);
+   if (!authorized()) throw new Error("Sessão alterada");
+   return results.map(r => r.status === "fulfilled" && !r.value.error &&
+    Number.isSafeInteger(r.value.count) && r.value.count >= 0 ? r.value.count : null);
+  } finally {
+   clearTimeout(timer);
+  }
+ },
  SG_STOCK_FEATURE_ENABLED,
  getProductPhotoUrl,
  invalidateProductPhotoUrl,
