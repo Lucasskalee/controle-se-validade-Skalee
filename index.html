@@ -6669,7 +6669,7 @@ async function loadSettingsPanelData(panelName) {
  if (panelName === "cloud") {
   if (els.adminSkaleeCloudMount && !els.adminSkaleeCloudMount.dataset.mounted) {
    els.adminSkaleeCloudMount.dataset.mounted = "1";
-   const mod = await import("./components/skalee-cloud/skaleeCloudUI.js?v=2.5");
+   const mod = await import("./components/skalee-cloud/skaleeCloudUI.js?v=2.6");
    mod.mountSkaleeCloudModule(els.adminSkaleeCloudMount, { mode: "admin" });
   }
   return;
